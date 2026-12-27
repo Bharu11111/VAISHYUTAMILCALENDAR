@@ -1,8 +1,8 @@
-# ============================================================================
-# Vaishyu Tamil Calendar — Full Stack Hostinger VPS PM2 Ecosystem Config
-# Manages: Central API (8085), Analytics API (8086), Astrology Engine (8090)
-# Never put plaintext secrets in this file — use per-service .env files on VPS.
-# ============================================================================
+// ============================================================================
+// Vaishyu Tamil Calendar — Full Stack Hostinger VPS PM2 Ecosystem Config
+// Manages: Central API (8085), Analytics API (8086), Astrology Engine (8090)
+// Never put plaintext secrets in this file — use per-service .env files on VPS.
+// ============================================================================
 module.exports = {
   apps: [
     {
