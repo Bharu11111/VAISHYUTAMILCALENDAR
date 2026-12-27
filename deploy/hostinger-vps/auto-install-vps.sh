@@ -71,6 +71,8 @@ if [[ ! -d "$APP_DIR/.git" ]]; then
   mkdir -p "$APP_DIR"
   git clone --branch main "$REPO_URL" "$APP_DIR"
 else
+  git -C "$APP_DIR" fetch origin main
+  git -C "$APP_DIR" checkout -- package-lock.json 2>/dev/null || true
   git -C "$APP_DIR" pull --ff-only origin main
 fi
 
@@ -165,15 +167,21 @@ fi
 
 echo "==> [6/10] Installing dependencies & building all workspaces"
 cd "$APP_DIR"
-npm ci --no-audit --no-fund
+npm install --no-audit --no-fund --no-package-lock
 VITE_API_BASE_URL="https://api.${DOMAIN}" \
 VITE_ANALYTICS_API_URL="https://analytics.${DOMAIN}" \
   npm run build:user
 VITE_API_BASE_URL="https://api.${DOMAIN}" \
 VITE_ANALYTICS_API_URL="https://analytics.${DOMAIN}" \
   npm run build:admin
-npm --workspace=@vaishyu/api run build
-npm --workspace=@vaishyu/analytics-api run build
+
+echo "==> [6b/10] Installing & building Central API (services/api)"
+npm --prefix "$APP_DIR/services/api" install --no-audit --no-fund --no-package-lock
+npm --prefix "$APP_DIR/services/api" run build
+
+echo "==> [6c/10] Installing & building Analytics API (services/analytics-api)"
+npm --prefix "$APP_DIR/services/analytics-api" install --no-audit --no-fund --no-package-lock
+npm --prefix "$APP_DIR/services/analytics-api" run build
 
 echo "==> [7/10] Setting up Python Astrology Engine & NASA JPL de440s.bsp"
 cd "$APP_DIR/services/astrology-engine"
