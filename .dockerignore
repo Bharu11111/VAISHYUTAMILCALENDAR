@@ -1,0 +1,24 @@
+# Vaishyu Tamil Calendar — Root Docker Build Context Exclusions
+# Prevents secrets, local databases, dev artifacts, and Android SDK caches from entering images.
+
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+**/.pytest_cache
+apps/mobile/android
+design-demo
+design-system
+documentation
+tests
+services/api/data/*.json
+services/api/data/*.tmp
+*.log
+*.apk
+*.aab
+*.sql.gz

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Mithra Tamil Calendar — Visual Design System Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;500;600;700;800&family=Noto+Serif+Tamil:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Floating Demo Showcase Bar (Hidden when ?chrome=off for clean device captures) -->
+  <header id="demo-toolbar" class="demo-toolbar">
+    <div class="demo-toolbar-inner">
+      <div class="demo-brand-pill">
+        <span class="demo-dot"></span>
+        <span class="demo-brand-title">Mithra Design Demo</span>
+        <span class="demo-badge-sample">ISOLATED SAMPLE DEMO</span>
+      </div>
+
+      <nav class="demo-screen-tabs" aria-label="Demo Screens">
+        <button type="button" class="demo-tab active" data-screen="home">1. Home (முகப்பு)</button>
+        <button type="button" class="demo-tab" data-screen="calendar">2. Monthly Calendar</button>
+        <button type="button" class="demo-tab" data-screen="panchangam">3. Daily Panchangam</button>
+        <button type="button" class="demo-tab" data-screen="astrologers">4. Astrologers</button>
+      </nav>
+
+      <div class="demo-controls-right">
+        <div class="demo-mode-group" role="group" aria-label="Viewport Mode">
+          <button type="button" class="demo-mode-btn active" data-mode="both">Android + Web</button>
+          <button type="button" class="demo-mode-btn" data-mode="mobile">Android Only</button>
+          <button type="button" class="demo-mode-btn" data-mode="web">Website Only</button>
+        </div>
+        <button type="button" id="lang-toggle" class="demo-lang-btn" title="Switch Language">
+          தமிழ் / EN
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Demo Stage -->
+  <main id="demo-stage" class="demo-stage mode-both">
+    <!-- Left / Primary Column: Realistic Native Android Mobile Preview (390px) -->
+    <section id="mobile-showcase" class="showcase-panel mobile-panel">
+      <div class="panel-caption">
+        <span class="caption-tag emerald">Android App Preview · 390px</span>
+        <span class="caption-sub">com.mithra.tamilcalendar · Safe-Area + 5-Tab Bottom Nav</span>
+      </div>
+      <div class="android-device-frame">
+        <!-- Android System Status Bar -->
+        <div class="android-status-bar">
+          <span class="tabular-nums">9:41</span>
+          <div class="android-camera-notch" aria-hidden="true"></div>
+          <div class="android-status-icons" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M2 20h20V4L2 20z"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-5.6-3.1l1.4 1.4C9 15.1 10.4 14.5 12 14.5s3 .6 4.2 1.8l1.4-1.4C16.1 13.4 14.1 12.5 12 12.5s-4.1.9-5.6 2.4zm-3.5-3.5l1.4 1.4C6.4 10.7 9.1 9.5 12 9.5s5.6 1.2 7.7 3.3l1.4-1.4C18.6 8.9 15.5 7.5 12 7.5S5.4 8.9 2.9 11.4z"/></svg>
+            <svg width="18" height="14" viewBox="0 0 26 14" fill="none"><rect x="1" y="2" width="20" height="10" rx="2.5" stroke="currentColor" stroke-width="1.8"/><rect x="3.5" y="4.5" width="14" height="5" rx="1" fill="currentColor"/><rect x="22.5" y="5" width="2" height="4" rx="0.8" fill="currentColor"/></svg>
+          </div>
+        </div>
+
+        <!-- Mobile Top App Bar -->
+        <div id="mobile-app-bar" class="mobile-app-bar"></div>
+
+        <!-- Mobile Scrollable Screen Body -->
+        <div id="mobile-screen-root" class="mobile-screen-body"></div>
+
+        <!-- Fixed 5-Item Android Bottom Navigation -->
+        <nav id="mobile-bottom-nav" class="mobile-bottom-nav" aria-label="Android Bottom Navigation"></nav>
+      </div>
+    </section>
+
+    <!-- Right Column: Responsive Desktop Website Preview -->
+    <section id="web-showcase" class="showcase-panel web-panel">
+      <div class="panel-caption">
+        <span class="caption-tag gold">Responsive Website Preview</span>
+        <span class="caption-sub">Desktop Top Navigation · Multi-Column Heritage Grid · Footer</span>
+      </div>
+      <div class="web-browser-frame">
+        <div class="browser-chrome">
+          <div class="browser-dots"><span></span><span></span><span></span></div>
+          <div class="browser-url" id="browser-url-bar">https://mithratamilcalendar.in/</div>
+          <span class="browser-demo-pill">DESIGN DEMO</span>
+        </div>
+        <div id="web-header-root" class="web-header"></div>
+        <div id="web-screen-root" class="web-screen-body"></div>
+        <footer id="web-footer-root" class="web-footer"></footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- Interactive Toast Feedback -->
+  <div id="demo-toast" class="demo-toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

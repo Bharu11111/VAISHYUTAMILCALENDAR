@@ -1,0 +1,29 @@
+{
+  "name": "mithra-tamil-calendar-2027",
+  "version": "0.1.0-prototype",
+  "private": true,
+  "description": "Mithra Tamil Calendar 2027 — Bilingual Tamil Calendar, Panchangam, Astrology & Admin Platform (Phase 1-2 Frontend Prototype)",
+  "workspaces": [
+    "packages/*",
+    "apps/user-web",
+    "apps/admin-web"
+  ],
+  "scripts": {
+    "dev:api": "npm --prefix services/api run dev",
+    "start:api": "npm --prefix services/api run start",
+    "build:api": "npm --prefix services/api run build",
+    "dev:api:legacy": "node --watch services/api/src/server.mjs",
+    "db:migrate": "node database/migrate.mjs",
+    "dev:user": "npm --workspace=@mithra/user-web run dev",
+    "dev:admin": "npm --workspace=@mithra/admin-web run dev",
+    "build:user": "npm --workspace=@mithra/user-web run build",
+    "build:admin": "npm --workspace=@mithra/admin-web run build",
+    "build": "npm run build:user && npm run build:admin",
+    "typecheck:user": "npm --workspace=@mithra/user-web run typecheck",
+    "typecheck:admin": "npm --workspace=@mithra/admin-web run typecheck",
+    "typecheck": "npm run typecheck:user && npm run typecheck:admin"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  }
+}

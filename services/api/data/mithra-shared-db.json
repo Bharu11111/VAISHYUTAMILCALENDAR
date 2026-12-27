@@ -1,0 +1,626 @@
+{
+  "contentVersion": 2,
+  "updatedAt": "2026-12-25 02:24 IST",
+  "roles": [
+    {
+      "id": "role-super",
+      "name": "Super Admin",
+      "description": "Unrestricted access across all platform modules, payments, staff RBAC & settings.",
+      "permissions": {
+        "dashboard": [
+          "view",
+          "export"
+        ],
+        "users": [
+          "view",
+          "create",
+          "edit",
+          "delete",
+          "export"
+        ],
+        "calendar": [
+          "view",
+          "create",
+          "edit",
+          "delete",
+          "publish"
+        ],
+        "panchangam": [
+          "view",
+          "create",
+          "edit",
+          "publish"
+        ],
+        "astrology_engine": [
+          "view",
+          "edit",
+          "publish"
+        ],
+        "horoscope": [
+          "view",
+          "create",
+          "edit",
+          "publish"
+        ],
+        "subscriptions": [
+          "view",
+          "edit",
+          "approve",
+          "manage_payments"
+        ],
+        "biodata_pdf": [
+          "view",
+          "edit"
+        ],
+        "astrologers": [
+          "view",
+          "create",
+          "edit",
+          "delete",
+          "approve",
+          "publish"
+        ],
+        "ad_plans": [
+          "view",
+          "create",
+          "edit",
+          "delete"
+        ],
+        "ad_management": [
+          "view",
+          "edit"
+        ],
+        "mithra_ads": [
+          "view",
+          "create",
+          "edit",
+          "delete",
+          "approve",
+          "publish",
+          "export"
+        ],
+        "analytics_reports": [
+          "view",
+          "export"
+        ],
+        "muhurtham": [
+          "view",
+          "create",
+          "edit",
+          "delete",
+          "publish"
+        ],
+        "vratham_festivals": [
+          "view",
+          "create",
+          "edit",
+          "delete",
+          "publish"
+        ],
+        "gochara": [
+          "view",
+          "create",
+          "edit",
+          "publish"
+        ],
+        "notifications": [
+          "view",
+          "create",
+          "publish"
+        ],
+        "payments": [
+          "view",
+          "manage_payments",
+          "export"
+        ],
+        "reports": [
+          "view",
+          "export"
+        ],
+        "staff_permissions": [
+          "view",
+          "create",
+          "edit",
+          "delete"
+        ],
+        "settings": [
+          "view",
+          "edit"
+        ]
+      }
+    },
+    {
+      "id": "role-content",
+      "name": "Calendar & Astrology Editor",
+      "description": "Manages Calendar, Panchangam, Horoscope, Muhurtham, Vratham & Festivals.",
+      "permissions": {
+        "dashboard": [
+          "view"
+        ],
+        "calendar": [
+          "view",
+          "create",
+          "edit",
+          "publish"
+        ],
+        "panchangam": [
+          "view",
+          "edit",
+          "publish"
+        ],
+        "horoscope": [
+          "view",
+          "edit",
+          "publish"
+        ],
+        "muhurtham": [
+          "view",
+          "create",
+          "edit",
+          "publish"
+        ],
+        "vratham_festivals": [
+          "view",
+          "create",
+          "edit",
+          "publish"
+        ],
+        "gochara": [
+          "view",
+          "edit",
+          "publish"
+        ],
+        "notifications": [
+          "view",
+          "create"
+        ]
+      }
+    },
+    {
+      "id": "role-marketplace",
+      "name": "Astrologer & Ads Moderator",
+      "description": "Reviews Astrologer certificates, approves listings, and moderates Mithra Ads.",
+      "permissions": {
+        "dashboard": [
+          "view"
+        ],
+        "astrologers": [
+          "view",
+          "create",
+          "edit",
+          "approve"
+        ],
+        "ad_plans": [
+          "view"
+        ],
+        "mithra_ads": [
+          "view",
+          "create",
+          "edit"
+        ],
+        "analytics_reports": [
+          "view"
+        ]
+      }
+    },
+    {
+      "id": "role-support",
+      "name": "Support & Finance Operator",
+      "description": "Handles user support, feedback, payment inspection, and refunds.",
+      "permissions": {
+        "dashboard": [
+          "view"
+        ],
+        "users": [
+          "view",
+          "edit"
+        ],
+        "payments": [
+          "view",
+          "manage_payments",
+          "export"
+        ],
+        "reports": [
+          "view",
+          "export"
+        ]
+      }
+    }
+  ],
+  "staffUsers": [
+    {
+      "id": "stf-1",
+      "name": "Mithra Founder (Super Admin)",
+      "email": "founder@mithradigital.demo",
+      "roleId": "role-super",
+      "status": "ACTIVE",
+      "lastLogin": "2026-12-25 02:24 IST"
+    },
+    {
+      "id": "stf-2",
+      "name": "Aravind (Panchangam Editor)",
+      "email": "editor@mithradigital.demo",
+      "roleId": "role-content",
+      "status": "ACTIVE",
+      "lastLogin": "2026-12-25 02:24 IST"
+    },
+    {
+      "id": "stf-3",
+      "name": "Priya (Marketplace Moderator)",
+      "email": "moderator@mithradigital.demo",
+      "roleId": "role-marketplace",
+      "status": "ACTIVE",
+      "lastLogin": "2026-12-25 02:24 IST"
+    },
+    {
+      "id": "stf-4",
+      "name": "Suresh (Support & Billing)",
+      "email": "finance@mithradigital.demo",
+      "roleId": "role-support",
+      "status": "ACTIVE",
+      "lastLogin": "2026-12-25 02:24 IST"
+    }
+  ],
+  "auditLogs": [
+    {
+      "id": "aud-1798145693645-794",
+      "actorName": "Suresh (Support & Billing)",
+      "actorRole": "Support & Finance Operator",
+      "module": "settings",
+      "action": "DENIED_EDIT",
+      "summary": "Role Support & Finance Operator lacked settings:edit",
+      "status": "DENIED",
+      "timestamp": "2026-12-25 02:24 IST"
+    },
+    {
+      "id": "aud-1798145693586-757",
+      "actorName": "Mithra Founder (Super Admin)",
+      "actorRole": "Super Admin",
+      "module": "horoscope",
+      "action": "UPDATE_HOROSCOPE",
+      "summary": "Updated daily horoscope for Rasi #1",
+      "status": "SUCCESS",
+      "timestamp": "2026-12-25 02:24 IST"
+    },
+    {
+      "id": "aud-seed-1",
+      "actorName": "System Bootstrap",
+      "actorRole": "Super Admin",
+      "module": "settings",
+      "action": "INIT_SHARED_BACKEND",
+      "summary": "Initialized shared Mithra Central API repository (ready for Cloud SQL migration)",
+      "status": "SUCCESS",
+      "timestamp": "2026-12-25 02:24 IST"
+    }
+  ],
+  "users": [
+    {
+      "id": "usr-01",
+      "name": "கார்த்திகேயன் சுப்பிரமணியம்",
+      "mobile": "9842211001",
+      "rasiCode": 2,
+      "nakshatraCode": 4,
+      "dob": "1994-05-18",
+      "locationId": "pollachi",
+      "state": "Tamil Nadu",
+      "district": "Coimbatore",
+      "city": "Pollachi",
+      "accountStatus": "ACTIVE",
+      "registrationSource": "Android App",
+      "deviceType": "Android",
+      "lastActiveAt": "2026-12-25 10:54 IST",
+      "language": "ta",
+      "birthDetails": {
+        "dob": "1994-05-18",
+        "birthTime": "06:45",
+        "birthPlace": "Pollachi, Tamil Nadu",
+        "birthTimeAccurate": true
+      },
+      "notificationPrefs": {
+        "dailyPanchangam": true,
+        "festivals": true,
+        "chandrashtamam": true,
+        "premiumHoroscope": true
+      },
+      "deletionRequested": false,
+      "createdAt": "2026-12-01",
+      "isDemoData": true
+    }
+  ],
+  "deletionRequests": [],
+  "feedbacks": [],
+  "panchangamOverrides": {},
+  "horoscopeOverrides": {
+    "daily::1": {
+      "luckyNumber": "9",
+      "updatedAt": "2026-12-25 02:24 IST"
+    }
+  },
+  "astrologers": [
+    {
+      "id": "ast-1",
+      "name": {
+        "ta": "ஜோதிடர் ஸ்ரீனிவாச சாஸ்திரி",
+        "en": "Astrologer Srinivasa Sastri"
+      },
+      "initials": "SS",
+      "mobile": "9842210011",
+      "whatsapp": "9842210011",
+      "state": "Tamil Nadu",
+      "district": "Coimbatore",
+      "city": "Pollachi",
+      "qualification": {
+        "ta": "திருக்கணித ஜோதிட வித்வான் (M.A. Astrology)",
+        "en": "Thirukanitham Jyothisha Vidwan (M.A. Astrology)"
+      },
+      "experienceYears": 24,
+      "services": [
+        "jathagam",
+        "marriage_compatibility",
+        "vastu",
+        "dosha_pariharam"
+      ],
+      "languages": [
+        "தமிழ்",
+        "English"
+      ],
+      "about": {
+        "ta": "24 ஆண்டுகள் பாரம்பரிய திருக்கணித ஜாதகம், திருமண பொருத்தம் மற்றும் வாஸ்து ஆலோசனை அனுபவம்.",
+        "en": "24 years of traditional Thirukanitham horoscope, marriage matching, and Vastu guidance."
+      },
+      "certificates": [
+        {
+          "name": "Madurai_Jyothisha_Diploma.pdf",
+          "verified": true
+        }
+      ],
+      "verificationStatus": "APPROVED",
+      "adPlanId": "ad-celebrity",
+      "adStatus": "ACTIVE",
+      "adExpiresAt": "2027-06-30",
+      "targetScope": "ALL_INDIA",
+      "targetLocations": [
+        "Pollachi",
+        "Coimbatore",
+        "All India"
+      ],
+      "impressions": 4210,
+      "whatsappClicks": 318,
+      "callClicks": 142,
+      "createdAt": "2026-11-12",
+      "isDemoData": true
+    },
+    {
+      "id": "ast-2",
+      "name": {
+        "ta": "ஜோதிடர் மீனாட்சி சுந்தரம்",
+        "en": "Astrologer Meenakshi Sundaram"
+      },
+      "initials": "MS",
+      "mobile": "9842210022",
+      "whatsapp": "9842210022",
+      "state": "Tamil Nadu",
+      "district": "Madurai",
+      "city": "Madurai",
+      "qualification": {
+        "ta": "ஜோதிட ரத்னா · பிரசன்னம் நிபுணர்",
+        "en": "Jyothisha Ratna · Prasannam Specialist"
+      },
+      "experienceYears": 18,
+      "services": [
+        "jathagam",
+        "prasannam",
+        "gochara",
+        "numerology"
+      ],
+      "languages": [
+        "தமிழ்",
+        "English"
+      ],
+      "about": {
+        "ta": "மதுரையில் 18 ஆண்டுகளாக அஷ்டமங்கல பிரசன்னம், கோச்சார பலன் மற்றும் எண் கணித ஆலோசனை.",
+        "en": "18 years in Madurai offering Ashtamangala Prasannam, Gochara analysis, and Numerology."
+      },
+      "certificates": [
+        {
+          "name": "TN_Astrology_Council_Cert.pdf",
+          "verified": true
+        }
+      ],
+      "verificationStatus": "APPROVED",
+      "adPlanId": "ad-premium",
+      "adStatus": "ACTIVE",
+      "adExpiresAt": "2027-05-31",
+      "targetScope": "MULTI_DISTRICT",
+      "targetLocations": [
+        "Madurai",
+        "Dindigul",
+        "Trichy"
+      ],
+      "impressions": 2980,
+      "whatsappClicks": 214,
+      "callClicks": 96,
+      "createdAt": "2026-11-18",
+      "isDemoData": true
+    },
+    {
+      "id": "ast-3",
+      "name": {
+        "ta": "ஜோதிடர் கிருஷ்ணமூர்த்தி ஐயர்",
+        "en": "Astrologer Krishnamoorthy Iyer"
+      },
+      "initials": "KI",
+      "mobile": "9842210033",
+      "whatsapp": "9842210033",
+      "state": "Tamil Nadu",
+      "district": "Chennai",
+      "city": "Chennai",
+      "qualification": {
+        "ta": "வாக்கிய & திருக்கணித ஜோதிட ஆசான்",
+        "en": "Vakkiyam & Thirukanitham Astrology Acharya"
+      },
+      "experienceYears": 30,
+      "services": [
+        "jathagam",
+        "marriage_compatibility",
+        "vastu"
+      ],
+      "languages": [
+        "தமிழ்",
+        "English",
+        "తెలుగు"
+      ],
+      "about": {
+        "ta": "சென்னையில் 30 ஆண்டுகால ஜாதக கணிப்பு, திருமண பொருத்தம் மற்றும் கிரகப்பிரவேச முகூர்த்த ஆலோசனை.",
+        "en": "30 years in Chennai specializing in Jathagam, marriage compatibility, and housewarming Muhurtham."
+      },
+      "certificates": [
+        {
+          "name": "Chennai_Vedic_Certification.pdf",
+          "verified": true
+        }
+      ],
+      "verificationStatus": "APPROVED",
+      "adPlanId": "ad-featured",
+      "adStatus": "ACTIVE",
+      "adExpiresAt": "2027-04-30",
+      "targetScope": "DISTRICT",
+      "targetLocations": [
+        "Chennai",
+        "Thiruvallur",
+        "Kanchipuram"
+      ],
+      "impressions": 1850,
+      "whatsappClicks": 145,
+      "callClicks": 68,
+      "createdAt": "2026-11-25",
+      "isDemoData": true
+    }
+  ],
+  "calendarYears": [
+    {
+      "year": 2025,
+      "status": "ARCHIVED",
+      "tamilYearSpan": {
+        "ta": "குரோதி – விசுவாவசு",
+        "en": "Krodhi – Viswavasu"
+      },
+      "daysCount": 365,
+      "calculationCompleted": true,
+      "validationCompleted": true,
+      "engineVersion": "1.0.0",
+      "isDemoData": true
+    },
+    {
+      "year": 2026,
+      "status": "PUBLISHED",
+      "tamilYearSpan": {
+        "ta": "விசுவாவசு – பராபவ",
+        "en": "Viswavasu – Parabhava"
+      },
+      "daysCount": 365,
+      "calculationCompleted": true,
+      "validationCompleted": true,
+      "engineVersion": "1.0.0",
+      "isDemoData": true
+    },
+    {
+      "year": 2027,
+      "status": "PUBLISHED",
+      "tamilYearSpan": {
+        "ta": "பராபவ – பிலவங்க",
+        "en": "Parabhava – Plavanga"
+      },
+      "daysCount": 365,
+      "calculationCompleted": true,
+      "validationCompleted": true,
+      "engineVersion": "1.0.0",
+      "isDemoData": true
+    },
+    {
+      "year": 2028,
+      "status": "PUBLISHED",
+      "tamilYearSpan": {
+        "ta": "பிலவங்க – கீலக",
+        "en": "Plavanga – Keelaka"
+      },
+      "daysCount": 366,
+      "calculationCompleted": true,
+      "validationCompleted": true,
+      "engineVersion": "1.0.0",
+      "isDemoData": true
+    },
+    {
+      "year": 2029,
+      "status": "PUBLISHED",
+      "tamilYearSpan": {
+        "ta": "கீலக – சௌமிய",
+        "en": "Keelaka – Saumya"
+      },
+      "daysCount": 365,
+      "calculationCompleted": true,
+      "validationCompleted": true,
+      "engineVersion": "1.0.0",
+      "isDemoData": true
+    },
+    {
+      "year": 2030,
+      "status": "DRAFT",
+      "tamilYearSpan": {
+        "ta": "சௌமிய – சாதாரண",
+        "en": "Saumya – Sadharana"
+      },
+      "daysCount": 365,
+      "calculationCompleted": false,
+      "validationCompleted": false,
+      "engineVersion": "1.0.0",
+      "isDemoData": true
+    }
+  ],
+  "customHolidays": [],
+  "customMuhurthams": [],
+  "unpublishedIds": {
+    "muhurtham": [],
+    "festival": [],
+    "vratham": [],
+    "gochara": []
+  },
+  "subscriptionPlan": {
+    "id": "sub-daily-30",
+    "name": {
+      "ta": "தினசரி ராசி பலன் சந்தா",
+      "en": "Daily Horoscope Subscription"
+    },
+    "priceInr": 30,
+    "durationDays": 30,
+    "generationTimeIst": "22:00",
+    "validationTimeIst": "23:00",
+    "notificationTimeIst": "00:00",
+    "isActive": true
+  },
+  "payments": [],
+  "campaigns": [],
+  "settings": {
+    "appName": {
+      "ta": "மித்ரா தமிழ் காலண்டர்",
+      "en": "Mithra Tamil Calendar"
+    },
+    "defaultLocationId": "pollachi",
+    "timezone": "Asia/Kolkata",
+    "currency": "INR",
+    "supportEmail": "support@mithradigital.in",
+    "supportPhone": "+91 98422 00000",
+    "maintenanceMode": false,
+    "featureToggles": {
+      "dailyHoroscopeSubscription": true,
+      "biodataPdfGenerator": true,
+      "astrologerMarketplace": true,
+      "gocharaModule": true,
+      "ecosystemShortcuts": true
+    }
+  },
+  "adConfig": null,
+  "mithraAds": null,
+  "analyticsSessions": {},
+  "analyticsPageViews": []
+}
