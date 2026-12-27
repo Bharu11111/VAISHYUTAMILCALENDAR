@@ -203,7 +203,8 @@ node database/migrate.mjs
 node database/seed.mjs || true
 node scripts/populate-verified-cultural-calendar.mjs || true
 set -a; source "$ANALYTICS_ENV"; set +a
-mysql -u root vaishyu_analytics < "$APP_DIR/services/analytics-api/migrations/0001_enterprise_analytics_mysql.sql"
+MYSQL_PWD="$MYSQL_PASSWORD" mariadb -h 127.0.0.1 -P "${MYSQL_PORT:-3306}" -u "$MYSQL_USER" "$MYSQL_DATABASE" \
+  < "$APP_DIR/services/analytics-api/migrations/0001_enterprise_analytics_mysql.sql"
 
 echo "==> [9/10] Configuring Nginx & issuing Let's Encrypt SSL/HTTPS"
 if [[ ! -f "/etc/letsencrypt/live/${DOMAIN}/fullchain.pem" ]]; then

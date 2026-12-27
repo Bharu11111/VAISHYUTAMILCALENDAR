@@ -15,7 +15,7 @@
  *   - 100% idempotent — safe to re-run without duplicates.
  */
 import { createRequire } from 'node:module';
-const require = createRequire('file:///d:/Mithra%20calender/services/api/package.json');
+const require = createRequire(new URL('../services/api/package.json', import.meta.url));
 const pg = require('pg');
 
 const PG_URL =
