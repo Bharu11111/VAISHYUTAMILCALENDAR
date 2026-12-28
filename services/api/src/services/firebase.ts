@@ -19,6 +19,16 @@ export interface FirebaseService {
   verifyIdToken(idToken: string, checkRevoked?: boolean): Promise<VerifiedFirebaseIdentity>;
   revokeRefreshTokens(uid: string): Promise<void>;
   deleteUser(uid: string): Promise<void>;
+  createOrUpdateStaffAuthUser(params: {
+    email: string;
+    password: string;
+    displayName: string;
+  }): Promise<{ uid: string; created: boolean }>;
+  updateStaffAuthPassword(params: {
+    uid?: string | null;
+    email: string;
+    newPassword: string;
+  }): Promise<{ uid: string }>;
   sendPushMulticast(params: {
     tokens: string[];
     title: string;
@@ -58,6 +68,41 @@ export function createFirebaseService(env: AppEnv): FirebaseService {
     async deleteUser(uid: string): Promise<void> {
       const app = ensureApp();
       await app.auth().deleteUser(uid);
+    },
+
+    async createOrUpdateStaffAuthUser({ email, password, displayName }): Promise<{ uid: string; created: boolean }> {
+      const app = ensureApp();
+      try {
+        const existing = await app.auth().getUserByEmail(email);
+        const updated = await app.auth().updateUser(existing.uid, {
+          password,
+          displayName,
+          disabled: false,
+        });
+        return { uid: updated.uid, created: false };
+      } catch (err) {
+        const code = (err as { code?: string })?.code;
+        if (code !== 'auth/user-not-found') throw err;
+        const created = await app.auth().createUser({
+          email,
+          password,
+          displayName,
+          emailVerified: true,
+        });
+        return { uid: created.uid, created: true };
+      }
+    },
+
+    async updateStaffAuthPassword({ uid, email, newPassword }): Promise<{ uid: string }> {
+      const app = ensureApp();
+      const targetUser = uid
+        ? await app.auth().getUser(uid)
+        : await app.auth().getUserByEmail(email);
+      const updated = await app.auth().updateUser(targetUser.uid, {
+        password: newPassword,
+      });
+      await app.auth().revokeRefreshTokens(targetUser.uid).catch(() => {});
+      return { uid: updated.uid };
     },
 
     async sendPushMulticast({ tokens, title, body, data }): Promise<FcmSendResult> {

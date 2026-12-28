@@ -1175,11 +1175,153 @@ const MATRIX_MODULES: AdminModuleKey[] = [
 ];
 
 export function StaffPermissionsAdminPage() {
-  const { roles, staffUsers, auditLogs, toggleRolePermission, addStaffUser } = useAdminStore();
-  const [selectedRoleId, setSelectedRoleId] = useState(roles[1].id);
+  const { roles: demoRoles, staffUsers: demoStaffUsers, auditLogs, toggleRolePermission, addStaffUser, showToast } = useAdminStore();
+  const isProdHost =
+    typeof window !== 'undefined' && Boolean(window.location?.hostname?.endsWith('vaishyutamilcalendar.in'));
+
+  const [liveStaff, setLiveStaff] = useState<Array<{
+    id: string;
+    name: string;
+    email: string;
+    roleId: string;
+    roleName: string;
+    status: string;
+    lastLogin: string;
+  }>>([]);
+  const [liveRoles, setLiveRoles] = useState<Array<{ id: string; code: string; name: string }>>([]);
+  const [liveLoading, setLiveLoading] = useState(false);
+  const [staffFeedback, setStaffFeedback] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
+  const [creatingStaff, setCreatingStaff] = useState(false);
+
+  const [selectedRoleId, setSelectedRoleId] = useState(demoRoles[1].id);
   const [staffName, setStaffName] = useState('');
   const [staffEmail, setStaffEmail] = useState('');
-  const [staffRoleId, setStaffRoleId] = useState(roles[1].id);
+  const [staffPassword, setStaffPassword] = useState('');
+  const [staffRoleId, setStaffRoleId] = useState(demoRoles[1].id);
+
+  const loadLiveStaff = useCallback(async () => {
+    if (!isProdHost) return;
+    setLiveLoading(true);
+    try {
+      const res = await MithraApi.getAdminStaff();
+      const mappedRoles = (res.roles ?? []).map((r) => ({
+        id: String(r.id),
+        code: String(r.code ?? ''),
+        name: String(r.name ?? ''),
+      }));
+      setLiveRoles(mappedRoles);
+      if (mappedRoles.length > 0) {
+        setStaffRoleId((prev) => (mappedRoles.some((r) => r.id === prev) ? prev : mappedRoles[0].id));
+      }
+      setLiveStaff(
+        (res.staffUsers ?? []).map((s) => ({
+          id: String(s.id),
+          name: String(s.name ?? ''),
+          email: String(s.email ?? ''),
+          roleId: String(s.role_id ?? ''),
+          roleName: String(s.role_name ?? 'Staff'),
+          status: String(s.status ?? 'ACTIVE'),
+          lastLogin: s.last_login_at
+            ? new Date(String(s.last_login_at)).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
+            : 'Never (New)',
+        }))
+      );
+    } catch (err) {
+      setStaffFeedback({
+        kind: 'err',
+        text: err instanceof Error ? err.message : 'Unable to load staff accounts.',
+      });
+    } finally {
+      setLiveLoading(false);
+    }
+  }, [isProdHost]);
+
+  useEffect(() => {
+    void loadLiveStaff();
+  }, [loadLiveStaff]);
+
+  const effectiveRoles = isProdHost ? liveRoles : demoRoles;
+  const effectiveStaff = isProdHost
+    ? liveStaff
+    : demoStaffUsers.map((st) => ({
+        id: st.id,
+        name: st.name,
+        email: st.email,
+        roleId: st.roleId,
+        roleName: demoRoles.find((r) => r.id === st.roleId)?.name ?? '',
+        status: st.status,
+        lastLogin: st.lastLogin,
+      }));
+
+  const handleCreateStaff = async () => {
+    if (!staffName.trim() || !staffEmail.trim()) {
+      setStaffFeedback({ kind: 'err', text: 'Please enter staff full name and email.' });
+      return;
+    }
+    if (staffPassword.length < 8) {
+      setStaffFeedback({ kind: 'err', text: 'Password must be at least 8 characters.' });
+      return;
+    }
+    if (!isProdHost) {
+      addStaffUser({
+        id: `stf-${Date.now()}`,
+        name: staffName.trim(),
+        email: staffEmail.trim(),
+        roleId: staffRoleId,
+        status: 'ACTIVE',
+        lastLogin: 'Never (New)',
+      });
+      setStaffName('');
+      setStaffEmail('');
+      setStaffPassword('');
+      return;
+    }
+    setCreatingStaff(true);
+    setStaffFeedback(null);
+    try {
+      await MithraApi.createAdminStaff({
+        name: staffName.trim(),
+        email: staffEmail.trim(),
+        password: staffPassword,
+        roleId: staffRoleId,
+      });
+      setStaffFeedback({
+        kind: 'ok',
+        text: `Staff account "${staffEmail.trim()}" created in Firebase Auth & PostgreSQL. They can sign in now with that email & password.`,
+      });
+      showToast('Staff account created with login password.');
+      setStaffName('');
+      setStaffEmail('');
+      setStaffPassword('');
+      await loadLiveStaff();
+    } catch (err) {
+      setStaffFeedback({
+        kind: 'err',
+        text: err instanceof Error ? err.message : 'Failed to create staff account.',
+      });
+    } finally {
+      setCreatingStaff(false);
+    }
+  };
+
+  const handleResetPassword = async (id: string, email: string) => {
+    const newPw = window.prompt(`Enter new password (min 8 chars) for ${email}:`);
+    if (!newPw) return;
+    if (newPw.length < 8) {
+      setStaffFeedback({ kind: 'err', text: 'New password must be at least 8 characters.' });
+      return;
+    }
+    try {
+      await MithraApi.resetAdminStaffPassword(id, newPw);
+      setStaffFeedback({ kind: 'ok', text: `Password reset successfully for ${email}.` });
+      showToast(`Password reset for ${email}.`);
+    } catch (err) {
+      setStaffFeedback({
+        kind: 'err',
+        text: err instanceof Error ? err.message : 'Password reset failed.',
+      });
+    }
+  };
 
   // Admin Activity Log Filters
   const [logDraftDate, setLogDraftDate] = useState<DateFilterValue>({ preset: 'all' });
@@ -1218,7 +1360,7 @@ export function StaffPermissionsAdminPage() {
 
   const pagedLogs = filteredLogs.slice((logPage - 1) * logPageSize, logPage * logPageSize);
 
-  const selectedRole = roles.find((r) => r.id === selectedRoleId) ?? roles[0];
+  const selectedRole = demoRoles.find((r) => r.id === selectedRoleId) ?? demoRoles[0];
 
   return (
     <div className="space-y-5">
@@ -1232,49 +1374,91 @@ export function StaffPermissionsAdminPage() {
           <h3 className="font-serif text-sm font-bold text-[#0F3D2E] flex items-center gap-2">
             <Shield className="h-4 w-4 text-[#C59B27]" /> Create Staff Account
           </h3>
-          <input value={staffName} onChange={(e) => setStaffName(e.target.value)} placeholder="Staff Full Name" className="w-full rounded-xl border border-[#DED6C1] px-3 py-2" />
-          <input value={staffEmail} onChange={(e) => setStaffEmail(e.target.value)} placeholder="staff@mithradigital.demo" className="w-full rounded-xl border border-[#DED6C1] px-3 py-2" />
+          {staffFeedback && (
+            <div
+              className={`rounded-xl border px-3 py-2 text-[11px] font-semibold ${
+                staffFeedback.kind === 'ok'
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                  : 'border-red-300 bg-red-50 text-red-900'
+              }`}
+            >
+              {staffFeedback.text}
+            </div>
+          )}
+          <input
+            value={staffName}
+            onChange={(e) => setStaffName(e.target.value)}
+            placeholder="Staff Full Name"
+            className="w-full rounded-xl border border-[#DED6C1] px-3 py-2"
+          />
+          <input
+            type="email"
+            value={staffEmail}
+            onChange={(e) => setStaffEmail(e.target.value)}
+            placeholder="staff@vaishyutamilcalendar.in"
+            className="w-full rounded-xl border border-[#DED6C1] px-3 py-2"
+          />
+          <input
+            type="password"
+            value={staffPassword}
+            onChange={(e) => setStaffPassword(e.target.value)}
+            placeholder="Login Password (min 8 characters)"
+            className="w-full rounded-xl border border-[#DED6C1] px-3 py-2"
+          />
           <select value={staffRoleId} onChange={(e) => setStaffRoleId(e.target.value)} className="w-full rounded-xl border border-[#DED6C1] px-3 py-2">
-            {roles.map((r) => (
+            {effectiveRoles.map((r) => (
               <option key={r.id} value={r.id}>{r.name}</option>
             ))}
           </select>
           <MithraButton
             variant="primary"
             className="w-full"
-            onClick={() => {
-              if (!staffName.trim() || !staffEmail.trim()) return;
-              addStaffUser({
-                id: `stf-${Date.now()}`,
-                name: staffName.trim(),
-                email: staffEmail.trim(),
-                roleId: staffRoleId,
-                status: 'ACTIVE',
-                lastLogin: 'Never (New)',
-              });
-              setStaffName('');
-              setStaffEmail('');
-            }}
+            disabled={creatingStaff}
+            onClick={() => void handleCreateStaff()}
           >
-            <Plus className="h-4 w-4" /> Create Staff User
+            <Plus className="h-4 w-4" /> {creatingStaff ? 'Creating...' : 'Create Staff User'}
           </MithraButton>
         </MithraCard>
 
         <MithraCard className="p-4 lg:col-span-7">
-          <h3 className="mb-2 font-serif text-sm font-bold text-[#0F3D2E]">Active Staff Accounts ({staffUsers.length})</h3>
+          <div className="mb-2 flex items-center justify-between">
+            <h3 className="font-serif text-sm font-bold text-[#0F3D2E]">
+              Active Staff Accounts ({effectiveStaff.length})
+            </h3>
+            {isProdHost && (
+              <button
+                type="button"
+                onClick={() => void loadLiveStaff()}
+                disabled={liveLoading}
+                className="text-[11px] font-bold text-[#0F3D2E] underline disabled:opacity-50"
+              >
+                {liveLoading ? 'Refreshing...' : 'Refresh'}
+              </button>
+            )}
+          </div>
           <div className="divide-y divide-[#F0E9D6]">
-            {staffUsers.map((st) => {
-              const role = roles.find((r) => r.id === st.roleId);
-              return (
-                <div key={st.id} className="flex items-center justify-between py-2.5">
-                  <div>
-                    <div className="font-bold text-[#0F3D2E]">{st.name}</div>
-                    <div className="text-[11px] text-[#5C665E]">{st.email} · Last login: {st.lastLogin}</div>
+            {effectiveStaff.map((st) => (
+              <div key={st.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                <div>
+                  <div className="font-bold text-[#0F3D2E]">{st.name}</div>
+                  <div className="text-[11px] text-[#5C665E]">
+                    {st.email} · Last login: {st.lastLogin}
                   </div>
-                  <PillBadge tone="gold">{role?.name}</PillBadge>
                 </div>
-              );
-            })}
+                <div className="flex items-center gap-2">
+                  <PillBadge tone="gold">{st.roleName}</PillBadge>
+                  {isProdHost && (
+                    <button
+                      type="button"
+                      onClick={() => void handleResetPassword(st.id, st.email)}
+                      className="rounded-lg border border-[#C59B27]/60 px-2 py-1 text-[10.5px] font-bold text-[#0F3D2E] hover:bg-[#FDF6E3]"
+                    >
+                      Reset Password
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
           </div>
         </MithraCard>
       </div>
@@ -1291,7 +1475,7 @@ export function StaffPermissionsAdminPage() {
             onChange={(e) => setSelectedRoleId(e.target.value)}
             className="rounded-xl border border-[#C59B27] bg-[#FDFBF4] px-3 py-1.5 font-bold text-[#0F3D2E]"
           >
-            {roles.map((r) => (
+            {demoRoles.map((r) => (
               <option key={r.id} value={r.id}>{r.name}</option>
             ))}
           </select>

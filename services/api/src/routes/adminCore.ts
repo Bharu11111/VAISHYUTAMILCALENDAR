@@ -327,22 +327,100 @@ export function registerAdminCoreRoutes(
       const body = parseOrThrow(
         z.object({
           name: z.string().trim().min(2).max(80),
-          email: z.string().email(),
+          email: z.string().trim().email(),
+          password: z.string().min(8).max(128).optional(),
           roleId: z.string().uuid(),
         }),
         req.body
       );
 
+      let firebaseUid: string | null = null;
+      if (body.password) {
+        try {
+          const authRes = await firebase.createOrUpdateStaffAuthUser({
+            email: body.email.toLowerCase(),
+            password: body.password,
+            displayName: body.name,
+          });
+          firebaseUid = authRes.uid;
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : 'Firebase Auth user creation failed.';
+          throw new AppError(
+            503,
+            'FIREBASE_STAFF_CREATE_FAILED',
+            `Could not create Firebase login account: ${msg}`
+          );
+        }
+      }
+
       const created = await db.withTransaction(async (tx) => {
         const res = await tx.query(
-          `INSERT INTO staff_users (name, email, role_id) VALUES ($1, LOWER($2), $3) RETURNING *`,
-          [body.name, body.email, body.roleId]
+          `INSERT INTO staff_users (firebase_uid, name, email, role_id)
+           VALUES ($1, $2, LOWER($3), $4)
+           ON CONFLICT (email) DO UPDATE SET
+             firebase_uid = COALESCE(EXCLUDED.firebase_uid, staff_users.firebase_uid),
+             name = EXCLUDED.name,
+             role_id = EXCLUDED.role_id,
+             status = 'ACTIVE',
+             updated_at = NOW()
+           RETURNING id, firebase_uid, name, email, role_id, status, last_login_at, created_at`,
+          [firebaseUid, body.name, body.email, body.roleId]
         );
-        await writeAdminAuditLog(tx, req.staffAuth!, 'staff_permissions', 'ADD_STAFF', `Created staff ${body.email}`);
+        await writeAdminAuditLog(
+          tx,
+          req.staffAuth!,
+          'staff_permissions',
+          'ADD_STAFF',
+          `Created/updated staff ${body.email.toLowerCase()} (firebaseLinked=${Boolean(firebaseUid)})`
+        );
         return res.rows[0];
       });
 
       return reply.code(201).send(ok(created));
+    }
+  );
+
+  app.patch(
+    '/api/v1/admin/staff/:id/password',
+    { preHandler: guards.requireStaffPermission('staff_permissions', 'edit') },
+    async (req) => {
+      const { id } = parseOrThrow(z.object({ id: z.string().uuid() }), req.params);
+      const body = parseOrThrow(
+        z.object({ newPassword: z.string().min(8).max(128) }),
+        req.body
+      );
+      const staffRes = await db.query<{ id: string; email: string; firebase_uid: string | null }>(
+        `SELECT id, email, firebase_uid FROM staff_users WHERE id = $1 LIMIT 1`,
+        [id]
+      );
+      const staffRow = staffRes.rows[0];
+      if (!staffRow) throw new AppError(404, 'STAFF_NOT_FOUND', 'Staff user not found');
+
+      try {
+        const updated = await firebase.updateStaffAuthPassword({
+          uid: staffRow.firebase_uid,
+          email: staffRow.email,
+          newPassword: body.newPassword,
+        });
+        if (!staffRow.firebase_uid) {
+          await db.query(`UPDATE staff_users SET firebase_uid = $2, updated_at = NOW() WHERE id = $1`, [
+            staffRow.id,
+            updated.uid,
+          ]);
+        }
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Firebase password reset failed.';
+        throw new AppError(503, 'FIREBASE_PASSWORD_RESET_FAILED', msg);
+      }
+
+      await writeAdminAuditLog(
+        db,
+        req.staffAuth!,
+        'staff_permissions',
+        'RESET_STAFF_PASSWORD',
+        `Reset Firebase login password for ${staffRow.email}`
+      );
+      return ok({ updated: true, staffId: staffRow.id });
     }
   );
 

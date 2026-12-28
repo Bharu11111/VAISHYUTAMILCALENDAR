@@ -1419,4 +1419,28 @@ export const MithraApi = {
       method: 'POST',
       authKind: 'staff',
     }),
+
+  // ==========================================================================
+  // 10. ADMIN STAFF ACCOUNTS & FIREBASE AUTH PASSWORD MANAGEMENT
+  // ==========================================================================
+  getAdminStaff: () =>
+    apiRequest<{
+      staffUsers: Array<Record<string, unknown>>;
+      roles: Array<Record<string, unknown>>;
+    }>('/api/v1/admin/staff', { authKind: 'staff' }),
+  createAdminStaff: (payload: { name: string; email: string; password: string; roleId: string }) =>
+    apiRequest<Record<string, unknown>>('/api/v1/admin/staff', {
+      method: 'POST',
+      body: payload,
+      authKind: 'staff',
+    }),
+  resetAdminStaffPassword: (staffId: string, newPassword: string) =>
+    apiRequest<{ updated: boolean; staffId: string }>(
+      `/api/v1/admin/staff/${encodeURIComponent(staffId)}/password`,
+      {
+        method: 'PATCH',
+        body: { newPassword },
+        authKind: 'staff',
+      }
+    ),
 };
