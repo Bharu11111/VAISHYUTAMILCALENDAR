@@ -114,8 +114,11 @@ export function resolveApiBaseUrl(): string {
   }
   if (typeof window !== 'undefined' && window.location) {
     const { protocol, hostname } = window.location;
-    if (protocol === 'capacitor:' || (protocol === 'https:' && hostname === 'localhost')) {
-      return 'http://10.0.2.2:8085';
+    const isCapacitorNative = Boolean(
+      (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()
+    );
+    if (isCapacitorNative || protocol === 'capacitor:' || (protocol === 'https:' && hostname === 'localhost')) {
+      return 'https://api.vaishyutamilcalendar.in';
     }
     return `http://${hostname || 'localhost'}:8085`;
   }

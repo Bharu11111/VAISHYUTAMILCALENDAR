@@ -201,7 +201,6 @@ cd "$APP_DIR"
 set -a; source "$API_ENV"; set +a
 node database/migrate.mjs
 node database/seed.mjs || true
-node scripts/populate-verified-cultural-calendar.mjs || true
 set -a; source "$ANALYTICS_ENV"; set +a
 MYSQL_PWD="$MYSQL_PASSWORD" mariadb -h 127.0.0.1 -P "${MYSQL_PORT:-3306}" -u "$MYSQL_USER" "$MYSQL_DATABASE" \
   < "$APP_DIR/services/analytics-api/migrations/0001_enterprise_analytics_mysql.sql"
@@ -248,6 +247,9 @@ for url in "https://${DOMAIN}" "https://admin.${DOMAIN}" "https://api.${DOMAIN}/
   code=$(curl -s -o /dev/null -w "%{http_code}" "$url" || true)
   echo "  $url -> HTTP $code"
 done
+
+echo "==> [10b/10] Running idempotent DE440s Calendar, Cultural & Predictions Backfill"
+DOMAIN="$DOMAIN" bash "$APP_DIR/deploy/hostinger-vps/backfill-vps-data.sh" || echo "WARN: Backfill can be re-run manually with: sudo bash $APP_DIR/deploy/hostinger-vps/backfill-vps-data.sh"
 
 echo ""
 echo "================================================================="

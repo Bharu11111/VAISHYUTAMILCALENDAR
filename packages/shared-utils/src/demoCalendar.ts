@@ -57,30 +57,30 @@ export function getTamilYearSpanLabel(gregorianYear: number): BilingualText {
   };
 }
 
-// Automatically detect user's current local date, year, month & timezone
-export function getLocalTodayInfo(): {
+// Automatically detect current date strictly in Asia/Kolkata (IST, UTC+05:30)
+// Prevents UTC/device timezone drift (e.g. showing yesterday's Rasi Palan around midnight).
+export function getLocalTodayInfo(referenceDate: Date = new Date()): {
   year: number;
   month: number;
   day: number;
   isoDate: string;
   timezone: string;
 } {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = now.getMonth() + 1;
-  const day = now.getDate();
-  let timezone = 'Asia/Kolkata';
-  try {
-    timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata';
-  } catch {
-    timezone = 'Asia/Kolkata';
-  }
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(referenceDate);
+  const year = Number(parts.find((p) => p.type === 'year')?.value ?? referenceDate.getUTCFullYear());
+  const month = Number(parts.find((p) => p.type === 'month')?.value ?? referenceDate.getUTCMonth() + 1);
+  const day = Number(parts.find((p) => p.type === 'day')?.value ?? referenceDate.getUTCDate());
   return {
     year,
     month,
     day,
     isoDate: formatIsoDate(year, month, day),
-    timezone,
+    timezone: 'Asia/Kolkata',
   };
 }
 

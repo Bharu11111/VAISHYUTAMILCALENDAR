@@ -141,6 +141,10 @@ export async function fetchWithOfflineFallback<T>(options: {
   offlineFn: () => Promise<T>;
   timeoutMs?: number;
   preferSyncCacheWhenOffline?: boolean;
+  /** Prevent poisoning localStorage sync cache with empty/unavailable API responses */
+  shouldCacheOnline?: (data: T) => boolean;
+  /** Ensure a cached entry is still valid (e.g. matches today's IST date for daily Rasi Palan) */
+  validateCache?: (data: T) => boolean;
 }): Promise<T> {
   const {
     cacheKey,
@@ -148,6 +152,8 @@ export async function fetchWithOfflineFallback<T>(options: {
     offlineFn,
     timeoutMs = ONLINE_READ_TIMEOUT_MS,
     preferSyncCacheWhenOffline = true,
+    shouldCacheOnline,
+    validateCache,
   } = options;
 
   const isBrowserOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
@@ -183,7 +189,9 @@ export async function fetchWithOfflineFallback<T>(options: {
       });
 
       reportOfflineFallback(false);
-      writeSyncCache(cacheKey, liveData);
+      if (!shouldCacheOnline || shouldCacheOnline(liveData)) {
+        writeSyncCache(cacheKey, liveData);
+      }
       return liveData;
     } catch {
       // Fall through to local sync cache / bundled DE440s pack
@@ -194,7 +202,7 @@ export async function fetchWithOfflineFallback<T>(options: {
 
   if (preferSyncCacheWhenOffline) {
     const cached = readSyncCache<T>(cacheKey);
-    if (cached !== null) return cached;
+    if (cached !== null && (!validateCache || validateCache(cached))) return cached;
   }
 
   return offlineFn();
@@ -465,7 +473,7 @@ interface OfflinePredictionsBundle {
   nakshatra: Record<string, unknown>[];
 }
 
-function getTodayIstKey(): string {
+export function getTodayIstKey(): string {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Kolkata',
     year: 'numeric',
@@ -474,7 +482,7 @@ function getTodayIstKey(): string {
   }).formatToParts(new Date());
   const y = parts.find((p) => p.type === 'year')?.value ?? '2026';
   const m = parts.find((p) => p.type === 'month')?.value ?? '12';
-  const d = parts.find((p) => p.type === 'day')?.value ?? '26';
+  const d = parts.find((p) => p.type === 'day')?.value ?? '28';
   return `${y}-${m}-${d}`;
 }
 
@@ -488,37 +496,38 @@ function pickBestPeriodItems(
   const scoped = rows.filter(
     (r) => String(r.period) === period && String(r.calendar_system ?? 'ENGLISH') === effCal
   );
-  if (!scoped.length) return { periodKey: '', items: [] };
+  const todayIst = getTodayIstKey();
 
-  const distinctKeys = Array.from(new Set(scoped.map((r) => String(r.period_key ?? '')))).sort();
   if (requestedPeriodKey) {
     const normReq =
       period === 'yearly' && effCal === 'TAMIL' && /^\d{4}$/.test(requestedPeriodKey)
         ? `TAMIL-${requestedPeriodKey}`
         : requestedPeriodKey;
-    if (distinctKeys.includes(normReq)) {
-      return {
-        periodKey: normReq,
-        items: scoped.filter((r) => String(r.period_key ?? '') === normReq),
-      };
-    }
+    const exact = scoped.filter((r) => String(r.period_key ?? '') === normReq);
+    // Strict date match: NEVER silently substitute yesterday's or another period's prediction!
+    return { periodKey: normReq, items: exact };
   }
 
-  const todayIst = getTodayIstKey();
-
-  // Prefer exact today match for daily, or active window containing today, else latest bundled key
-  let chosenKey = distinctKeys[distinctKeys.length - 1];
-  if (period === 'daily' && distinctKeys.includes(todayIst)) {
-    chosenKey = todayIst;
-  } else {
-    const covering = scoped.find((r) => {
-      const s = String(r.period_start_date ?? '').slice(0, 10);
-      const e = String(r.period_end_date ?? '').slice(0, 10);
-      return Boolean(s && e && todayIst >= s && todayIst <= e);
-    });
-    if (covering) chosenKey = String(covering.period_key ?? chosenKey);
+  if (!scoped.length) {
+    return { periodKey: period === 'daily' ? todayIst : '', items: [] };
   }
 
+  // Daily predictions must match today's exact IST date — NEVER serve yesterday's prediction as today's!
+  if (period === 'daily') {
+    const todayRows = scoped.filter((r) => String(r.period_key ?? '') === todayIst);
+    return { periodKey: todayIst, items: todayRows };
+  }
+
+  // Weekly / Monthly / Yearly: strictly pick the active period window covering today's IST date.
+  const covering = scoped.find((r) => {
+    const s = String(r.period_start_date ?? '').slice(0, 10);
+    const e = String(r.period_end_date ?? '').slice(0, 10);
+    return Boolean(s && e && todayIst >= s && todayIst <= e);
+  });
+  if (!covering) {
+    return { periodKey: '', items: [] };
+  }
+  const chosenKey = String(covering.period_key ?? '');
   return {
     periodKey: chosenKey,
     items: scoped.filter((r) => String(r.period_key ?? '') === chosenKey),
@@ -551,6 +560,17 @@ export async function getOfflineRasiPalanRaw(
             endDate: String(first.period_end_date).slice(0, 10),
           }
         : undefined,
+    unavailableMessage:
+      items.length === 0
+        ? {
+            ta: period === 'daily'
+              ? `இன்றைய (${periodKey || getTodayIstKey()}) ராசிபலன் இன்னும் பதிவேற்றப்படவில்லை. இணையத்துடன் இணைத்து மீண்டும் முயற்சிக்கவும்.`
+              : 'தற்போதைய காலகட்ட பலன் தயாராகிக் கொண்டிருக்கிறது. சிறிது நேரம் கழித்து மீண்டும் பார்க்கவும்.',
+            en: period === 'daily'
+              ? `Today's (${periodKey || getTodayIstKey()}) Rasi Palan is not yet available offline. Please connect to the internet and retry.`
+              : 'Current period prediction is being prepared and will appear shortly once published.',
+          }
+        : undefined,
     items,
   };
 }
@@ -581,6 +601,17 @@ export async function getOfflineNakshatraPalanRaw(
         ? {
             startDate: String(first.period_start_date).slice(0, 10),
             endDate: String(first.period_end_date).slice(0, 10),
+          }
+        : undefined,
+    unavailableMessage:
+      items.length === 0
+        ? {
+            ta: period === 'daily'
+              ? `இன்றைய (${periodKey || getTodayIstKey()}) நட்சத்திர பலன் இன்னும் பதிவேற்றப்படவில்லை. இணையத்துடன் இணைத்து மீண்டும் முயற்சிக்கவும்.`
+              : 'தற்போதைய காலகட்ட நட்சத்திர பலன் தயாராகிக் கொண்டிருக்கிறது. சிறிது நேரம் கழித்து மீண்டும் பார்க்கவும்.',
+            en: period === 'daily'
+              ? `Today's (${periodKey || getTodayIstKey()}) Nakshatra Palan is not yet available offline. Please connect to the internet and retry.`
+              : 'Current period Nakshatra prediction is being prepared and will appear shortly once published.',
           }
         : undefined,
     items,

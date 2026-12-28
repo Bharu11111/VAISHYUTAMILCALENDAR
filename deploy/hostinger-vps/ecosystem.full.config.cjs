@@ -48,6 +48,7 @@ module.exports = {
         HOST: '127.0.0.1',
         PORT: '8085',
         ASTROLOGY_ENGINE_URL: 'http://127.0.0.1:8090',
+        ENABLE_LOCAL_SCHEDULER: 'true',
         TRUST_PROXY: 'true',
       },
       env_production: {
@@ -56,6 +57,7 @@ module.exports = {
         HOST: '127.0.0.1',
         PORT: '8085',
         ASTROLOGY_ENGINE_URL: 'http://127.0.0.1:8090',
+        ENABLE_LOCAL_SCHEDULER: 'true',
         TRUST_PROXY: 'true',
       },
       out_file: '/var/log/vaishyu/api-out.log',

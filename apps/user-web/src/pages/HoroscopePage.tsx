@@ -85,7 +85,25 @@ function parseRasiParam(raw: string | null): RasiCode | null {
 export function HoroscopePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { lang, user, locationId, horoscopeOverrides } = useUserStore();
-  const localToday = useMemo(() => getLocalTodayInfo(), []);
+  // Live Asia/Kolkata (IST) date watcher — auto-refreshes at midnight IST, focus & resume
+  const [localToday, setLocalToday] = useState(() => getLocalTodayInfo());
+  useEffect(() => {
+    const refreshToday = () => {
+      const latest = getLocalTodayInfo();
+      setLocalToday((prev) => (prev.isoDate === latest.isoDate ? prev : latest));
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') refreshToday();
+    };
+    window.addEventListener('focus', refreshToday);
+    document.addEventListener('visibilitychange', onVisibility);
+    const timer = setInterval(refreshToday, 60_000);
+    return () => {
+      window.removeEventListener('focus', refreshToday);
+      document.removeEventListener('visibilitychange', onVisibility);
+      clearInterval(timer);
+    };
+  }, []);
   const detailCardRef = useRef<HTMLElement | null>(null);
 
   const paramRasi = parseRasiParam(searchParams.get('rasi'));
@@ -133,6 +151,9 @@ export function HoroscopePage() {
   const effectiveCalSys: 'ENGLISH' | 'TAMIL' = period === 'yearly' ? yearlyCalendarSystem : 'ENGLISH';
 
   const activePeriodKey = useMemo(() => {
+    if (period === 'daily') {
+      return localToday.isoDate;
+    }
     if (period === 'yearly') {
       return effectiveCalSys === 'TAMIL' ? `TAMIL-${selectedYear}` : String(selectedYear);
     }
@@ -140,7 +161,7 @@ export function HoroscopePage() {
       return selectedMonthKey;
     }
     return undefined;
-  }, [period, effectiveCalSys, selectedYear, selectedMonthKey]);
+  }, [period, localToday.isoDate, effectiveCalSys, selectedYear, selectedMonthKey]);
 
   const dayBundle = useCalendarDayBundle(localToday.isoDate, locationId);
   const rasiQuery = useRasiPalanQuery(period, selectedRasi, effectiveCalSys, activePeriodKey);

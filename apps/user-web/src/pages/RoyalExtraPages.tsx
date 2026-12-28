@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Bell,
@@ -41,7 +41,24 @@ import { useNakshatraPalanQuery } from '../lib/calendarQueries';
 // ============================================================================
 export function NakshatraPalanPage() {
   const { lang, user, favorites, toggleFavorite } = useUserStore();
-  const localToday = useMemo(() => getLocalTodayInfo(), []);
+  const [localToday, setLocalToday] = useState(() => getLocalTodayInfo());
+  useEffect(() => {
+    const refreshToday = () => {
+      const latest = getLocalTodayInfo();
+      setLocalToday((prev) => (prev.isoDate === latest.isoDate ? prev : latest));
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') refreshToday();
+    };
+    window.addEventListener('focus', refreshToday);
+    document.addEventListener('visibilitychange', onVisibility);
+    const timer = setInterval(refreshToday, 60_000);
+    return () => {
+      window.removeEventListener('focus', refreshToday);
+      document.removeEventListener('visibilitychange', onVisibility);
+      clearInterval(timer);
+    };
+  }, []);
   const [selectedCode, setSelectedCode] = useState<number>(user.nakshatraCode ?? 1);
   const [period, setPeriod] = useState<'daily' | 'weekly' | 'monthly' | 'yearly'>('daily');
   const [yearlyCalendarSystem, setYearlyCalendarSystem] = useState<'ENGLISH' | 'TAMIL'>('ENGLISH');
@@ -61,13 +78,15 @@ export function NakshatraPalanPage() {
 
   const effectiveCalSys: 'ENGLISH' | 'TAMIL' = period === 'yearly' ? yearlyCalendarSystem : 'ENGLISH';
   const activePeriodKey =
-    period === 'yearly'
-      ? effectiveCalSys === 'TAMIL'
-        ? `TAMIL-${selectedYear}`
-        : String(selectedYear)
-      : period === 'monthly'
-        ? selectedMonthKey
-        : undefined;
+    period === 'daily'
+      ? localToday.isoDate
+      : period === 'yearly'
+        ? effectiveCalSys === 'TAMIL'
+          ? `TAMIL-${selectedYear}`
+          : String(selectedYear)
+        : period === 'monthly'
+          ? selectedMonthKey
+          : undefined;
   const nakQuery = useNakshatraPalanQuery(period, selectedCode, effectiveCalSys, activePeriodKey);
   const entry = useMemo(
     () => nakQuery.data?.items.find((n) => n.nakshatraCode === selectedCode) ?? null,
@@ -201,11 +220,10 @@ export function NakshatraPalanPage() {
                 key={yr}
                 type="button"
                 onClick={() => setSelectedYear(yr)}
-                className={`rounded-full px-3 py-1 text-[11px] font-extrabold transition ${
-                  selectedYear === yr
-                    ? 'bg-[#F4DA84] text-[#062419]'
-                    : 'bg-white/10 text-[#E5EFE9] hover:bg-white/20'
-                }`}
+                className={`rounded-full px-3 py-1 text-[11px] font-extrabold transition ${selectedYear === yr
+                  ? 'bg-[#F4DA84] text-[#062419]'
+                  : 'bg-white/10 text-[#E5EFE9] hover:bg-white/20'
+                  }`}
               >
                 {yr}
               </button>

@@ -3,7 +3,7 @@
  * Caches app shell, assets, and verified DE440s offline-pack JSONs for web offline use.
  * (Skipped automatically inside Capacitor native Android WebView, where assets are already local.)
  */
-const CACHE_NAME = 'vaishyu-calendar-offline-v1';
+const CACHE_NAME = 'vaishyu-calendar-offline-v2';
 const CORE_PRECACHE = [
   '/',
   '/index.html',
@@ -63,7 +63,27 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets & offline-pack JSONs: cache-first, then network & cache
+  // Dynamic prediction & cultural JSON packs: network-first so updated dates/festivals appear immediately
+  if (
+    url.pathname === '/offline-pack/predictions-current.json' ||
+    url.pathname === '/offline-pack/cultural.json' ||
+    url.pathname === '/offline-pack/manifest.json'
+  ) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.status === 200 && res.type === 'basic') {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // Static assets & immutable year offline-pack JSONs: cache-first, then network & cache
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;

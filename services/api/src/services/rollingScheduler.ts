@@ -1458,8 +1458,14 @@ export function startLocalRollingScheduler(
     }
   };
 
-  // Check every 15 minutes; advisory locks + lastDailyCheckedDate keep it lightweight & idempotent
+  // Run an initial idempotent IST check shortly after boot (e.g. after PM2 restart on VPS),
+  // then check every 15 minutes; advisory locks + lastDailyCheckedDate prevent duplicate work.
+  const startupTimer = setTimeout(() => void tick(), 20_000);
+  startupTimer.unref?.();
   const timer = setInterval(() => void tick(), 15 * 60_000);
   timer.unref?.();
-  return () => clearInterval(timer);
+  return () => {
+    clearTimeout(startupTimer);
+    clearInterval(timer);
+  };
 }

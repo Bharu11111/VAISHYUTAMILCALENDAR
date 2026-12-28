@@ -29,6 +29,7 @@ import {
   getOfflineNakshatraPalanRaw,
   getOfflineRasiPalanRaw,
   getOfflineVrathamsRaw,
+  getTodayIstKey,
   syncYearlyFestivalsOffline,
 } from './offlineStore';
 import type { SyncedFestivalYearBundle } from './offlineStore';
@@ -404,6 +405,7 @@ export function useFestivalsQuery(year: number, category?: 'major' | 'temple' | 
         cacheKey: `festivals::${year}::${category ?? 'all'}`,
         onlineFn: () => MithraApi.getFestivals(year, undefined, category),
         offlineFn: () => getOfflineFestivalsRaw(year, category),
+        shouldCacheOnline: (data) => Array.isArray(data) && data.length > 0,
       });
       return rows.map((r) => ({
         id: String(r.id),
@@ -429,6 +431,7 @@ export function useVrathamsQuery(year: number, type?: string) {
         cacheKey: `vrathams::${year}::${type ?? 'all'}`,
         onlineFn: () => MithraApi.getVrathams(year, undefined, type),
         offlineFn: () => getOfflineVrathamsRaw(year, type),
+        shouldCacheOnline: (data) => Array.isArray(data) && data.length > 0,
       });
       return rows.map((r) => ({
         id: String(r.id),
@@ -453,6 +456,7 @@ export function useMuhurthamsQuery(year: number, category?: string) {
         cacheKey: `muhurthams::${year}::${category ?? 'all'}`,
         onlineFn: () => MithraApi.getMuhurthams(year, undefined, category),
         offlineFn: () => getOfflineMuhurthamsRaw(year, category),
+        shouldCacheOnline: (data) => Array.isArray(data) && data.length > 0,
       });
       return rows.map((r) => ({
         id: String(r.id),
@@ -481,6 +485,7 @@ export function useHolidaysQuery(year: number) {
         cacheKey: `holidays::${year}`,
         onlineFn: () => MithraApi.getHolidays(year),
         offlineFn: () => getOfflineHolidaysRaw(year),
+        shouldCacheOnline: (data) => Array.isArray(data) && data.length > 0,
       });
       return rows.map((r) => ({
         id: String(r.id),
@@ -614,6 +619,8 @@ export function useRasiPalanQuery(
   calendarSystem: 'ENGLISH' | 'TAMIL' = 'ENGLISH',
   periodKey?: string
 ) {
+  // Always pin daily predictions to exact IST date so cache/API never serves yesterday's prediction!
+  const effectiveKey = period === 'daily' ? (periodKey || getTodayIstKey()) : periodKey;
   return useQuery<{
     available: boolean;
     periodKey: string;
@@ -621,12 +628,20 @@ export function useRasiPalanQuery(
     unavailableMessage?: BilingualText;
     items: LiveRasiPredictionItem[];
   }>({
-    queryKey: ['vaishyu-rasi-palan-v2', period, calendarSystem, periodKey ?? 'current', rasiCode ?? 'all'],
+    queryKey: ['vaishyu-rasi-palan-v2', period, calendarSystem, effectiveKey ?? 'current', rasiCode ?? 'all'],
     queryFn: async () => {
       const raw = await fetchWithOfflineFallback({
-        cacheKey: `rasi-v2::${period}::${calendarSystem}::${periodKey ?? 'current'}::${rasiCode ?? 'all'}`,
-        onlineFn: () => MithraApi.getRasiPalan(period, periodKey, rasiCode, calendarSystem),
-        offlineFn: () => getOfflineRasiPalanRaw(period, calendarSystem, rasiCode, periodKey),
+        cacheKey: `rasi-v2::${period}::${calendarSystem}::${effectiveKey ?? 'current'}::${rasiCode ?? 'all'}`,
+        onlineFn: () => MithraApi.getRasiPalan(period, effectiveKey, rasiCode, calendarSystem),
+        offlineFn: () => getOfflineRasiPalanRaw(period, calendarSystem, rasiCode, effectiveKey),
+        shouldCacheOnline: (res) => Boolean(res?.available && Array.isArray(res?.items) && res.items.length > 0),
+        validateCache: (res) =>
+          Boolean(
+            res?.available &&
+              Array.isArray(res?.items) &&
+              res.items.length > 0 &&
+              (!effectiveKey || String(res.periodKey ?? '') === effectiveKey)
+          ),
       });
       const rows = Array.isArray(raw.items) ? (raw.items as Record<string, unknown>[]) : [];
       const items: LiveRasiPredictionItem[] = rows.map((h) => ({
@@ -693,6 +708,8 @@ export function useNakshatraPalanQuery(
   calendarSystem: 'ENGLISH' | 'TAMIL' = 'ENGLISH',
   periodKey?: string
 ) {
+  // Always pin daily predictions to exact IST date so cache/API never serves yesterday's prediction!
+  const effectiveKey = period === 'daily' ? (periodKey || getTodayIstKey()) : periodKey;
   return useQuery<{
     available: boolean;
     periodKey: string;
@@ -700,12 +717,20 @@ export function useNakshatraPalanQuery(
     unavailableMessage?: BilingualText;
     items: LiveNakshatraPredictionItem[];
   }>({
-    queryKey: ['vaishyu-nakshatra-palan-v2', period, calendarSystem, periodKey ?? 'current', nakshatraCode ?? 'all'],
+    queryKey: ['vaishyu-nakshatra-palan-v2', period, calendarSystem, effectiveKey ?? 'current', nakshatraCode ?? 'all'],
     queryFn: async () => {
       const raw = await fetchWithOfflineFallback({
-        cacheKey: `nakshatra-v2::${period}::${calendarSystem}::${periodKey ?? 'current'}::${nakshatraCode ?? 'all'}`,
-        onlineFn: () => MithraApi.getNakshatraPalan(period, periodKey, nakshatraCode, calendarSystem),
-        offlineFn: () => getOfflineNakshatraPalanRaw(period, calendarSystem, nakshatraCode, periodKey),
+        cacheKey: `nakshatra-v2::${period}::${calendarSystem}::${effectiveKey ?? 'current'}::${nakshatraCode ?? 'all'}`,
+        onlineFn: () => MithraApi.getNakshatraPalan(period, effectiveKey, nakshatraCode, calendarSystem),
+        offlineFn: () => getOfflineNakshatraPalanRaw(period, calendarSystem, nakshatraCode, effectiveKey),
+        shouldCacheOnline: (res) => Boolean(res?.available && Array.isArray(res?.items) && res.items.length > 0),
+        validateCache: (res) =>
+          Boolean(
+            res?.available &&
+              Array.isArray(res?.items) &&
+              res.items.length > 0 &&
+              (!effectiveKey || String(res.periodKey ?? '') === effectiveKey)
+          ),
       });
       const rows = Array.isArray(raw.items) ? (raw.items as Record<string, unknown>[]) : [];
       const items: LiveNakshatraPredictionItem[] = rows.map((n) => ({
