@@ -88,7 +88,11 @@ export function createAuthGuards(db: DatabaseClient, firebase: FirebaseService, 
       const identity = await firebase.verifyIdToken(token, true);
       req.firebaseIdentity = identity;
       return identity;
-    } catch {
+    } catch (err) {
+      req.log.warn(
+        { err: err instanceof Error ? { name: err.name, message: err.message } : String(err) },
+        'Firebase ID token verification failed'
+      );
       throw new AppError(401, 'INVALID_TOKEN', 'Firebase ID token is invalid, expired, or revoked.');
     }
   };

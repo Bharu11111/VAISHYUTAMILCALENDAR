@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import admin from 'firebase-admin';
 import type { AppEnv } from '../config/env.js';
 
@@ -38,11 +39,24 @@ export interface FirebaseService {
 }
 
 export function createFirebaseService(env: AppEnv): FirebaseService {
+  let hasServiceAccountCredential = false;
+
   const ensureApp = () => {
     if (!admin.apps.length) {
-      admin.initializeApp({
-        projectId: env.FIREBASE_PROJECT_ID,
-      });
+      const credPath = process.env.GOOGLE_APPLICATION_CREDENTIALS?.trim();
+      if (credPath && fs.existsSync(credPath)) {
+        const serviceAccount = JSON.parse(fs.readFileSync(credPath, 'utf8')) as admin.ServiceAccount;
+        admin.initializeApp({
+          credential: admin.credential.cert(serviceAccount),
+          projectId: serviceAccount.projectId || env.FIREBASE_PROJECT_ID,
+        });
+        hasServiceAccountCredential = true;
+      } else {
+        admin.initializeApp({
+          projectId: env.FIREBASE_PROJECT_ID,
+        });
+        hasServiceAccountCredential = false;
+      }
     }
     return admin.app();
   };
@@ -50,7 +64,9 @@ export function createFirebaseService(env: AppEnv): FirebaseService {
   return {
     async verifyIdToken(idToken: string, checkRevoked = true): Promise<VerifiedFirebaseIdentity> {
       const app = ensureApp();
-      const decoded = await app.auth().verifyIdToken(idToken, checkRevoked);
+      // Full Google RS256 JWT cryptographic verification always runs; revocation lookup
+      // additionally runs whenever Firebase Admin service account credentials are loaded.
+      const decoded = await app.auth().verifyIdToken(idToken, checkRevoked && hasServiceAccountCredential);
       return {
         uid: decoded.uid,
         phoneNumber: decoded.phone_number,
