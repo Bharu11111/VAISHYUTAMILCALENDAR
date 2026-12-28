@@ -218,7 +218,9 @@ async function apiRequest<T>(
 
   const token = await resolveBearerToken(authKind, bearerToken);
   if (token) headers.Authorization = `Bearer ${token}`;
-  if (authKind === 'staff' && staffIdHeader && !token) {
+  const isProdDomain =
+    typeof window !== 'undefined' && Boolean(window.location?.hostname?.endsWith('vaishyutamilcalendar.in'));
+  if (authKind === 'staff' && staffIdHeader && !token && !isProdDomain) {
     // Legacy local-only preview compatibility when Firebase Staff Auth is not configured
     headers['X-Mithra-Staff-Id'] = staffIdHeader;
   }
