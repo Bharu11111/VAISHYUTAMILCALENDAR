@@ -52,6 +52,12 @@ import {
 } from 'lucide-react';
 import { DemoBadge, DemoDataRibbon, MithraButton } from '@mithra/ui';
 import type { AdminModuleKey } from '@mithra/types';
+import { setStoredStaffToken } from '@mithra/api-client';
+import {
+  isAdminFirebaseConfigured,
+  signInStaffWithFirebase,
+  signOutAdminFirebase,
+} from '../lib/firebase';
 import { useAdminStore } from '../store/useAdminStore';
 
 const ADMIN_NAV: {
@@ -194,6 +200,10 @@ export function AdminShell() {
   const [mithraAdsMenuOpen, setMithraAdsMenuOpen] = useState(true);
   const [analyticsMenuOpen, setAnalyticsMenuOpen] = useState(true);
   const [loginEmail, setLoginEmail] = useState('founder@mithradigital.demo');
+  const [fbEmail, setFbEmail] = useState('');
+  const [fbPassword, setFbPassword] = useState('');
+  const [fbLoading, setFbLoading] = useState(false);
+  const [fbError, setFbError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!toast) return;
@@ -206,6 +216,33 @@ export function AdminShell() {
 
   const isProdHost =
     typeof window !== 'undefined' && Boolean(window.location?.hostname?.endsWith('vaishyutamilcalendar.in'));
+  const fbReady = isAdminFirebaseConfigured();
+
+  const handleProdFirebaseLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!fbEmail.trim() || !fbPassword) {
+      setFbError('Please enter your Admin email and password.');
+      return;
+    }
+    setFbLoading(true);
+    setFbError(null);
+    try {
+      const { idToken, staffProfile } = await signInStaffWithFirebase(fbEmail.trim(), fbPassword);
+      setStoredStaffToken(idToken);
+      const email = typeof staffProfile.email === 'string' ? staffProfile.email : fbEmail.trim();
+      adminLogin(email);
+    } catch (err) {
+      setFbError(err instanceof Error ? err.message : 'Firebase Admin sign-in failed.');
+    } finally {
+      setFbLoading(false);
+    }
+  };
+
+  const handleLogout = () => {
+    setStoredStaffToken(null);
+    void signOutAdminFirebase();
+    adminLogout();
+  };
 
   if (!isAdminLoggedIn) {
     return (
@@ -224,25 +261,75 @@ export function AdminShell() {
                 <p className="text-xs text-[#5C665E]">Vaishyu Tamil Calendar · Role-Based Access Control</p>
               </div>
             </div>
-            <div className="space-y-2 text-xs">
-              <label className="block font-semibold text-[#0F3D2E]">
-                {isProdHost ? 'Select Staff Account' : 'Select Demo Staff Account'}
-              </label>
-              <select
-                value={loginEmail}
-                onChange={(e) => setLoginEmail(e.target.value)}
-                className="w-full rounded-xl border border-[#DED6C1] bg-white px-3 py-2.5 text-sm"
-              >
-                {staffUsers.map((st) => (
-                  <option key={st.id} value={st.email}>
-                    {st.name} ({st.email})
-                  </option>
-                ))}
-              </select>
-            </div>
-            <MithraButton variant="primary" size="lg" className="w-full" onClick={() => adminLogin(loginEmail)}>
-              <Lock className="h-4 w-4" /> Sign In to Admin Panel
-            </MithraButton>
+
+            {isProdHost ? (
+              <form onSubmit={(e) => void handleProdFirebaseLogin(e)} className="space-y-3 text-xs">
+                {!fbReady && (
+                  <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-amber-900">
+                    <b>Firebase Admin Auth Setup Needed:</b> Rebuild Admin Panel with{' '}
+                    <code>VITE_FIREBASE_API_KEY</code> and <code>VITE_FIREBASE_APP_ID</code> so real
+                    Staff ID tokens are issued.
+                  </div>
+                )}
+                {fbError && (
+                  <div className="rounded-xl border border-red-300 bg-red-50 p-3 font-semibold text-red-900">
+                    {fbError}
+                  </div>
+                )}
+                <div>
+                  <label className="mb-1 block font-semibold text-[#0F3D2E]">Admin Email</label>
+                  <input
+                    type="email"
+                    required
+                    value={fbEmail}
+                    onChange={(e) => setFbEmail(e.target.value)}
+                    placeholder="admin@vaishyutamilcalendar.in"
+                    className="w-full rounded-xl border border-[#DED6C1] bg-white px-3 py-2.5 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-semibold text-[#0F3D2E]">Password</label>
+                  <input
+                    type="password"
+                    required
+                    value={fbPassword}
+                    onChange={(e) => setFbPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full rounded-xl border border-[#DED6C1] bg-white px-3 py-2.5 text-sm"
+                  />
+                </div>
+                <MithraButton
+                  type="submit"
+                  variant="primary"
+                  size="lg"
+                  className="w-full"
+                  disabled={fbLoading || !fbReady}
+                >
+                  <Lock className="h-4 w-4" />
+                  {fbLoading ? 'Signing in...' : 'Sign In with Firebase Auth'}
+                </MithraButton>
+              </form>
+            ) : (
+              <>
+                <div className="space-y-2 text-xs">
+                  <label className="block font-semibold text-[#0F3D2E]">Select Demo Staff Account</label>
+                  <select
+                    value={loginEmail}
+                    onChange={(e) => setLoginEmail(e.target.value)}
+                    className="w-full rounded-xl border border-[#DED6C1] bg-white px-3 py-2.5 text-sm"
+                  >
+                    {staffUsers.map((st) => (
+                      <option key={st.id} value={st.email}>
+                        {st.name} ({st.email})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <MithraButton variant="primary" size="lg" className="w-full" onClick={() => adminLogin(loginEmail)}>
+                  <Lock className="h-4 w-4" /> Sign In to Admin Panel
+                </MithraButton>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -563,7 +650,7 @@ export function AdminShell() {
         </a>
         <button
           type="button"
-          onClick={adminLogout}
+          onClick={handleLogout}
           className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-white/10 py-1.5 text-[11px] font-semibold text-white/90 hover:bg-white/20"
         >
           <LogOut className="h-3.5 w-3.5" /> Sign Out
