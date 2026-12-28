@@ -8,13 +8,16 @@ import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
 import { getAuth, signInWithEmailAndPassword, signOut, type Auth } from 'firebase/auth';
 import { MithraApi, registerTokenProviders } from '@mithra/api-client';
 
+const rawApiKey = String(import.meta.env.VITE_FIREBASE_API_KEY || '').trim();
+const rawAppId = String(import.meta.env.VITE_FIREBASE_APP_ID || '').trim();
+
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || 'mithra-tamil-calender.firebaseapp.com',
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || 'mithra-tamil-calender',
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || 'mithra-tamil-calender.firebasestorage.app',
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '866462134998',
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || '',
+  apiKey: /^AIza[0-9A-Za-z_-]{30,}$/.test(rawApiKey) ? rawApiKey : '',
+  authDomain: String(import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || 'mithra-tamil-calender.firebaseapp.com').trim(),
+  projectId: String(import.meta.env.VITE_FIREBASE_PROJECT_ID || 'mithra-tamil-calender').trim(),
+  storageBucket: String(import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || 'mithra-tamil-calender.firebasestorage.app').trim(),
+  messagingSenderId: String(import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '866462134998').trim(),
+  appId: /^1:\d+:web:[0-9a-f]+$/i.test(rawAppId) ? rawAppId : '',
 };
 
 let appInstance: FirebaseApp | null = null;
@@ -38,9 +41,13 @@ export function getAdminFirebaseAuth(): Auth | null {
 export function initAdminFirebaseAuthProvider(): void {
   registerTokenProviders({
     getStaffToken: async () => {
-      const auth = getAdminFirebaseAuth();
-      if (!auth?.currentUser) return null;
-      return auth.currentUser.getIdToken(false);
+      try {
+        const auth = getAdminFirebaseAuth();
+        if (!auth?.currentUser) return null;
+        return await auth.currentUser.getIdToken(false);
+      } catch {
+        return null;
+      }
     },
   });
 }

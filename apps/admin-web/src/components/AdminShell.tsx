@@ -52,7 +52,7 @@ import {
 } from 'lucide-react';
 import { DemoBadge, DemoDataRibbon, MithraButton } from '@mithra/ui';
 import type { AdminModuleKey } from '@mithra/types';
-import { setStoredStaffToken } from '@mithra/api-client';
+import { getStoredStaffToken, setStoredStaffToken } from '@mithra/api-client';
 import {
   isAdminFirebaseConfigured,
   signInStaffWithFirebase,
@@ -204,6 +204,18 @@ export function AdminShell() {
   const [fbPassword, setFbPassword] = useState('');
   const [fbLoading, setFbLoading] = useState(false);
   const [fbError, setFbError] = useState<string | null>(null);
+  const [liveStaffProfile, setLiveStaffProfile] = useState<{
+    name: string;
+    email: string;
+    roleName: string;
+  } | null>(() => {
+    try {
+      const raw = sessionStorage.getItem('vaishyu_admin_profile_v1');
+      return raw ? (JSON.parse(raw) as { name: string; email: string; roleName: string }) : null;
+    } catch {
+      return null;
+    }
+  });
 
   useEffect(() => {
     if (!toast) return;
@@ -217,6 +229,7 @@ export function AdminShell() {
   const isProdHost =
     typeof window !== 'undefined' && Boolean(window.location?.hostname?.endsWith('vaishyutamilcalendar.in'));
   const fbReady = isAdminFirebaseConfigured();
+  const hasProdToken = !isProdHost || Boolean(getStoredStaffToken());
 
   const handleProdFirebaseLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -229,8 +242,18 @@ export function AdminShell() {
     try {
       const { idToken, staffProfile } = await signInStaffWithFirebase(fbEmail.trim(), fbPassword);
       setStoredStaffToken(idToken);
-      const email = typeof staffProfile.email === 'string' ? staffProfile.email : fbEmail.trim();
-      adminLogin(email);
+      const profile = {
+        name: String(staffProfile.name ?? fbEmail.trim()),
+        email: String(staffProfile.email ?? fbEmail.trim()),
+        roleName: String(staffProfile.roleName ?? 'Super Admin'),
+      };
+      setLiveStaffProfile(profile);
+      try {
+        sessionStorage.setItem('vaishyu_admin_profile_v1', JSON.stringify(profile));
+      } catch {
+        // Ignore storage restrictions
+      }
+      adminLogin(profile.email);
     } catch (err) {
       setFbError(err instanceof Error ? err.message : 'Firebase Admin sign-in failed.');
     } finally {
@@ -240,11 +263,17 @@ export function AdminShell() {
 
   const handleLogout = () => {
     setStoredStaffToken(null);
+    setLiveStaffProfile(null);
+    try {
+      sessionStorage.removeItem('vaishyu_admin_profile_v1');
+    } catch {
+      // Ignore
+    }
     void signOutAdminFirebase();
     adminLogout();
   };
 
-  if (!isAdminLoggedIn) {
+  if (!isAdminLoggedIn || !hasProdToken) {
     return (
       <div className="min-h-screen bg-[#08241B] flex flex-col">
         {!isProdHost && <DemoDataRibbon lang="en" />}
@@ -699,7 +728,10 @@ export function AdminShell() {
                 <DemoBadge lang="en" />
               )}
               <span className="hidden sm:inline text-xs font-semibold text-[#5C665E]">
-                Active Role: <b className="text-[#0F3D2E]">{currentRole?.name}</b>
+                Active Role:{' '}
+                <b className="text-[#0F3D2E]">
+                  {isProdHost ? (liveStaffProfile?.roleName ?? 'Super Admin') : currentRole?.name}
+                </b>
               </span>
             </div>
 
@@ -724,7 +756,8 @@ export function AdminShell() {
               </div>
             ) : (
               <div className="text-[11px] font-semibold text-[#5C665E]">
-                {currentStaff?.name} · <span className="text-[#0F3D2E]">api.vaishyutamilcalendar.in</span>
+                {liveStaffProfile?.name ?? 'Admin'} ({liveStaffProfile?.email ?? ''}) ·{' '}
+                <span className="text-[#0F3D2E]">api.vaishyutamilcalendar.in</span>
               </div>
             )}
           </header>
