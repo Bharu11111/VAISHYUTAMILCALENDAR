@@ -48,6 +48,7 @@ import {
   TAMIL_MONTHS,
 } from '@mithra/shared-utils';
 import type { DateFilterPreset, DateFilterValue } from '@mithra/shared-utils';
+import { MithraApi } from '@mithra/api-client';
 import { MithraButton, MithraCard, MithraModal, PillBadge, SectionTitle } from '@mithra/ui';
 import type { FeedbackRecord, HolidayType, UserProfile } from '@mithra/types';
 import {
@@ -61,9 +62,229 @@ import type { ActiveFilterChip } from '../components/AdminFilterBar';
 import { useAdminStore } from '../store/useAdminStore';
 
 // ============================================================================
-// MODULE 1: EXECUTIVE DASHBOARD (Global IST Date Filter + Clickable KPIs + 4 User Charts)
+// MODULE 1: EXECUTIVE DASHBOARD (Real PostgreSQL API on Production; Demo Store Locally)
 // ============================================================================
+const isAdminProdHost = () =>
+  typeof window !== 'undefined' && Boolean(window.location?.hostname?.endsWith('vaishyutamilcalendar.in'));
+
+function LiveDashboardView() {
+  const [range, setRange] = useState<'today' | 'yesterday' | 'last_7_days' | 'this_month' | 'last_month' | 'this_year'>('this_month');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [data, setData] = useState<{
+    kpis?: Record<string, number>;
+    dailyRegistrationTrend?: Array<{ date_ist: string; registrations: number }>;
+    locationStats?: Array<{ state: string; district: string; users_count: number }>;
+  } | null>(null);
+
+  const load = async (r = range) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await MithraApi.getAdminDashboard(r);
+      setData(res as typeof data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to fetch live dashboard data.');
+      setData(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void load(range);
+  }, [range]);
+
+  const k = data?.kpis ?? {};
+  const liveKpis = [
+    { label: 'Total Registered Users', value: k.total_users ?? 0, icon: Users },
+    { label: "Today's Registrations", value: k.today_registrations ?? 0, icon: Users },
+    { label: "Yesterday's Registrations", value: k.yesterday_registrations ?? 0, icon: Calendar },
+    { label: 'Last 7 Days', value: k.last_7_days_registrations ?? 0, icon: Activity },
+    { label: 'Active Users', value: k.active_users ?? 0, icon: UserCheck },
+    { label: 'Inactive Users', value: k.inactive_users ?? 0, icon: Users },
+    { label: 'Daily Active Users (DAU)', value: k.daily_active_users ?? 0, icon: Activity },
+  ];
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <SectionTitle
+          title="1. Admin Executive Dashboard"
+          subtitle="Live PostgreSQL metrics (Asia/Kolkata IST · zero demo data)"
+        />
+        <div className="flex items-center gap-2 text-xs">
+          <select
+            value={range}
+            onChange={(e) => setRange(e.target.value as typeof range)}
+            className="rounded-xl border border-[#DED6C1] bg-white px-3 py-1.5 font-semibold text-[#0F3D2E]"
+          >
+            <option value="today">Today</option>
+            <option value="yesterday">Yesterday</option>
+            <option value="last_7_days">Last 7 Days</option>
+            <option value="this_month">This Month</option>
+            <option value="last_month">Last Month</option>
+            <option value="this_year">This Year</option>
+          </select>
+          <MithraButton variant="outline" size="sm" onClick={() => void load(range)} disabled={loading}>
+            {loading ? 'Loading...' : 'Refresh'}
+          </MithraButton>
+        </div>
+      </div>
+
+      {error && (
+        <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-900">
+          Live Dashboard API: {error}
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 text-xs">
+        {liveKpis.map((item) => {
+          const Icon = item.icon;
+          return (
+            <MithraCard key={item.label} ornate className="p-4">
+              <div className="flex items-center justify-between text-[#5C665E]">
+                <span>{item.label}</span>
+                <Icon className="h-4 w-4 text-[#C59B27]" />
+              </div>
+              <div className="mt-1.5 font-serif text-2xl font-extrabold text-[#0F3D2E] tabular-nums">
+                {error ? '—' : Number(item.value).toLocaleString('en-IN')}
+              </div>
+            </MithraCard>
+          );
+        })}
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 text-xs">
+        <MithraCard className="p-4">
+          <h3 className="mb-3 font-serif text-sm font-bold text-[#0F3D2E]">Daily Registrations Trend (IST)</h3>
+          <div className="h-56">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={(data?.dailyRegistrationTrend ?? []).map((r) => ({ date: String(r.date_ist).slice(5, 10), registrations: r.registrations }))}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#EFE8D4" />
+                <XAxis dataKey="date" tick={{ fontSize: 10 }} />
+                <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
+                <Tooltip />
+                <Bar dataKey="registrations" fill="#0F3D2E" radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </MithraCard>
+
+        <MithraCard className="p-4">
+          <h3 className="mb-3 font-serif text-sm font-bold text-[#0F3D2E]">Top Districts / States</h3>
+          {(data?.locationStats ?? []).length === 0 ? (
+            <p className="py-12 text-center text-[#5C665E]">No live user location records in this range yet.</p>
+          ) : (
+            <div className="space-y-2">
+              {(data?.locationStats ?? []).map((loc, idx) => (
+                <div key={idx} className="flex items-center justify-between border-b border-[#F0E9D6] py-1.5">
+                  <span className="font-semibold text-[#0F3D2E]">{loc.district || loc.state || 'Unknown'}</span>
+                  <span className="font-bold tabular-nums">{loc.users_count}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </MithraCard>
+      </div>
+    </div>
+  );
+}
+
+function LiveUsersView() {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [rows, setRows] = useState<Array<Record<string, unknown>>>([]);
+  const [q, setQ] = useState('');
+
+  const load = async (search = q) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await MithraApi.getAdminUsers({ page: 1, limit: 100, q: search.trim() || undefined });
+      setRows(Array.isArray(res) ? res : []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to fetch live users.');
+      setRows([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void load('');
+  }, []);
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <SectionTitle
+          title="2. User Management"
+          subtitle="Live PostgreSQL registered users directory (zero demo data)"
+        />
+        <div className="flex items-center gap-2 text-xs">
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search name, email or mobile..."
+            className="rounded-xl border border-[#DED6C1] bg-white px-3 py-1.5"
+          />
+          <MithraButton variant="outline" size="sm" onClick={() => void load(q)} disabled={loading}>
+            {loading ? 'Loading...' : 'Search / Refresh'}
+          </MithraButton>
+        </div>
+      </div>
+
+      {error && (
+        <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-900">
+          Live Users API: {error}
+        </div>
+      )}
+
+      <MithraCard className="p-4 text-xs">
+        {rows.length === 0 ? (
+          <p className="py-10 text-center text-[#5C665E]">
+            {error ? 'Sign in with Firebase Admin Auth to load live registered users.' : 'No live registered users found yet.'}
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left">
+              <thead className="border-b border-[#E6DEC8] bg-[#FDFBF4] text-[#0F3D2E]">
+                <tr>
+                  <th className="p-2.5">Name</th>
+                  <th className="p-2.5">Mobile / Email</th>
+                  <th className="p-2.5">Location</th>
+                  <th className="p-2.5">Status</th>
+                  <th className="p-2.5">Registered (IST)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F0E9D6]">
+                {rows.map((u, idx) => (
+                  <tr key={String(u.id ?? idx)}>
+                    <td className="p-2.5 font-bold text-[#0F3D2E]">{String(u.display_name ?? u.name ?? 'User')}</td>
+                    <td className="p-2.5 font-mono text-[11px]">{String(u.mobile_number ?? u.email ?? '—')}</td>
+                    <td className="p-2.5">{String(u.district ?? u.city ?? u.state ?? '—')}</td>
+                    <td className="p-2.5">
+                      <PillBadge tone={String(u.account_status) === 'ACTIVE' ? 'green' : 'gold'}>
+                        {String(u.account_status ?? 'ACTIVE')}
+                      </PillBadge>
+                    </td>
+                    <td className="p-2.5 tabular-nums">
+                      {u.created_at ? new Date(String(u.created_at)).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </MithraCard>
+    </div>
+  );
+}
+
 export function DashboardPage() {
+  if (isAdminProdHost()) return <LiveDashboardView />;
   const navigate = useNavigate();
   const { users, userActivities, subscribers, astrologers, payments, auditLogs, generationBatches } =
     useAdminStore();
@@ -375,6 +596,7 @@ export function DashboardPage() {
 // MODULE 2: USER MANAGEMENT + DAILY ACTIVE USERS & ACTIVITY + FEEDBACK MANAGEMENT
 // ============================================================================
 export function UsersAdminPage() {
+  if (isAdminProdHost()) return <LiveUsersView />;
   const [searchParams, setSearchParams] = useSearchParams();
   const { users, userActivities, feedbacks, subscribers, hasPermission, processUserDeletion, updateFeedbackStatus } =
     useAdminStore();

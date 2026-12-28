@@ -624,10 +624,73 @@ export function NotificationsAdminPage() {
 }
 
 // ============================================================================
-// MODULE 15: PAYMENT MANAGEMENT (Global IST Date + Status + Plan + Method + Live Summary)
+// MODULE 15: PAYMENT MANAGEMENT (Real PostgreSQL API on Production; Demo Store Locally)
 // ============================================================================
 export function PaymentsAdminPage() {
-  const { payments, refundPayment } = useAdminStore();
+  const { payments: demoPayments, refundPayment: demoRefund, showToast } = useAdminStore();
+  const isProdHost =
+    typeof window !== 'undefined' && Boolean(window.location?.hostname?.endsWith('vaishyutamilcalendar.in'));
+
+  const [livePayments, setLivePayments] = useState<Array<{
+    id: string;
+    transactionRef: string;
+    userName: string;
+    serviceType: string;
+    method: string;
+    createdAt: string;
+    amountInr: number;
+    status: string;
+  }>>([]);
+  const [liveError, setLiveError] = useState<string | null>(null);
+  const [liveLoading, setLiveLoading] = useState(false);
+
+  const loadLivePayments = useCallback(async () => {
+    if (!isProdHost) return;
+    setLiveLoading(true);
+    setLiveError(null);
+    try {
+      const rows = await MithraApi.getAdminPayments({ page: 1, limit: 100 });
+      setLivePayments(
+        (rows ?? []).map((r) => ({
+          id: String(r.id),
+          transactionRef: String(r.gateway_payment_id ?? r.gateway_order_id ?? r.id),
+          userName: String(r.user_name ?? r.user_mobile ?? r.archive_account_ref ?? 'User'),
+          serviceType: String(r.service_type ?? 'PAYMENT'),
+          method: String(r.payment_method ?? r.gateway ?? 'Razorpay'),
+          createdAt: r.created_at
+            ? new Date(String(r.created_at)).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST'
+            : '—',
+          amountInr: Number(r.amount_inr ?? 0),
+          status: String(r.status ?? 'PENDING'),
+        }))
+      );
+    } catch (err) {
+      setLiveError(err instanceof Error ? err.message : 'Unable to fetch live payments.');
+      setLivePayments([]);
+    } finally {
+      setLiveLoading(false);
+    }
+  }, [isProdHost]);
+
+  useEffect(() => {
+    void loadLivePayments();
+  }, [loadLivePayments]);
+
+  const payments = isProdHost ? livePayments : demoPayments;
+
+  const refundPayment = async (id: string) => {
+    if (!isProdHost) {
+      demoRefund(id);
+      return;
+    }
+    try {
+      await MithraApi.refundAdminPayment(id);
+      showToast('Payment marked refunded.');
+      await loadLivePayments();
+    } catch (err) {
+      setLiveError(err instanceof Error ? err.message : 'Refund failed.');
+    }
+  };
 
   const [draftDate, setDraftDate] = useState<DateFilterValue>({ preset: 'all' });
   const [appliedDate, setAppliedDate] = useState<DateFilterValue>({ preset: 'all' });
@@ -642,13 +705,13 @@ export function PaymentsAdminPage() {
   const [sortBy, setSortBy] = useState('createdAt');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(5);
+  const [pageSize, setPageSize] = useState(10);
 
   const range = useMemo(() => resolveIstDateRange(appliedDate), [appliedDate]);
 
   const filtered = useMemo(() => {
     return payments
-      .filter((p) => isTimestampInIstRange(p.createdAt, range))
+      .filter((p) => (appliedDate.preset === 'all' ? true : isTimestampInIstRange(p.createdAt, range)))
       .filter((p) => statusFilter === 'ALL' || p.status === statusFilter)
       .filter((p) => svcFilter === 'ALL' || p.serviceType === svcFilter)
       .filter((p) => methodFilter === 'ALL' || p.method.toLowerCase() === methodFilter.toLowerCase())
@@ -665,7 +728,7 @@ export function PaymentsAdminPage() {
           String((b as unknown as Record<string, unknown>)[sortBy] ?? '')
         ) * dir;
       });
-  }, [payments, range, statusFilter, svcFilter, methodFilter, search, sortBy, sortDir]);
+  }, [payments, appliedDate.preset, range, statusFilter, svcFilter, methodFilter, search, sortBy, sortDir]);
 
   const paged = filtered.slice((page - 1) * pageSize, page * pageSize);
 
@@ -690,10 +753,27 @@ export function PaymentsAdminPage() {
 
   return (
     <div className="space-y-5">
-      <SectionTitle
-        title="15. Payment & Revenue Management"
-        subtitle="Filter Biodata (₹10), Horoscope Subscriptions (₹30) & Astrologer Ads (₹500+) by IST Date, Status, Plan & Method"
-      />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <SectionTitle
+          title="15. Payment & Revenue Management"
+          subtitle={
+            isProdHost
+              ? 'Live PostgreSQL payment archive (zero demo data)'
+              : 'Filter Biodata (₹10), Horoscope Subscriptions (₹30) & Astrologer Ads (₹500+) by IST Date, Status, Plan & Method'
+          }
+        />
+        {isProdHost && (
+          <MithraButton variant="outline" onClick={() => void loadLivePayments()} disabled={liveLoading}>
+            <RefreshCw className={`h-3.5 w-3.5 ${liveLoading ? 'animate-spin' : ''}`} /> Refresh
+          </MithraButton>
+        )}
+      </div>
+
+      {isProdHost && liveError && (
+        <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-900">
+          Live Payments API: {liveError}
+        </div>
+      )}
 
       {/* Live Filtered Payment Summary KPIs */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 text-xs">

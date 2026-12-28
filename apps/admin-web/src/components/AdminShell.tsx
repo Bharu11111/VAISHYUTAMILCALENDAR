@@ -204,10 +204,13 @@ export function AdminShell() {
   const currentStaff = staffUsers.find((u) => u.id === currentStaffId) ?? staffUsers[0];
   const currentRole = roles.find((r) => r.id === currentStaff.roleId);
 
+  const isProdHost =
+    typeof window !== 'undefined' && Boolean(window.location?.hostname?.endsWith('vaishyutamilcalendar.in'));
+
   if (!isAdminLoggedIn) {
     return (
       <div className="min-h-screen bg-[#08241B] flex flex-col">
-        <DemoDataRibbon lang="en" />
+        {!isProdHost && <DemoDataRibbon lang="en" />}
         <div className="flex flex-1 items-center justify-center p-4">
           <div className="w-full max-w-md rounded-2xl border border-[#C59B27]/50 bg-[#FDFBF4] p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3">
@@ -222,7 +225,9 @@ export function AdminShell() {
               </div>
             </div>
             <div className="space-y-2 text-xs">
-              <label className="block font-semibold text-[#0F3D2E]">Select Demo Staff Account</label>
+              <label className="block font-semibold text-[#0F3D2E]">
+                {isProdHost ? 'Select Staff Account' : 'Select Demo Staff Account'}
+              </label>
               <select
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
@@ -236,7 +241,7 @@ export function AdminShell() {
               </select>
             </div>
             <MithraButton variant="primary" size="lg" className="w-full" onClick={() => adminLogin(loginEmail)}>
-              <Lock className="h-4 w-4" /> Sign In to Admin Panel (Demo)
+              <Lock className="h-4 w-4" /> Sign In to Admin Panel
             </MithraButton>
           </div>
         </div>
@@ -549,12 +554,12 @@ export function AdminShell() {
 
       <div className="border-t border-white/10 p-3 text-xs">
         <a
-          href="http://localhost:5173"
+          href={isProdHost ? 'https://vaishyutamilcalendar.in' : 'http://localhost:5173'}
           target="_blank"
           rel="noreferrer"
           className="mb-2 block rounded-lg border border-[#C59B27]/40 bg-white/5 px-3 py-1.5 text-center text-[11px] font-semibold text-[#E5C76B] hover:bg-white/10"
         >
-          Open Public User App (5173) ↗
+          {isProdHost ? 'Open Public Website ↗' : 'Open Public User App (5173) ↗'}
         </a>
         <button
           type="button"
@@ -569,7 +574,7 @@ export function AdminShell() {
 
   return (
     <div className="min-h-screen bg-[#FDFBF4] flex flex-col">
-      <DemoDataRibbon lang="en" compact />
+      {!isProdHost && <DemoDataRibbon lang="en" compact />}
 
       <div className="flex flex-1 min-h-0">
         {/* Desktop Sidebar */}
@@ -587,7 +592,7 @@ export function AdminShell() {
 
         {/* Main Workspace */}
         <div className="flex-1 min-w-0 flex flex-col">
-          {/* Top Bar with Live RBAC Persona Switcher */}
+          {/* Top Bar */}
           <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-[#E6DEC8] bg-white/95 px-4 py-2.5 backdrop-blur-xs">
             <div className="flex items-center gap-2">
               <button
@@ -598,30 +603,43 @@ export function AdminShell() {
               >
                 <Menu className="h-5 w-5" />
               </button>
-              <DemoBadge lang="en" />
+              {isProdHost ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#0F3D2E]/20 bg-[#0F3D2E] px-2.5 py-0.5 text-[10.5px] font-bold tracking-wide text-[#F6DC84]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  LIVE
+                </span>
+              ) : (
+                <DemoBadge lang="en" />
+              )}
               <span className="hidden sm:inline text-xs font-semibold text-[#5C665E]">
                 Active Role: <b className="text-[#0F3D2E]">{currentRole?.name}</b>
               </span>
             </div>
 
-            <div className="flex items-center gap-2 text-xs">
-              <span className="hidden md:inline text-[#5C665E]">Test RBAC Role:</span>
-              <select
-                value={currentStaffId}
-                onChange={(e) => setCurrentStaffId(e.target.value)}
-                className="rounded-xl border border-[#C59B27]/60 bg-[#FDFBF4] px-2.5 py-1.5 text-xs font-bold text-[#0F3D2E]"
-                aria-label="Switch Staff RBAC Persona"
-              >
-                {staffUsers.map((st) => {
-                  const r = roles.find((rl) => rl.id === st.roleId);
-                  return (
-                    <option key={st.id} value={st.id}>
-                      {st.name} — {r?.name}
-                    </option>
-                  );
-                })}
-              </select>
-            </div>
+            {!isProdHost ? (
+              <div className="flex items-center gap-2 text-xs">
+                <span className="hidden md:inline text-[#5C665E]">Test RBAC Role:</span>
+                <select
+                  value={currentStaffId}
+                  onChange={(e) => setCurrentStaffId(e.target.value)}
+                  className="rounded-xl border border-[#C59B27]/60 bg-[#FDFBF4] px-2.5 py-1.5 text-xs font-bold text-[#0F3D2E]"
+                  aria-label="Switch Staff RBAC Persona"
+                >
+                  {staffUsers.map((st) => {
+                    const r = roles.find((rl) => rl.id === st.roleId);
+                    return (
+                      <option key={st.id} value={st.id}>
+                        {st.name} — {r?.name}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+            ) : (
+              <div className="text-[11px] font-semibold text-[#5C665E]">
+                {currentStaff?.name} · <span className="text-[#0F3D2E]">api.vaishyutamilcalendar.in</span>
+              </div>
+            )}
           </header>
 
           <main className="flex-1 p-4 sm:p-6">

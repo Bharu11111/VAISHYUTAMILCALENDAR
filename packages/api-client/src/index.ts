@@ -1404,4 +1404,19 @@ export const MithraApi = {
         staffIdHeader: staffId,
       }
     ),
+
+  // ==========================================================================
+  // 9. ADMIN PAYMENTS & REVENUE (Real PostgreSQL legal archive)
+  // ==========================================================================
+  getAdminPayments: (
+    params: { page?: number; limit?: number; status?: string; serviceType?: string } = {}
+  ) =>
+    apiRequest<Array<Record<string, unknown>>>(`/api/v1/admin/payments${buildQuery(params)}`, {
+      authKind: 'staff',
+    }),
+  refundAdminPayment: (id: string) =>
+    apiRequest<Record<string, unknown>>(`/api/v1/admin/payments/${encodeURIComponent(id)}/refund`, {
+      method: 'POST',
+      authKind: 'staff',
+    }),
 };
