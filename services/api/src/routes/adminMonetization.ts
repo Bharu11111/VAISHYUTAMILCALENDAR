@@ -396,7 +396,29 @@ export function registerAdminMonetizationRoutes(
     return ok(updated);
   });
 
-  // 4. Push Notification Campaigns (List, Create, Dispatch via FCM)
+  // 4. Push Notification Campaigns & Instant Test Push (Real PostgreSQL + Firebase Cloud Messaging)
+  app.get('/api/v1/admin/notifications/devices/summary', { preHandler: guards.requireStaffPermission('notifications', 'view') }, async () => {
+    const res = await db.query<{ platform: string; cnt: string }>(
+      `SELECT platform, COUNT(*)::text AS cnt
+       FROM user_devices
+       WHERE is_active = TRUE
+       GROUP BY platform`
+    );
+    let androidActive = 0;
+    let webActive = 0;
+    for (const row of res.rows) {
+      if (row.platform === 'ANDROID_APP') androidActive = Number(row.cnt);
+      else if (row.platform === 'WEBSITE') webActive = Number(row.cnt);
+    }
+    const firebaseCredentialsConfigured = Boolean(process.env.GOOGLE_APPLICATION_CREDENTIALS?.trim());
+    return ok({
+      totalActive: androidActive + webActive,
+      androidActive,
+      webActive,
+      firebaseCredentialsConfigured,
+    });
+  });
+
   app.get('/api/v1/admin/notifications/campaigns', { preHandler: guards.requireStaffPermission('notifications', 'view') }, async () => {
     const res = await db.query(`SELECT * FROM notification_campaigns ORDER BY created_at DESC LIMIT 100`);
     return ok(res.rows);
@@ -405,21 +427,22 @@ export function registerAdminMonetizationRoutes(
   app.post('/api/v1/admin/notifications/campaigns', { preHandler: guards.requireStaffPermission('notifications', 'create') }, async (req, reply) => {
     const body = parseOrThrow(
       z.object({
-        title: z.object({ ta: z.string().min(1), en: z.string().min(1) }),
-        body: z.object({ ta: z.string().min(1), en: z.string().min(1) }),
-        campaignType: z.enum(['FESTIVAL', 'CHANDRASHTAMAM', 'PREMIUM_HOROSCOPE', 'CUSTOM']),
-        targetAudience: z.string().default('ALL'),
-        scheduledFor: z.string().datetime(),
+        title: z.object({ ta: z.string().min(1).max(160), en: z.string().min(1).max(160) }),
+        body: z.object({ ta: z.string().min(1).max(500), en: z.string().min(1).max(500) }),
+        campaignType: z.enum(['FESTIVAL', 'CHANDRASHTAMAM', 'PREMIUM_HOROSCOPE', 'CUSTOM']).default('CUSTOM'),
+        targetAudience: z.enum(['ALL', 'ANDROID_APP', 'WEBSITE']).or(z.string().min(1).max(60)).default('ALL'),
+        scheduledFor: z.string().datetime().optional(),
       }),
       req.body
     );
+    const scheduledIso = body.scheduledFor ?? new Date().toISOString();
     const created = await db.withTransaction(async (tx) => {
       const res = await tx.query(
         `INSERT INTO notification_campaigns (title, body, campaign_type, target_audience, scheduled_for, status, created_by_staff_id)
          VALUES ($1::jsonb, $2::jsonb, $3, $4, $5::timestamptz, 'SCHEDULED', $6) RETURNING *`,
-        [JSON.stringify(body.title), JSON.stringify(body.body), body.campaignType, body.targetAudience, body.scheduledFor, req.staffAuth!.staffId]
+        [JSON.stringify(body.title), JSON.stringify(body.body), body.campaignType, body.targetAudience, scheduledIso, req.staffAuth!.staffId]
       );
-      await writeAdminAuditLog(tx, req.staffAuth!, 'notifications', 'CREATE_CAMPAIGN', `Scheduled ${body.campaignType} push campaign`);
+      await writeAdminAuditLog(tx, req.staffAuth!, 'notifications', 'CREATE_CAMPAIGN', `Created ${body.campaignType} push campaign (${body.targetAudience})`);
       return res.rows[0];
     });
     return reply.code(201).send(ok(created));
@@ -427,30 +450,117 @@ export function registerAdminMonetizationRoutes(
 
   app.post('/api/v1/admin/notifications/campaigns/:id/send', { preHandler: guards.requireStaffPermission('notifications', 'publish') }, async (req) => {
     const { id } = parseOrThrow(z.object({ id: z.string().uuid() }), req.params);
-    const campRes = await db.query<{ id: string; title: { ta: string; en: string }; body: { ta: string; en: string }; campaign_type: string }>(
-      `SELECT id, title, body, campaign_type FROM notification_campaigns WHERE id = $1`,
+    const body = parseOrThrow(
+      z.object({
+        route: z.string().max(120).optional(),
+        language: z.enum(['ta', 'en']).default('ta'),
+      }),
+      req.body ?? {}
+    );
+    const campRes = await db.query<{
+      id: string;
+      title: { ta: string; en: string };
+      body: { ta: string; en: string };
+      campaign_type: string;
+      target_audience: string;
+    }>(
+      `SELECT id, title, body, campaign_type, target_audience FROM notification_campaigns WHERE id = $1`,
       [id]
     );
     const camp = campRes.rows[0];
     if (!camp) throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Notification campaign not found');
 
-    const devicesRes = await db.query<{ fcm_token: string }>(`SELECT fcm_token FROM user_devices WHERE is_active = TRUE LIMIT 5000`);
+    const safeRoute = body.route && body.route.startsWith('/') && !body.route.startsWith('//') ? body.route : '/notifications';
+    const platformFilter = camp.target_audience === 'ANDROID_APP' || camp.target_audience === 'WEBSITE' ? camp.target_audience : null;
+    const devicesRes = platformFilter
+      ? await db.query<{ fcm_token: string }>(
+          `SELECT fcm_token FROM user_devices WHERE is_active = TRUE AND platform = $1 LIMIT 5000`,
+          [platformFilter]
+        )
+      : await db.query<{ fcm_token: string }>(`SELECT fcm_token FROM user_devices WHERE is_active = TRUE LIMIT 5000`);
     const tokens = devicesRes.rows.map((r) => r.fcm_token);
-    const fcmResult = await firebase.sendPushMulticast({
-      tokens,
-      title: camp.title.ta || camp.title.en,
-      body: camp.body.ta || camp.body.en,
-      data: { campaignId: camp.id, campaignType: camp.campaign_type },
-    });
+
+    if (tokens.length === 0) {
+      throw new AppError(
+        400,
+        'NO_ACTIVE_DEVICES',
+        'No active registered device tokens found for this target audience. Open the Android app and allow notifications first.'
+      );
+    }
+
+    let fcmResult;
+    try {
+      fcmResult = await firebase.sendPushMulticast({
+        tokens,
+        title: body.language === 'en' ? (camp.title.en || camp.title.ta) : (camp.title.ta || camp.title.en),
+        body: body.language === 'en' ? (camp.body.en || camp.body.ta) : (camp.body.ta || camp.body.en),
+        data: { campaignId: camp.id, campaignType: camp.campaign_type, route: safeRoute },
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      await db.query(
+        `UPDATE notification_campaigns SET status = 'FAILED', sent_count = $2, failed_count = $2 WHERE id = $1`,
+        [camp.id, tokens.length]
+      );
+      throw new AppError(
+        503,
+        'FCM_DISPATCH_FAILED',
+        `Firebase Cloud Messaging send failed: ${msg}. Ensure GOOGLE_APPLICATION_CREDENTIALS points to a valid Firebase Admin service account JSON on the server.`
+      );
+    }
+
     if (fcmResult.invalidTokens.length) {
       await db.query(`UPDATE user_devices SET is_active = FALSE WHERE fcm_token = ANY($1::text[])`, [fcmResult.invalidTokens]);
     }
+    const finalStatus = fcmResult.successCount === 0 && fcmResult.failureCount > 0 ? 'FAILED' : 'SENT';
     await db.query(
-      `UPDATE notification_campaigns SET status = 'SENT', sent_count = $2, delivered_count = $3, failed_count = $4, sent_at = NOW() WHERE id = $1`,
-      [camp.id, tokens.length, fcmResult.successCount, fcmResult.failureCount]
+      `UPDATE notification_campaigns SET status = $5, sent_count = $2, delivered_count = $3, failed_count = $4, sent_at = NOW() WHERE id = $1`,
+      [camp.id, tokens.length, fcmResult.successCount, fcmResult.failureCount, finalStatus]
     );
-    await writeAdminAuditLog(db, req.staffAuth!, 'notifications', 'SEND_CAMPAIGN', `Sent campaign ${camp.id} to ${tokens.length} devices`);
-    return ok({ campaignId: camp.id, targeted: tokens.length, ...fcmResult });
+    await writeAdminAuditLog(db, req.staffAuth!, 'notifications', 'SEND_CAMPAIGN', `Sent campaign ${camp.id} (${fcmResult.successCount}/${tokens.length} succeeded)`);
+    return ok({ campaignId: camp.id, status: finalStatus, targeted: tokens.length, route: safeRoute, ...fcmResult });
+  });
+
+  app.post('/api/v1/admin/notifications/send-test', { preHandler: guards.requireStaffPermission('notifications', 'publish') }, async (req) => {
+    const body = parseOrThrow(
+      z.object({
+        fcmToken: z.string().min(20).max(512),
+        title: z.string().min(1).max(160),
+        body: z.string().min(1).max(500),
+        route: z.string().max(120).default('/notifications'),
+      }),
+      req.body
+    );
+    const safeRoute = body.route.startsWith('/') && !body.route.startsWith('//') ? body.route : '/notifications';
+    let fcmResult;
+    try {
+      fcmResult = await firebase.sendPushMulticast({
+        tokens: [body.fcmToken.trim()],
+        title: body.title.trim(),
+        body: body.body.trim(),
+        data: { campaignType: 'TEST', route: safeRoute },
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      throw new AppError(
+        503,
+        'FCM_DISPATCH_FAILED',
+        `Firebase Admin send failed: ${msg}. Ensure GOOGLE_APPLICATION_CREDENTIALS is configured on the server.`
+      );
+    }
+    await writeAdminAuditLog(db, req.staffAuth!, 'notifications', 'SEND_TEST_PUSH', `Test push sent (success=${fcmResult.successCount}, failed=${fcmResult.failureCount})`);
+    return ok({ targeted: 1, route: safeRoute, ...fcmResult });
+  });
+
+  app.delete('/api/v1/admin/notifications/campaigns/:id', { preHandler: guards.requireStaffPermission('notifications', 'delete') }, async (req) => {
+    const { id } = parseOrThrow(z.object({ id: z.string().uuid() }), req.params);
+    const res = await db.query(
+      `DELETE FROM notification_campaigns WHERE id = $1 RETURNING id, status`,
+      [id]
+    );
+    if (!res.rows[0]) throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Notification campaign not found');
+    await writeAdminAuditLog(db, req.staffAuth!, 'notifications', 'DELETE_CAMPAIGN', `Deleted campaign ${id}`);
+    return ok({ deleted: true, id });
   });
 
   // 5. Payments List, Refund & Revenue Reports

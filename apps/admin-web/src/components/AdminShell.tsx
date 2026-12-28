@@ -96,7 +96,7 @@ const ADMIN_NAV: {
   {
     group: 'Operations & Governance',
     items: [
-      { to: '/notifications', key: 'notifications', label: '14. Notifications', icon: Bell },
+      { to: '/notifications', key: 'notifications', label: '14. Push Notification', icon: Bell },
       { to: '/payments', key: 'payments', label: '15. Payment Management', icon: CreditCard },
       { to: '/reports', key: 'reports', label: '16. Reports & Export', icon: BarChart3 },
       { to: '/staff-permissions', key: 'staff_permissions', label: '17. Staff & RBAC', icon: Shield },

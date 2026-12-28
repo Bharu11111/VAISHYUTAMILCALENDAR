@@ -1,14 +1,20 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   Bell,
+  CheckCircle2,
   Download,
   Plus,
   Printer,
+  RefreshCw,
   RotateCcw,
   Send,
   Settings,
   Shield,
+  Smartphone,
+  Trash2,
 } from 'lucide-react';
+import { MithraApi } from '@mithra/api-client';
 import {
   getNowIstDisplay,
   getTodayIst,
@@ -29,14 +35,62 @@ import {
 import { useAdminStore } from '../store/useAdminStore';
 
 // ============================================================================
-// MODULE 14: NOTIFICATIONS CENTER (Global IST Filter + Type + Sent/Pending/Failed + Delivery Stats)
+// MODULE 14: PUSH NOTIFICATION CONSOLE (Real PostgreSQL + Firebase Cloud Messaging)
 // ============================================================================
+type PushCampaignRow = {
+  id: string;
+  title: { ta: string; en: string };
+  body: { ta: string; en: string };
+  campaign_type: NotificationCampaign['type'];
+  target_audience: string;
+  scheduled_for: string;
+  status: string;
+  sent_count: number;
+  delivered_count: number;
+  failed_count: number;
+  sent_at?: string | null;
+};
+
+const PUSH_ROUTE_OPTIONS = [
+  { value: '/notifications', label: 'Notifications Center (/notifications)' },
+  { value: '/', label: 'Home Page (/)' },
+  { value: '/calendar', label: 'Monthly Calendar (/calendar)' },
+  { value: '/panchangam', label: 'Daily Panchangam (/panchangam)' },
+  { value: '/horoscope', label: '12 Rasi Palan (/horoscope)' },
+  { value: '/festivals', label: 'Festivals (/festivals)' },
+  { value: '/muhurtham', label: 'Muhurtham (/muhurtham)' },
+];
+
 export function NotificationsAdminPage() {
-  const { campaigns, createCampaign } = useAdminStore();
+  const { currentStaffId, showToast } = useAdminStore();
+  const [rows, setRows] = useState<PushCampaignRow[]>([]);
+  const [summary, setSummary] = useState<{
+    totalActive: number;
+    androidActive: number;
+    webActive: number;
+    firebaseCredentialsConfigured: boolean;
+  } | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
+
+  // Create New Push Notification Form
+  const [titleTa, setTitleTa] = useState('');
   const [titleEn, setTitleEn] = useState('');
+  const [bodyTa, setBodyTa] = useState('');
   const [bodyEn, setBodyEn] = useState('');
   const [type, setType] = useState<NotificationCampaign['type']>('CUSTOM');
-  const [audience, setAudience] = useState('All Tamil Nadu Users');
+  const [audience, setAudience] = useState<'ALL' | 'ANDROID_APP' | 'WEBSITE'>('ALL');
+  const [tapRoute, setTapRoute] = useState('/notifications');
+
+  // Instant Test Push Form
+  const [testToken, setTestToken] = useState('');
+  const [testTitle, setTestTitle] = useState('Vaishu Tamil Calendar');
+  const [testBody, setTestBody] = useState(
+    'வணக்கம்! நமது வைஷு தமிழ் காலண்டர் Push Notification சேவை வெற்றிகரமாகச் சோதிக்கப்படுகிறது.'
+  );
+  const [testRoute, setTestRoute] = useState('/notifications');
+  const [sendingTest, setSendingTest] = useState(false);
 
   // Filters
   const [draftDate, setDraftDate] = useState<DateFilterValue>({ preset: 'all' });
@@ -48,14 +102,165 @@ export function NotificationsAdminPage() {
   const [draftSearch, setDraftSearch] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(5);
+  const [pageSize, setPageSize] = useState(8);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [sumRes, campRes] = await Promise.all([
+        MithraApi.adminPushGetDeviceSummary(currentStaffId),
+        MithraApi.adminPushGetCampaigns(currentStaffId),
+      ]);
+      setSummary(sumRes);
+      setRows(
+        (campRes ?? []).map((r) => ({
+          id: String(r.id),
+          title: (r.title && typeof r.title === 'object' ? r.title : { ta: '', en: '' }) as { ta: string; en: string },
+          body: (r.body && typeof r.body === 'object' ? r.body : { ta: '', en: '' }) as { ta: string; en: string },
+          campaign_type: String(r.campaign_type ?? 'CUSTOM') as NotificationCampaign['type'],
+          target_audience: String(r.target_audience ?? 'ALL'),
+          scheduled_for: String(r.scheduled_for ?? ''),
+          status: String(r.status ?? 'DRAFT'),
+          sent_count: Number(r.sent_count ?? 0),
+          delivered_count: Number(r.delivered_count ?? 0),
+          failed_count: Number(r.failed_count ?? 0),
+          sent_at: r.sent_at ? String(r.sent_at) : null,
+        }))
+      );
+    } catch (err) {
+      setFeedback({
+        kind: 'err',
+        text: err instanceof Error ? err.message : 'Failed to load push notifications from server.',
+      });
+    } finally {
+      setLoading(false);
+    }
+  }, [currentStaffId]);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
+
+  const handleCreate = async (sendImmediately: boolean) => {
+    const effTaTitle = (titleTa || titleEn).trim();
+    const effEnTitle = (titleEn || titleTa).trim();
+    const effTaBody = (bodyTa || bodyEn).trim();
+    const effEnBody = (bodyEn || bodyTa).trim();
+    if (!effTaTitle || !effTaBody) {
+      setFeedback({ kind: 'err', text: 'Please enter notification title and message.' });
+      return;
+    }
+    setBusyId(sendImmediately ? 'create-send' : 'create');
+    setFeedback(null);
+    try {
+      const created = await MithraApi.adminPushCreateCampaign(currentStaffId, {
+        title: { ta: effTaTitle, en: effEnTitle },
+        body: { ta: effTaBody, en: effEnBody },
+        campaignType: type,
+        targetAudience: audience,
+        scheduledFor: new Date().toISOString(),
+      });
+      const createdId = String(created.id ?? '');
+      if (sendImmediately && createdId) {
+        const sendRes = await MithraApi.adminPushSendCampaign(currentStaffId, createdId, {
+          route: tapRoute,
+          language: 'ta',
+        });
+        const msg = `Sent: ${sendRes.successCount}/${sendRes.targeted} delivered, ${sendRes.failureCount} failed.`;
+        setFeedback({ kind: sendRes.successCount > 0 ? 'ok' : 'err', text: msg });
+        showToast(msg);
+      } else {
+        setFeedback({ kind: 'ok', text: 'Push notification campaign saved & scheduled.' });
+        showToast('Push notification saved.');
+      }
+      setTitleTa('');
+      setTitleEn('');
+      setBodyTa('');
+      setBodyEn('');
+      await loadData();
+    } catch (err) {
+      setFeedback({
+        kind: 'err',
+        text: err instanceof Error ? err.message : 'Push notification action failed.',
+      });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleSendExisting = async (id: string) => {
+    setBusyId(id);
+    setFeedback(null);
+    try {
+      const res = await MithraApi.adminPushSendCampaign(currentStaffId, id, {
+        route: tapRoute,
+        language: 'ta',
+      });
+      const msg = `Dispatched: ${res.successCount}/${res.targeted} succeeded, ${res.failureCount} failed.`;
+      setFeedback({ kind: res.successCount > 0 ? 'ok' : 'err', text: msg });
+      showToast(msg);
+      await loadData();
+    } catch (err) {
+      setFeedback({
+        kind: 'err',
+        text: err instanceof Error ? err.message : 'FCM dispatch failed.',
+      });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!window.confirm('Delete this push notification campaign?')) return;
+    setBusyId(id);
+    setFeedback(null);
+    try {
+      await MithraApi.adminPushDeleteCampaign(currentStaffId, id);
+      showToast('Campaign deleted.');
+      await loadData();
+    } catch (err) {
+      setFeedback({
+        kind: 'err',
+        text: err instanceof Error ? err.message : 'Delete failed.',
+      });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleSendTest = async () => {
+    if (!testToken.trim() || !testTitle.trim() || !testBody.trim()) {
+      setFeedback({ kind: 'err', text: 'Paste a real FCM device token plus title and message.' });
+      return;
+    }
+    setSendingTest(true);
+    setFeedback(null);
+    try {
+      const res = await MithraApi.adminPushSendTest(currentStaffId, {
+        fcmToken: testToken.trim(),
+        title: testTitle.trim(),
+        body: testBody.trim(),
+        route: testRoute,
+      });
+      const msg = `Test Push Result: ${res.successCount}/${res.targeted} succeeded, ${res.failureCount} failed.`;
+      setFeedback({ kind: res.successCount > 0 ? 'ok' : 'err', text: msg });
+      showToast(msg);
+    } catch (err) {
+      setFeedback({
+        kind: 'err',
+        text: err instanceof Error ? err.message : 'Test push failed.',
+      });
+    } finally {
+      setSendingTest(false);
+    }
+  };
 
   const range = useMemo(() => resolveIstDateRange(appliedDate), [appliedDate]);
 
   const filtered = useMemo(() => {
-    return campaigns
-      .filter((c) => isTimestampInIstRange(c.scheduledFor, range))
-      .filter((c) => typeFilter === 'ALL' || c.type === typeFilter)
+    return rows
+      .filter((c) => isTimestampInIstRange(c.sent_at || c.scheduled_for, range))
+      .filter((c) => typeFilter === 'ALL' || c.campaign_type === typeFilter)
       .filter((c) => {
         if (statusFilter === 'ALL') return true;
         if (statusFilter === 'PENDING') return c.status === 'PENDING' || c.status === 'SCHEDULED' || c.status === 'DRAFT';
@@ -64,27 +269,214 @@ export function NotificationsAdminPage() {
       .filter(
         (c) =>
           !search.trim() ||
-          c.title.en.toLowerCase().includes(search.toLowerCase()) ||
-          c.title.ta.includes(search) ||
-          c.targetAudience.toLowerCase().includes(search.toLowerCase())
+          (c.title.en || '').toLowerCase().includes(search.toLowerCase()) ||
+          (c.title.ta || '').includes(search) ||
+          c.target_audience.toLowerCase().includes(search.toLowerCase())
       );
-  }, [campaigns, range, typeFilter, statusFilter, search]);
+  }, [rows, range, typeFilter, statusFilter, search]);
 
   const paged = filtered.slice((page - 1) * pageSize, page * pageSize);
 
   return (
     <div className="space-y-5">
-      <SectionTitle
-        title="14. Notifications & Push Campaigns"
-        subtitle="Filter notifications by IST Date, Type, Sent/Pending/Failed status & Campaign Name"
-      />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <SectionTitle
+          title="14. Push Notification"
+          subtitle="Create, schedule, test & send real Firebase Cloud Messaging (FCM) notifications to Android & Web users"
+        />
+        <MithraButton variant="outline" onClick={() => void loadData()} disabled={loading}>
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} /> Refresh
+        </MithraButton>
+      </div>
 
+      {/* Live FCM Readiness & Device Stats */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 text-xs">
+        <MithraCard className="p-3.5 border-[#D4AF37]/60">
+          <div className="text-[11px] font-semibold text-[#5C665E]">Android Active Devices</div>
+          <div className="mt-1 flex items-center gap-1.5 text-xl font-black text-[#0F3D2E] tabular-nums">
+            <Smartphone className="h-4 w-4 text-[#C59B27]" />
+            {summary?.androidActive ?? 0}
+          </div>
+        </MithraCard>
+        <MithraCard className="p-3.5 border-[#D4AF37]/60">
+          <div className="text-[11px] font-semibold text-[#5C665E]">Web Active Devices</div>
+          <div className="mt-1 text-xl font-black text-[#0F3D2E] tabular-nums">{summary?.webActive ?? 0}</div>
+        </MithraCard>
+        <MithraCard className="p-3.5 border-[#D4AF37]/60">
+          <div className="text-[11px] font-semibold text-[#5C665E]">Total Campaigns</div>
+          <div className="mt-1 text-xl font-black text-[#0F3D2E] tabular-nums">{rows.length}</div>
+        </MithraCard>
+        <MithraCard className="p-3.5 border-[#D4AF37]/60">
+          <div className="text-[11px] font-semibold text-[#5C665E]">Firebase Admin Status</div>
+          <div className="mt-1.5 flex items-center gap-1.5 font-extrabold">
+            {summary?.firebaseCredentialsConfigured ? (
+              <span className="inline-flex items-center gap-1 text-[#166534]">
+                <CheckCircle2 className="h-4 w-4" /> Configured
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 text-[#991B1B]">
+                <AlertTriangle className="h-4 w-4" /> Key Missing
+              </span>
+            )}
+          </div>
+        </MithraCard>
+      </div>
+
+      {summary && !summary.firebaseCredentialsConfigured && (
+        <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+          <strong>Setup Needed for Live Sending:</strong> Set <code>GOOGLE_APPLICATION_CREDENTIALS</code> on the VPS server pointing to your Firebase Admin Service Account JSON file so FCM notifications dispatch for real. *(Never upload or commit the private key JSON to Git.)*
+        </div>
+      )}
+
+      {feedback && (
+        <div
+          className={`rounded-xl border px-4 py-2.5 text-xs font-semibold ${
+            feedback.kind === 'ok'
+              ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+              : 'border-red-300 bg-red-50 text-red-900'
+          }`}
+        >
+          {feedback.text}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 text-xs">
+        {/* Create & Send New Push Notification */}
+        <MithraCard className="p-5 lg:col-span-5 space-y-3">
+          <h3 className="font-serif text-sm font-bold text-[#0F3D2E] flex items-center gap-2">
+            <Bell className="h-4 w-4 text-[#C59B27]" /> Create New Push Notification
+          </h3>
+          <div className="grid grid-cols-2 gap-2">
+            <select
+              value={type}
+              onChange={(e) => setType(e.target.value as NotificationCampaign['type'])}
+              className="w-full rounded-xl border border-[#DED6C1] px-3 py-2"
+            >
+              <option value="CUSTOM">Custom Alert</option>
+              <option value="FESTIVAL">Festival Alert</option>
+              <option value="CHANDRASHTAMAM">Chandrashtamam</option>
+              <option value="PREMIUM_HOROSCOPE">Rasi / Horoscope</option>
+            </select>
+            <select
+              value={audience}
+              onChange={(e) => setAudience(e.target.value as 'ALL' | 'ANDROID_APP' | 'WEBSITE')}
+              className="w-full rounded-xl border border-[#DED6C1] px-3 py-2"
+            >
+              <option value="ALL">All Devices (Android + Web)</option>
+              <option value="ANDROID_APP">Android App Only</option>
+              <option value="WEBSITE">Website Only</option>
+            </select>
+          </div>
+          <select
+            value={tapRoute}
+            onChange={(e) => setTapRoute(e.target.value)}
+            className="w-full rounded-xl border border-[#DED6C1] px-3 py-2"
+          >
+            {PUSH_ROUTE_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                Open on tap: {opt.label}
+              </option>
+            ))}
+          </select>
+          <input
+            value={titleTa}
+            onChange={(e) => setTitleTa(e.target.value)}
+            className="w-full rounded-xl border border-[#DED6C1] px-3 py-2"
+            placeholder="தலைப்பு (Tamil Title) — e.g. வைஷு தமிழ் காலண்டர்"
+          />
+          <input
+            value={titleEn}
+            onChange={(e) => setTitleEn(e.target.value)}
+            className="w-full rounded-xl border border-[#DED6C1] px-3 py-2"
+            placeholder="English Title (optional if Tamil entered)"
+          />
+          <textarea
+            rows={2}
+            value={bodyTa}
+            onChange={(e) => setBodyTa(e.target.value)}
+            className="w-full rounded-xl border border-[#DED6C1] px-3 py-2"
+            placeholder="செய்தி (Tamil Message)"
+          />
+          <textarea
+            rows={2}
+            value={bodyEn}
+            onChange={(e) => setBodyEn(e.target.value)}
+            className="w-full rounded-xl border border-[#DED6C1] px-3 py-2"
+            placeholder="English Message (optional if Tamil entered)"
+          />
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            <MithraButton
+              variant="outline"
+              disabled={busyId !== null}
+              onClick={() => void handleCreate(false)}
+            >
+              <Plus className="h-3.5 w-3.5" /> {busyId === 'create' ? 'Saving...' : 'Save / Schedule'}
+            </MithraButton>
+            <MithraButton
+              variant="gold"
+              disabled={busyId !== null}
+              onClick={() => void handleCreate(true)}
+            >
+              <Send className="h-3.5 w-3.5" /> {busyId === 'create-send' ? 'Sending...' : 'Create & Send Now'}
+            </MithraButton>
+          </div>
+        </MithraCard>
+
+        {/* Send Instant Test Push to Specific Device Token */}
+        <MithraCard className="p-5 lg:col-span-7 space-y-3">
+          <h3 className="font-serif text-sm font-bold text-[#0F3D2E] flex items-center gap-2">
+            <Smartphone className="h-4 w-4 text-[#C59B27]" /> Send Instant Test Push (Single FCM Token)
+          </h3>
+          <textarea
+            rows={2}
+            value={testToken}
+            onChange={(e) => setTestToken(e.target.value)}
+            className="w-full rounded-xl border border-[#DED6C1] px-3 py-2 font-mono text-[11px]"
+            placeholder="Paste Android FCM device token here..."
+          />
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <input
+              value={testTitle}
+              onChange={(e) => setTestTitle(e.target.value)}
+              className="w-full rounded-xl border border-[#DED6C1] px-3 py-2"
+              placeholder="Test Title"
+            />
+            <select
+              value={testRoute}
+              onChange={(e) => setTestRoute(e.target.value)}
+              className="w-full rounded-xl border border-[#DED6C1] px-3 py-2"
+            >
+              {PUSH_ROUTE_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  Tap target: {opt.value}
+                </option>
+              ))}
+            </select>
+          </div>
+          <textarea
+            rows={2}
+            value={testBody}
+            onChange={(e) => setTestBody(e.target.value)}
+            className="w-full rounded-xl border border-[#DED6C1] px-3 py-2"
+            placeholder="Test Notification Message"
+          />
+          <MithraButton
+            variant="primary"
+            disabled={sendingTest}
+            onClick={() => void handleSendTest()}
+          >
+            <Send className="h-3.5 w-3.5" /> {sendingTest ? 'Sending real FCM...' : 'Send Test Push Now'}
+          </MithraButton>
+        </MithraCard>
+      </div>
+
+      {/* Filter Bar & Live Campaign History */}
       <AdminFilterBar
         dateValue={draftDate}
         onDateChange={setDraftDate}
         searchValue={draftSearch}
         onSearchChange={setDraftSearch}
-        searchPlaceholder="Search campaign name or audience..."
+        searchPlaceholder="Search campaign title or audience..."
         onApply={() => {
           setAppliedDate(draftDate);
           setTypeFilter(draftType);
@@ -109,7 +501,7 @@ export function NotificationsAdminPage() {
           ...(statusFilter !== 'ALL' ? [{ key: 's', label: `Status: ${statusFilter}` }] : []),
           ...(search ? [{ key: 'q', label: `Campaign: ${search}` }] : []),
         ]}
-        totalCount={campaigns.length}
+        totalCount={rows.length}
         filteredCount={filtered.length}
       >
         <FilterSelect
@@ -120,8 +512,8 @@ export function NotificationsAdminPage() {
             { value: 'ALL', label: 'All Types' },
             { value: 'FESTIVAL', label: 'Festival Alert' },
             { value: 'CHANDRASHTAMAM', label: 'Chandrashtamam' },
-            { value: 'PREMIUM_HOROSCOPE', label: 'Premium Horoscope' },
-            { value: 'CUSTOM', label: 'Custom Campaign' },
+            { value: 'PREMIUM_HOROSCOPE', label: 'Rasi / Horoscope' },
+            { value: 'CUSTOM', label: 'Custom Alert' },
           ]}
         />
         <FilterSelect
@@ -137,101 +529,96 @@ export function NotificationsAdminPage() {
         />
       </AdminFilterBar>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 text-xs">
-        <MithraCard className="p-5 lg:col-span-4 space-y-3">
-          <h3 className="font-serif text-sm font-bold text-[#0F3D2E] flex items-center gap-2">
-            <Bell className="h-4 w-4 text-[#C59B27]" /> Schedule Mock Push Campaign
-          </h3>
-          <select value={type} onChange={(e) => setType(e.target.value as NotificationCampaign['type'])} className="w-full rounded-xl border border-[#DED6C1] px-3 py-2">
-            <option value="FESTIVAL">Festival Alert</option>
-            <option value="CHANDRASHTAMAM">Chandrashtamam Reminder</option>
-            <option value="PREMIUM_HOROSCOPE">Premium Horoscope</option>
-            <option value="CUSTOM">Custom Campaign</option>
-          </select>
-          <input value={audience} onChange={(e) => setAudience(e.target.value)} className="w-full rounded-xl border border-[#DED6C1] px-3 py-2" placeholder="Target Segment" />
-          <input value={titleEn} onChange={(e) => setTitleEn(e.target.value)} className="w-full rounded-xl border border-[#DED6C1] px-3 py-2" placeholder="Notification Title" />
-          <textarea rows={2} value={bodyEn} onChange={(e) => setBodyEn(e.target.value)} className="w-full rounded-xl border border-[#DED6C1] px-3 py-2" placeholder="Notification Body" />
-          <MithraButton
-            variant="gold"
-            className="w-full"
-            onClick={() => {
-              if (!titleEn.trim()) return;
-              createCampaign({
-                id: `cmp-${Date.now()}`,
-                title: { en: titleEn.trim(), ta: titleEn.trim() },
-                body: { en: bodyEn.trim() || 'Vaishyu Calendar Notification', ta: bodyEn.trim() || 'வைஷ்யூ காலண்டர் அறிவிப்பு' },
-                type,
-                targetAudience: audience,
-                scheduledFor: `${getTodayIst()} 18:00 IST`,
-                status: 'PENDING',
-                sentCount: 0,
-                deliveredCount: 0,
-                failedCount: 0,
-              });
-              setTitleEn('');
-              setBodyEn('');
-            }}
-          >
-            <Send className="h-3.5 w-3.5" /> Schedule Campaign (Mock)
-          </MithraButton>
-        </MithraCard>
-
-        <MithraCard className="p-4 lg:col-span-8 space-y-3">
-          {paged.length === 0 ? (
-            <TableEmptyState />
-          ) : (
-            <>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left">
-                  <thead className="border-b border-[#E6DEC8] bg-[#FDFBF4] text-[#0F3D2E]">
-                    <tr>
-                      <th className="p-2.5">Notification Title</th>
-                      <th className="p-2.5">Sent / Scheduled (IST)</th>
-                      <th className="p-2.5">Recipients</th>
-                      <th className="p-2.5">Success</th>
-                      <th className="p-2.5">Failure</th>
-                      <th className="p-2.5 text-right">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#F0E9D6]">
-                    {paged.map((c) => {
-                      const hasDeliveryStats = c.status === 'SENT' || c.status === 'FAILED';
-                      return (
-                        <tr key={c.id}>
-                          <td className="p-2.5">
-                            <div className="font-bold text-[#0F3D2E]">{c.title.en}</div>
-                            <div className="text-[10px] text-[#5C665E]">{c.type} · {c.targetAudience}</div>
-                          </td>
-                          <td className="p-2.5 tabular-nums">{c.scheduledFor}</td>
-                          <td className="p-2.5 tabular-nums">{hasDeliveryStats ? c.sentCount.toLocaleString('en-IN') : 'Pending dispatch'}</td>
-                          <td className="p-2.5 tabular-nums font-semibold text-[#166534]">
-                            {hasDeliveryStats ? c.deliveredCount.toLocaleString('en-IN') : '—'}
-                          </td>
-                          <td className="p-2.5 tabular-nums font-semibold text-[#991B1B]">
-                            {hasDeliveryStats ? (c.failedCount ?? Math.max(0, c.sentCount - c.deliveredCount)).toLocaleString('en-IN') : '—'}
-                          </td>
-                          <td className="p-2.5 text-right">
-                            <PillBadge tone={c.status === 'SENT' ? 'green' : c.status === 'FAILED' ? 'red' : 'gold'}>
-                              {c.status}
-                            </PillBadge>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-              <TablePaginationBar
-                page={page}
-                pageSize={pageSize}
-                totalItems={filtered.length}
-                onPageChange={setPage}
-                onPageSizeChange={setPageSize}
-              />
-            </>
-          )}
-        </MithraCard>
-      </div>
+      <MithraCard className="p-4 space-y-3 text-xs">
+        {paged.length === 0 ? (
+          <TableEmptyState />
+        ) : (
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left">
+                <thead className="border-b border-[#E6DEC8] bg-[#FDFBF4] text-[#0F3D2E]">
+                  <tr>
+                    <th className="p-2.5">Notification Title</th>
+                    <th className="p-2.5">Sent / Scheduled</th>
+                    <th className="p-2.5">Targeted</th>
+                    <th className="p-2.5">Success</th>
+                    <th className="p-2.5">Failed</th>
+                    <th className="p-2.5">Status</th>
+                    <th className="p-2.5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F0E9D6]">
+                  {paged.map((c) => {
+                    const hasDeliveryStats = c.status === 'SENT' || c.status === 'FAILED';
+                    return (
+                      <tr key={c.id}>
+                        <td className="p-2.5">
+                          <div className="font-bold text-[#0F3D2E]">{c.title.ta || c.title.en}</div>
+                          <div className="text-[10px] text-[#5C665E]">
+                            {c.campaign_type} · {c.target_audience}
+                          </div>
+                        </td>
+                        <td className="p-2.5 tabular-nums">
+                          {c.sent_at
+                            ? new Date(c.sent_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
+                            : c.scheduled_for
+                              ? new Date(c.scheduled_for).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
+                              : '—'}
+                        </td>
+                        <td className="p-2.5 tabular-nums">
+                          {hasDeliveryStats ? c.sent_count.toLocaleString('en-IN') : 'Pending'}
+                        </td>
+                        <td className="p-2.5 tabular-nums font-semibold text-[#166534]">
+                          {hasDeliveryStats ? c.delivered_count.toLocaleString('en-IN') : '—'}
+                        </td>
+                        <td className="p-2.5 tabular-nums font-semibold text-[#991B1B]">
+                          {hasDeliveryStats ? c.failed_count.toLocaleString('en-IN') : '—'}
+                        </td>
+                        <td className="p-2.5">
+                          <PillBadge tone={c.status === 'SENT' ? 'green' : c.status === 'FAILED' ? 'red' : 'gold'}>
+                            {c.status}
+                          </PillBadge>
+                        </td>
+                        <td className="p-2.5 text-right whitespace-nowrap space-x-1.5">
+                          {c.status !== 'SENT' && (
+                            <button
+                              type="button"
+                              disabled={busyId === c.id}
+                              onClick={() => void handleSendExisting(c.id)}
+                              className="inline-flex items-center gap-1 rounded-lg bg-[#0F3D2E] px-2.5 py-1 text-[11px] font-bold text-[#F6DC84] hover:bg-[#14513D] disabled:opacity-50"
+                            >
+                              <Send className="h-3 w-3" /> Send
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            disabled={busyId === c.id}
+                            onClick={() => void handleDelete(c.id)}
+                            aria-label="Delete campaign"
+                            className="inline-flex items-center rounded-lg border border-red-200 px-2 py-1 text-red-700 hover:bg-red-50 disabled:opacity-50"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <TablePaginationBar
+              page={page}
+              pageSize={pageSize}
+              totalItems={filtered.length}
+              onPageChange={setPage}
+              onPageSizeChange={(s) => {
+                setPageSize(s);
+                setPage(1);
+              }}
+            />
+          </>
+        )}
+      </MithraCard>
     </div>
   );
 }

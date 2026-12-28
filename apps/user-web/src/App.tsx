@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AppShell } from './components/AppShell';
+import { FcmNotificationBridge } from './components/FcmNotificationBridge';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { HomePage } from './pages/HomePage';
 import { CalendarPage } from './pages/CalendarPage';
@@ -41,6 +42,7 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
+        <FcmNotificationBridge />
         <Routes>
           <Route element={<AppShell />}>
             {/* 5 Primary Bottom Navigation Tabs (App opens at /login first until signed in) */}

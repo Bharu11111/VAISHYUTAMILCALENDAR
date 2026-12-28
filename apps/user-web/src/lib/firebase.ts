@@ -95,43 +95,159 @@ export async function signOutFirebaseUser(): Promise<void> {
   }
 }
 
-/**
- * Registers Android Capacitor FCM push token (when running in Android app with PushNotifications plugin)
- * with the central Vaishyu backend (`POST /api/v1/me/devices`).
- */
-export async function registerAndroidFcmDeviceIfNative(): Promise<void> {
+const FCM_TOKEN_STORAGE_KEY = 'vaishyu_fcm_token_v1';
+const FCM_ERROR_STORAGE_KEY = 'vaishyu_fcm_last_error_v1';
+
+export interface ForegroundPushPayload {
+  title: string;
+  body: string;
+  route: string;
+  data: Record<string, unknown>;
+}
+
+interface CapacitorPushPlugin {
+  requestPermissions: () => Promise<{ receive: string }>;
+  checkPermissions?: () => Promise<{ receive: string }>;
+  register: () => Promise<void>;
+  addListener: (
+    event: string,
+    cb: (payload: Record<string, unknown>) => void
+  ) => Promise<{ remove: () => Promise<void> }> | { remove: () => Promise<void> } | void;
+}
+
+function getNativePushPlugin(): CapacitorPushPlugin | null {
   try {
     const cap = (
       window as unknown as {
         Capacitor?: {
           isNativePlatform?: () => boolean;
-          Plugins?: {
-            PushNotifications?: {
-              requestPermissions: () => Promise<{ receive: string }>;
-              register: () => Promise<void>;
-              addListener: (event: 'registration', cb: (token: { value: string }) => void) => void;
-            };
-          };
+          Plugins?: { PushNotifications?: CapacitorPushPlugin };
         };
       }
     ).Capacitor;
-
-    if (!cap?.isNativePlatform?.() || !cap.Plugins?.PushNotifications) return;
-    const perm = await cap.Plugins.PushNotifications.requestPermissions();
-    if (perm.receive !== 'granted') return;
-
-    cap.Plugins.PushNotifications.addListener('registration', (token) => {
-      if (token?.value) {
-        void MithraApi.registerPushDevice({
-          platform: 'ANDROID_APP',
-          fcmToken: token.value,
-          deviceLabel: 'Android Device',
-          appVersion: '1.0',
-        }).catch(() => {});
-      }
-    });
-    await cap.Plugins.PushNotifications.register();
+    if (!cap?.isNativePlatform?.() || !cap.Plugins?.PushNotifications) return null;
+    return cap.Plugins.PushNotifications;
   } catch {
-    // Non-fatal if push permissions denied or running on web
+    return null;
+  }
+}
+
+function resolveNotificationRoute(data?: Record<string, unknown>): string {
+  const raw = typeof data?.route === 'string' ? data.route.trim() : '';
+  if (raw.startsWith('/') && !raw.startsWith('//')) return raw;
+  const campaignType = typeof data?.campaignType === 'string' ? data.campaignType.toUpperCase() : '';
+  if (campaignType.includes('FESTIVAL')) return '/festivals';
+  if (campaignType.includes('HOROSCOPE') || campaignType.includes('RASI')) return '/horoscope';
+  if (campaignType.includes('PANCHANGAM')) return '/panchangam';
+  if (campaignType.includes('CALENDAR')) return '/calendar';
+  return '/notifications';
+}
+
+let fcmListenersAttached = false;
+let foregroundPushHandler: ((payload: ForegroundPushPayload) => void) | null = null;
+let tapNavigateHandler: ((route: string, data: Record<string, unknown>) => void) | null = null;
+
+export function getLastFcmToken(): string | null {
+  try {
+    return localStorage.getItem(FCM_TOKEN_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setFcmUiHandlers(handlers: {
+  onForeground?: ((payload: ForegroundPushPayload) => void) | null;
+  onTapNavigate?: ((route: string, data: Record<string, unknown>) => void) | null;
+}): void {
+  if (handlers.onForeground !== undefined) foregroundPushHandler = handlers.onForeground;
+  if (handlers.onTapNavigate !== undefined) tapNavigateHandler = handlers.onTapNavigate;
+}
+
+function syncFcmTokenToBackend(fcmToken: string): void {
+  if (!fcmToken || fcmToken.length < 20) return;
+  try {
+    localStorage.setItem(FCM_TOKEN_STORAGE_KEY, fcmToken);
+    localStorage.removeItem(FCM_ERROR_STORAGE_KEY);
+  } catch {
+    // Ignore storage quota issues
+  }
+  console.info(`[FCM] Device token ready (len=${fcmToken.length}, suffix=${fcmToken.slice(-8)})`);
+  void MithraApi.registerPushDevice({
+    platform: 'ANDROID_APP',
+    fcmToken,
+    deviceLabel: 'Android Device',
+    appVersion: '1.0',
+  }).catch((err) => {
+    console.warn('[FCM] Backend device token registration skipped/failed:', err instanceof Error ? err.message : err);
+  });
+}
+
+function attachFcmListenersOnce(push: CapacitorPushPlugin): void {
+  if (fcmListenersAttached) return;
+  fcmListenersAttached = true;
+
+  push.addListener('registration', (token) => {
+    const value = typeof token?.value === 'string' ? token.value : '';
+    syncFcmTokenToBackend(value);
+  });
+
+  push.addListener('registrationError', (err) => {
+    const msg = typeof err?.error === 'string' ? err.error : JSON.stringify(err ?? {});
+    try {
+      localStorage.setItem(FCM_ERROR_STORAGE_KEY, msg);
+    } catch {
+      // Ignore
+    }
+    console.warn('[FCM] Registration error:', msg);
+  });
+
+  // App open (foreground) delivery
+  push.addListener('pushNotificationReceived', (notification) => {
+    const data = (notification?.data && typeof notification.data === 'object'
+      ? notification.data
+      : {}) as Record<string, unknown>;
+    const title = typeof notification?.title === 'string' && notification.title
+      ? notification.title
+      : 'Vaishyu Tamil Calendar';
+    const body = typeof notification?.body === 'string' ? notification.body : '';
+    const route = resolveNotificationRoute(data);
+    console.info('[FCM] Foreground notification received:', { title, route });
+    foregroundPushHandler?.({ title, body, route, data });
+  });
+
+  // Notification tap from background or closed (cold start) state
+  push.addListener('pushNotificationActionPerformed', (action) => {
+    const notification = (action?.notification && typeof action.notification === 'object'
+      ? action.notification
+      : {}) as Record<string, unknown>;
+    const data = (notification?.data && typeof notification.data === 'object'
+      ? notification.data
+      : {}) as Record<string, unknown>;
+    const route = resolveNotificationRoute(data);
+    console.info('[FCM] Notification tapped -> navigating to:', route);
+    tapNavigateHandler?.(route, data);
+  });
+}
+
+/**
+ * Registers Android Capacitor FCM push token & attaches foreground/tap listeners.
+ * Safe and idempotent to call both at app startup and after sign-in.
+ */
+export async function registerAndroidFcmDeviceIfNative(): Promise<void> {
+  try {
+    const push = getNativePushPlugin();
+    if (!push) return;
+
+    attachFcmListenersOnce(push);
+
+    const perm = await push.requestPermissions();
+    if (perm.receive !== 'granted') {
+      console.warn('[FCM] Notification permission not granted:', perm.receive);
+      return;
+    }
+
+    await push.register();
+  } catch (err) {
+    console.warn('[FCM] Initialization error:', err instanceof Error ? err.message : err);
   }
 }

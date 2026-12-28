@@ -1321,4 +1321,85 @@ export const MithraApi = {
       authKind: 'staff',
       staffIdHeader: staffId,
     }),
+
+  // ==========================================================================
+  // 8. ADMIN PUSH NOTIFICATION CONSOLE (Real PostgreSQL + Firebase FCM)
+  // ==========================================================================
+  adminPushGetDeviceSummary: (staffId: string) =>
+    apiRequest<{
+      totalActive: number;
+      androidActive: number;
+      webActive: number;
+      firebaseCredentialsConfigured: boolean;
+    }>('/api/v1/admin/notifications/devices/summary', {
+      authKind: 'staff',
+      staffIdHeader: staffId,
+    }),
+  adminPushGetCampaigns: (staffId: string) =>
+    apiRequest<Array<Record<string, unknown>>>('/api/v1/admin/notifications/campaigns', {
+      authKind: 'staff',
+      staffIdHeader: staffId,
+    }),
+  adminPushCreateCampaign: (
+    staffId: string,
+    payload: {
+      title: { ta: string; en: string };
+      body: { ta: string; en: string };
+      campaignType: 'FESTIVAL' | 'CHANDRASHTAMAM' | 'PREMIUM_HOROSCOPE' | 'CUSTOM';
+      targetAudience: 'ALL' | 'ANDROID_APP' | 'WEBSITE';
+      scheduledFor?: string;
+    }
+  ) =>
+    apiRequest<Record<string, unknown>>('/api/v1/admin/notifications/campaigns', {
+      method: 'POST',
+      body: payload,
+      authKind: 'staff',
+      staffIdHeader: staffId,
+    }),
+  adminPushSendCampaign: (
+    staffId: string,
+    id: string,
+    payload?: { route?: string; language?: 'ta' | 'en' }
+  ) =>
+    apiRequest<{
+      campaignId: string;
+      status: string;
+      targeted: number;
+      successCount: number;
+      failureCount: number;
+      invalidTokens: string[];
+      route: string;
+    }>(`/api/v1/admin/notifications/campaigns/${encodeURIComponent(id)}/send`, {
+      method: 'POST',
+      body: payload ?? {},
+      authKind: 'staff',
+      staffIdHeader: staffId,
+      timeoutMs: 30_000,
+    }),
+  adminPushSendTest: (
+    staffId: string,
+    payload: { fcmToken: string; title: string; body: string; route?: string }
+  ) =>
+    apiRequest<{
+      targeted: number;
+      successCount: number;
+      failureCount: number;
+      invalidTokens: string[];
+      route: string;
+    }>('/api/v1/admin/notifications/send-test', {
+      method: 'POST',
+      body: payload,
+      authKind: 'staff',
+      staffIdHeader: staffId,
+      timeoutMs: 20_000,
+    }),
+  adminPushDeleteCampaign: (staffId: string, id: string) =>
+    apiRequest<{ deleted: boolean; id: string }>(
+      `/api/v1/admin/notifications/campaigns/${encodeURIComponent(id)}`,
+      {
+        method: 'DELETE',
+        authKind: 'staff',
+        staffIdHeader: staffId,
+      }
+    ),
 };
