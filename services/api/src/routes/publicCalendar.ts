@@ -114,6 +114,7 @@ function enginePanchangamToApiRow(raw: Record<string, unknown>, locationId: stri
     moonset: raw.moonset,
     rahu_kalam: raw.rahuKalam,
     yamagandam: raw.yamagandam,
+    yamagandam_night: raw.yamagandamNight,
     kuligai: raw.kuligai,
     nalla_neram_morning: raw.nallaNeramMorning,
     nalla_neram_evening: raw.nallaNeramEvening,
@@ -125,9 +126,15 @@ function enginePanchangamToApiRow(raw: Record<string, unknown>, locationId: stri
     amirtha_kalam_start_ist: raw.amirthaKalamStartIst,
     amirtha_kalam_end_ist: raw.amirthaKalamEndIst,
     amritadi_yoga: raw.amritadiYoga,
+    soolam: raw.soolam,
+    parigaram: raw.parigaram,
+    nokku_naal: raw.nokkuNaal,
+    ayanam: raw.ayanam,
+    rithu: raw.rithu,
+    paruvam: raw.paruvam,
     chandrashtamam: raw.chandrashtamam,
     engine_version: raw.engineVersion,
-    calculation_method: raw.calculationMethod ?? 'Thirukanitham',
+    calculation_method: raw.calculationMethod ?? 'Vakya',
     ayanamsa: raw.ayanamsaType ?? 'LAHIRI_CHITRAPAKSHA',
     ayanamsa_deg: raw.ayanamsaDeg,
     timezone: raw.timezone ?? 'Asia/Kolkata',
@@ -456,6 +463,26 @@ export function registerPublicCalendarRoutes(
           if (!publishedCalendarDay) {
             publishedCalendarDay = enginePanchangamToCalendarDay(computed);
             sourceType = 'LIVE_ENGINE_ON_DEMAND';
+          } else {
+            // Keep calendarDay astronomical fields synchronized with live Vakya Panchangam calculation
+            const ts = (computed.tamilSolar ?? {}) as Record<string, unknown>;
+            const flags = (computed.specialFlags ?? {}) as Record<string, unknown>;
+            publishedCalendarDay = {
+              ...publishedCalendarDay,
+              tamil_date: Number(ts.tamilDay ?? publishedCalendarDay.tamil_date),
+              tamil_month: ts.tamilMonth ?? publishedCalendarDay.tamil_month,
+              tamil_year: ts.tamilYear ?? publishedCalendarDay.tamil_year,
+              paksha: computed.paksha ?? publishedCalendarDay.paksha,
+              tithi: computed.tithi ?? publishedCalendarDay.tithi,
+              nakshatra: computed.nakshatra ?? publishedCalendarDay.nakshatra,
+              yoga: computed.yoga ?? publishedCalendarDay.yoga,
+              karana: computed.karana ?? publishedCalendarDay.karana,
+              is_amavasai: Boolean(flags.isAmavasai),
+              is_pournami: Boolean(flags.isPournami),
+              is_ekadashi: Boolean(flags.isEkadashi),
+              is_pradosham: Boolean(flags.isPradosham),
+              is_sashti: Boolean(flags.isSashti),
+            };
           }
         } catch (err) {
           engineFailureReason = err instanceof Error ? err.message : 'Astrology engine calculation failed';

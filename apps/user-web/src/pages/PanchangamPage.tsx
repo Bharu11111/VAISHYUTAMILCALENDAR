@@ -259,7 +259,9 @@ export function PanchangamPage() {
               </button>
             </div>
             <span className="inline-flex items-center gap-1 rounded-full border border-[#0F3D2E]/25 bg-[#E6F2ED] px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#073623]">
-              {lang === 'ta' ? 'திருக்கணிதம் · DE440s' : 'Thirukanitham · DE440s'}
+              {p?.calculationMethod === 'Thirukanitham'
+                ? lang === 'ta' ? 'திருக்கணிதம் · DE440s' : 'Thirukanitham · DE440s'
+                : lang === 'ta' ? 'வாக்கிய பஞ்சாங்கம்' : 'Tamil Vakya Panchangam'}
             </span>
           </div>
 
@@ -575,7 +577,10 @@ export function PanchangamPage() {
         <div className="divide-y divide-[#F3CFC0] px-3 py-1.5 text-[12px] sm:px-4 sm:text-[13px]">
           {[
             { lbl: { ta: 'ராகு காலம்', en: 'Rahu Kalam' }, val: p.rahuKalam },
-            { lbl: { ta: 'எமகண்டம்', en: 'Yamagandam' }, val: p.yamagandam },
+            { lbl: { ta: 'எமகண்டம் (பகல்)', en: 'Yamagandam (Day)' }, val: p.yamagandam },
+            ...(p.yamagandamNight
+              ? [{ lbl: { ta: 'எமகண்டம் (இரவு)', en: 'Yamagandam (Night)' }, val: p.yamagandamNight }]
+              : []),
             { lbl: { ta: 'குளிகை', en: 'Kuligai' }, val: p.kuligai },
             { lbl: { ta: 'துர்முகூர்த்தம்', en: 'Durmuhurtham' }, val: p.durmuhurtham },
           ].map((row, idx) => (
@@ -591,6 +596,59 @@ export function PanchangamPage() {
           ))}
         </div>
       </section>
+
+      {/* ====================================================================
+          SECTION 6: தமிழ் தினசரி பஞ்சாங்க விவரம் (சூலம், பரிகாரம், நோக்கு, அயனம், ருது)
+         ==================================================================== */}
+      {(p.soolam || p.nokkuNaal || p.ayanam) && (
+        <section className="overflow-hidden rounded-2xl border-[1.5px] border-[#D4AF37] bg-[#FFFDF5] shadow-xs">
+          <div className="flex items-center justify-center gap-2 bg-[#073623] px-4 py-2 text-[#F6DC84]">
+            <CalendarDays className="h-4 w-4" />
+            <h2 className="font-serif text-[14.5px] font-extrabold sm:text-[15.5px]">
+              {lang === 'ta' ? 'தமிழ் தினசரி குறிப்புகள்' : 'Tamil Daily Almanac Details'}
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-2 divide-x divide-y divide-[#EAD499] text-center text-xs sm:grid-cols-3">
+            {p.soolam && (
+              <div className="p-2.5">
+                <div className="text-[10.5px] font-bold text-[#5C6B63]">{lang === 'ta' ? 'சூலம்' : 'Soolam'}</div>
+                <div className="mt-0.5 font-serif text-xs font-extrabold text-[#991B1B] sm:text-[13px]">{t(p.soolam, lang)}</div>
+              </div>
+            )}
+            {p.parigaram && (
+              <div className="p-2.5">
+                <div className="text-[10.5px] font-bold text-[#5C6B63]">{lang === 'ta' ? 'பரிகாரம்' : 'Parigaram'}</div>
+                <div className="mt-0.5 font-serif text-xs font-extrabold text-[#073623] sm:text-[13px]">{t(p.parigaram, lang)}</div>
+              </div>
+            )}
+            {p.nokkuNaal && (
+              <div className="p-2.5">
+                <div className="text-[10.5px] font-bold text-[#5C6B63]">{lang === 'ta' ? 'நோக்கு நாள்' : 'Nokku Naal'}</div>
+                <div className="mt-0.5 font-serif text-xs font-extrabold text-[#073623] sm:text-[13px]">{t(p.nokkuNaal, lang)}</div>
+              </div>
+            )}
+            {p.ayanam && (
+              <div className="p-2.5">
+                <div className="text-[10.5px] font-bold text-[#5C6B63]">{lang === 'ta' ? 'அயனம்' : 'Ayanam'}</div>
+                <div className="mt-0.5 font-serif text-xs font-extrabold text-[#073623] sm:text-[13px]">{t(p.ayanam, lang)}</div>
+              </div>
+            )}
+            {p.rithu && (
+              <div className="p-2.5">
+                <div className="text-[10.5px] font-bold text-[#5C6B63]">{lang === 'ta' ? 'ருது' : 'Rithu'}</div>
+                <div className="mt-0.5 font-serif text-xs font-extrabold text-[#073623] sm:text-[13px]">{t(p.rithu, lang)}</div>
+              </div>
+            )}
+            {p.paruvam && (
+              <div className="p-2.5">
+                <div className="text-[10.5px] font-bold text-[#5C6B63]">{lang === 'ta' ? 'பருவம்' : 'Season'}</div>
+                <div className="mt-0.5 font-serif text-xs font-extrabold text-[#073623] sm:text-[13px]">{t(p.paruvam, lang)}</div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* ====================================================================
           SECTION 7: இன்றைய சந்திராஷ்டமம்

@@ -17,12 +17,28 @@ import * as Astronomy from 'astronomy-engine';
 import type { LocationInfo } from '@mithra/types';
 
 export type UnifiedAyanamsaType = 'LAHIRI_CHITRAPAKSHA' | 'TRUE_CHITRA' | 'KP' | 'RAMAN';
+export type UnifiedCalculationMethod = 'VAKYA' | 'THIRUKANITHAM';
 
-export const UNIFIED_PANCHANGAM_ENGINE_VERSION = '1.2.0-thirukanitham-unified';
-export const UNIFIED_CALCULATION_METHOD = 'Thirukanitham';
+export const UNIFIED_PANCHANGAM_ENGINE_VERSION = '2.0.0-tamil-vakya-unified';
+export const UNIFIED_CALCULATION_METHOD: UnifiedCalculationMethod = 'VAKYA';
 export const UNIFIED_DEFAULT_AYANAMSA: UnifiedAyanamsaType = 'LAHIRI_CHITRAPAKSHA';
 export const UNIFIED_SUNRISE_METHOD = 'USNO_APPARENT_UPPER_LIMB';
 export const UNIFIED_SUNRISE_HORIZON_DEG = -0.8333; // -50 arcmin (16' solar semi-diameter + 34' refraction)
+
+// ============================================================================
+// CLASSICAL SOUTH INDIAN TAMIL VAKYAKARANA (c. 1282 CE — VAKYA PANCHANGAM)
+// Identical constants & equations to services/astrology-engine/app/panchangam.py
+// ============================================================================
+const VAKYA_YUGA_DAYS = 1577917500.0;
+const VAKYA_SUN_REV = 4320000.0;
+const VAKYA_KALI_EPOCH_JD = 588465.516;
+const VAKYA_SHODHYA = 1600984.0;
+const VAKYA_DHRUVA_MOON = 212.0 + 7.0 / 3600.0;
+const VAKYA_ARC_12372 = 297.0 + 48.0 / 60.0 + 10.0 / 3600.0;
+const VAKYA_ARC_3031 = 337.0 + 31.0 / 60.0 + 1.0 / 3600.0;
+const VAKYA_ARC_248 = 27.0 + 44.0 / 60.0 + 6.0 / 3600.0;
+const VAKYA_MEAN_RATE_248 = (9.0 * 360.0 + VAKYA_ARC_248) / 248.0;
+const UNIX_EPOCH_JD = 2440587.5;
 
 /** Official J2000.0 (JD 2451545.0 TT) mean ayanamsa anchors in degrees (identical to services/astrology-engine/app/ephemeris.py) */
 export const AYANAMSA_J2000_DEG: Record<UnifiedAyanamsaType, number> = {
@@ -205,6 +221,62 @@ const TAMIL_DAILY_GOWRI_NALLA_NERAM: Record<number, [string, string]> = {
   4: ['12:15 PM – 01:15 PM', '06:30 PM – 07:30 PM'], // Fri
   5: ['10:45 AM – 11:45 AM', '09:30 PM – 10:30 PM'], // Sat
 };
+
+const TAMIL_DAILY_NIGHT_YAMAGANDAM: Record<number, string> = {
+  6: '06:00 PM – 07:30 PM', // Sun
+  0: '03:00 AM – 04:30 AM', // Mon
+  1: '01:30 AM – 03:00 AM', // Tue
+  2: '12:00 AM – 01:30 AM', // Wed
+  3: '10:30 PM – 12:00 AM', // Thu
+  4: '09:00 PM – 10:30 PM', // Fri
+  5: '07:30 PM – 09:00 PM', // Sat
+};
+
+const TAMIL_SOOLAM_PARIGARAM: Record<number, { soolam: { ta: string; en: string }; parigaram: { ta: string; en: string } }> = {
+  6: { soolam: { ta: 'மேற்கு', en: 'West' }, parigaram: { ta: 'வெல்லம்', en: 'Jaggery' } },
+  0: { soolam: { ta: 'கிழக்கு', en: 'East' }, parigaram: { ta: 'தயிர்', en: 'Curd' } },
+  1: { soolam: { ta: 'வடக்கு', en: 'North' }, parigaram: { ta: 'பால்', en: 'Milk' } },
+  2: { soolam: { ta: 'வடக்கு', en: 'North' }, parigaram: { ta: 'பால்', en: 'Milk' } },
+  3: { soolam: { ta: 'தெற்கு', en: 'South' }, parigaram: { ta: 'தைலம்', en: 'Oil' } },
+  4: { soolam: { ta: 'மேற்கு', en: 'West' }, parigaram: { ta: 'வெல்லம்', en: 'Jaggery' } },
+  5: { soolam: { ta: 'கிழக்கு', en: 'East' }, parigaram: { ta: 'தயிர்', en: 'Curd' } },
+};
+
+const MEL_NOKKU_NAKSHATRAS = new Set([4, 6, 8, 12, 21, 22, 23, 24, 26]);
+const KEEL_NOKKU_NAKSHATRAS = new Set([2, 3, 9, 10, 11, 16, 19, 20, 25]);
+
+function getNokkuNaal(nakshatraCode: number): { ta: string; en: string } {
+  if (MEL_NOKKU_NAKSHATRAS.has(nakshatraCode)) return { ta: 'மேல் நோக்கு நாள்', en: 'Mel Nokku Naal (Upward)' };
+  if (KEEL_NOKKU_NAKSHATRAS.has(nakshatraCode)) return { ta: 'கீழ் நோக்கு நாள்', en: 'Keel Nokku Naal (Downward)' };
+  return { ta: 'சம நோக்கு நாள்', en: 'Sama Nokku Naal (Neutral)' };
+}
+
+function getAyanamRithuParuvam(tamilMonthId: number): {
+  ayanam: { ta: string; en: string };
+  rithu: { ta: string; en: string };
+  paruvam: { ta: string; en: string };
+} {
+  const isUttara = [10, 11, 12, 1, 2, 3].includes(tamilMonthId);
+  const ayanam = isUttara
+    ? { ta: 'உத்தராயணம்', en: 'Uttarayanam' }
+    : { ta: 'தட்சிணாயனம்', en: 'Dakshinayanam' };
+  if (tamilMonthId === 1 || tamilMonthId === 2) {
+    return { ayanam, rithu: { ta: 'வசந்த ருது', en: 'Vasantha Rithu' }, paruvam: { ta: 'இளவேனிற்காலம்', en: 'Spring' } };
+  }
+  if (tamilMonthId === 3 || tamilMonthId === 4) {
+    return { ayanam, rithu: { ta: 'கிரீஷ்ம ருது', en: 'Greeshma Rithu' }, paruvam: { ta: 'முதுவேனிற்காலம்', en: 'Summer' } };
+  }
+  if (tamilMonthId === 5 || tamilMonthId === 6) {
+    return { ayanam, rithu: { ta: 'வர்ஷ ருது', en: 'Varsha Rithu' }, paruvam: { ta: 'கார்காலம்', en: 'Monsoon' } };
+  }
+  if (tamilMonthId === 7 || tamilMonthId === 8) {
+    return { ayanam, rithu: { ta: 'சரத் ருது', en: 'Sharad Rithu' }, paruvam: { ta: 'கூதிர்காலம்', en: 'Autumn' } };
+  }
+  if (tamilMonthId === 9 || tamilMonthId === 10) {
+    return { ayanam, rithu: { ta: 'ஹேமந்த ருது', en: 'Hemantha Rithu' }, paruvam: { ta: 'முன்பனிக்காலம்', en: 'Pre-Winter (Dew Season)' } };
+  }
+  return { ayanam, rithu: { ta: 'சிசிர ருது', en: 'Shishira Rithu' }, paruvam: { ta: 'பின்பனிக்காலம்', en: 'Late Winter' } };
+}
 
 const DURMUHURTHAM_SLOTS: Record<number, number[]> = {
   6: [13],
@@ -441,14 +513,60 @@ function karanaFromHalfTithi(halfTithiIdx: number) {
 // ============================================================================
 
 /**
+ * Computes classical South Indian Tamil Vakyakarana Sun & Moon sidereal longitudes
+ * identically to services/astrology-engine/app/panchangam.py `vakya_sun_moon_lon_from_jd`.
+ */
+export function vakyaSunMoonLonFromMs(timeMsUtc: number): [number, number] {
+  const jdUtc = UNIX_EPOCH_JD + timeMsUtc / MS_PER_DAY;
+  const ah = jdUtc - VAKYA_KALI_EPOCH_JD;
+
+  // Sun: Aryabhata I / Vakyakarana solar motion
+  const suM = normalizeDeg((ah * VAKYA_SUN_REV / VAKYA_YUGA_DAYS) * 360.0);
+  const suManda = Math.asin((13.5 / 360.0) * Math.sin((suM - 78.0) * DEG_TO_RAD)) * RAD_TO_DEG;
+  const suT = normalizeDeg(suM - suManda);
+
+  // Moon: Vakyakarana 1600984 / 12372 / 3031 / 248 + Vararuchi Chandra Vakya + Q1/Q2 interpolation + Bhujantara
+  const k = ah - VAKYA_SHODHYA;
+  const q1 = Math.floor(k / 12372.0);
+  const r1 = k - q1 * 12372.0;
+  const q2 = Math.floor(r1 / 3031.0);
+  const r2 = r1 - q2 * 3031.0;
+  const q3 = Math.floor(r2 / 248.0);
+  const r3 = r2 - q3 * 248.0;
+
+  const anomRad = (r3 * (9.0 * 360.0) / 248.0) * DEG_TO_RAD;
+  const moManda = Math.asin((31.5 / 360.0) * Math.sin(anomRad)) * RAD_TO_DEG;
+  const deltaR = VAKYA_MEAN_RATE_248 - 5.013 * ((9.0 * 2.0 * Math.PI) / 248.0) * Math.cos(anomRad);
+  const interpCorrDeg = ((32.0 * q1 - 8.0 * q2) * (deltaR - 13.18333)) / 3600.0;
+  const bhujantaraDeg = -suManda * (13.17635 / 360.0);
+
+  const moT = normalizeDeg(
+    VAKYA_DHRUVA_MOON +
+      q1 * VAKYA_ARC_12372 +
+      q2 * VAKYA_ARC_3031 +
+      q3 * VAKYA_ARC_248 +
+      r3 * VAKYA_MEAN_RATE_248 -
+      moManda +
+      interpCorrDeg +
+      bhujantaraDeg
+  );
+  return [suT, moT];
+}
+
+/**
  * Computes geocentric apparent sidereal ecliptic longitude referenced to J2000 inertial ecliptic,
  * matching Skyfield `earth.at(t).observe(body).apparent().frame_latlon(ecliptic_J2000_frame) - AYANAMSA_J2000_DEG`.
  */
 export function siderealLonDegLocal(
   body: 'SU' | 'MO',
   timeMsUtc: number,
-  ayanamsaType: UnifiedAyanamsaType = UNIFIED_DEFAULT_AYANAMSA
+  ayanamsaType: UnifiedAyanamsaType = UNIFIED_DEFAULT_AYANAMSA,
+  calculationMethod: UnifiedCalculationMethod = UNIFIED_CALCULATION_METHOD
 ): number {
+  if (calculationMethod === 'VAKYA') {
+    const [su, mo] = vakyaSunMoonLonFromMs(timeMsUtc);
+    return body === 'SU' ? su : mo;
+  }
   const astroBody = body === 'SU' ? Astronomy.Body.Sun : Astronomy.Body.Moon;
   const vec = Astronomy.GeoVector(astroBody, new Date(timeMsUtc), true);
   // Rotate J2000 equatorial vector (EQJ) into J2000 inertial ecliptic frame
@@ -665,10 +783,11 @@ const sankrantiCache = new Map<string, Date>();
 function findSankrantiTimeUtcLocal(
   approxIsoDate: string,
   targetSignDeg: number,
-  ayanamsaType: UnifiedAyanamsaType
+  ayanamsaType: UnifiedAyanamsaType,
+  calculationMethod: UnifiedCalculationMethod = UNIFIED_CALCULATION_METHOD
 ): Date {
   const [yr, mo, dy] = parseIsoDate(approxIsoDate);
-  const cacheKey = `${yr}::${targetSignDeg}::${ayanamsaType}`;
+  const cacheKey = `${yr}::${targetSignDeg}::${ayanamsaType}::${calculationMethod}`;
   const cached = sankrantiCache.get(cacheKey);
   if (cached) {
     const cachedIso = cached.toISOString().slice(0, 10);
@@ -678,7 +797,7 @@ function findSankrantiTimeUtcLocal(
   const centerMs = Date.UTC(yr, mo - 1, dy, 12, 0, 0);
   const loMs = centerMs - 5 * MS_PER_DAY;
   const hiMs = centerMs + 5 * MS_PER_DAY;
-  const sunLon = (ms: number) => siderealLonDegLocal('SU', ms, ayanamsaType);
+  const sunLon = (ms: number) => siderealLonDegLocal('SU', ms, ayanamsaType, calculationMethod);
 
   let stepMs = loMs;
   while (stepMs < hiMs) {
@@ -707,24 +826,25 @@ export interface TamilSolarDateLocal {
   isMonthStart: boolean;
 }
 
-/** Exact Thirukanitham Sunset Sankranti Tamil Solar Date rule (matches panchangam.py). */
+/** Exact Sunset Sankranti Tamil Solar Date rule (Vakya or Thirukanitham — matches panchangam.py). */
 export function computeTamilSolarDateLocal(
   isoDate: string,
   latitude: number,
   longitude: number,
   elevationM = 0,
   ayanamsaType: UnifiedAyanamsaType = UNIFIED_DEFAULT_AYANAMSA,
-  tzName = 'Asia/Kolkata'
+  tzName = 'Asia/Kolkata',
+  calculationMethod: UnifiedCalculationMethod = UNIFIED_CALCULATION_METHOD
 ): TamilSolarDateLocal {
   const [targetYear, targetMonth] = parseIsoDate(isoDate);
   const { sunsetUtc } = findSunRiseSetLocal(isoDate, latitude, longitude, elevationM, tzName);
-  const sunAtSunset = siderealLonDegLocal('SU', sunsetUtc.getTime(), ayanamsaType);
+  const sunAtSunset = siderealLonDegLocal('SU', sunsetUtc.getTime(), ayanamsaType, calculationMethod);
   let monthId = Math.floor(sunAtSunset / 30.0) + 1;
   const signStartDeg = (monthId - 1) * 30.0;
 
   const degIntoSign = sunAtSunset - signStartDeg;
   const approxSankrantiIso = shiftIsoDateStr(isoDate, -Math.round(degIntoSign));
-  let sankrantiUtc = findSankrantiTimeUtcLocal(approxSankrantiIso, signStartDeg, ayanamsaType);
+  let sankrantiUtc = findSankrantiTimeUtcLocal(approxSankrantiIso, signStartDeg, ayanamsaType, calculationMethod);
   let sankrantiCivil = toLocalParts(sankrantiUtc, tzName).isoDate;
   let sunsetSankranti = findSunRiseSetLocal(sankrantiCivil, latitude, longitude, elevationM, tzName).sunsetUtc;
   let monthStartIso =
@@ -737,7 +857,7 @@ export function computeTamilSolarDateLocal(
     const prevMonthId = monthId === 1 ? 12 : monthId - 1;
     const prevSignDeg = (prevMonthId - 1) * 30.0;
     const prevApproxIso = shiftIsoDateStr(isoDate, -30);
-    sankrantiUtc = findSankrantiTimeUtcLocal(prevApproxIso, prevSignDeg, ayanamsaType);
+    sankrantiUtc = findSankrantiTimeUtcLocal(prevApproxIso, prevSignDeg, ayanamsaType, calculationMethod);
     sankrantiCivil = toLocalParts(sankrantiUtc, tzName).isoDate;
     sunsetSankranti = findSunRiseSetLocal(sankrantiCivil, latitude, longitude, elevationM, tzName).sunsetUtc;
     monthStartIso =
@@ -778,6 +898,7 @@ export interface LocalPanchangamInput {
   elevationM?: number;
   timezone?: string;
   ayanamsaType?: UnifiedAyanamsaType;
+  calculationMethod?: UnifiedCalculationMethod;
 }
 
 export interface LocalPanchangamBundle {
@@ -814,6 +935,7 @@ export function calculateDailyPanchangamLocal(input: LocalPanchangamInput): Loca
     elevationM = 0,
     timezone = 'Asia/Kolkata',
     ayanamsaType = UNIFIED_DEFAULT_AYANAMSA,
+    calculationMethod = UNIFIED_CALCULATION_METHOD,
   } = input;
 
   if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90) {
@@ -823,7 +945,7 @@ export function calculateDailyPanchangamLocal(input: LocalPanchangamInput): Loca
     throw new Error(`Invalid longitude: ${longitude}`);
   }
 
-  const cacheKey = `${dateIst}::${locationId}::${latitude.toFixed(4)}::${longitude.toFixed(4)}::${Math.round(elevationM)}::${timezone}::${ayanamsaType}`;
+  const cacheKey = `${dateIst}::${locationId}::${latitude.toFixed(4)}::${longitude.toFixed(4)}::${Math.round(elevationM)}::${timezone}::${ayanamsaType}::${calculationMethod}`;
   const cached = dailyBundleCache.get(cacheKey);
   if (cached) return cached;
 
@@ -833,16 +955,19 @@ export function calculateDailyPanchangamLocal(input: LocalPanchangamInput): Loca
   const srMs = sunriseUtc.getTime();
   const ssMs = sunsetUtc.getTime();
 
-  const tamilSolar = computeTamilSolarDateLocal(dateIst, latitude, longitude, elevationM, ayanamsaType, timezone);
+  const tamilSolar = computeTamilSolarDateLocal(dateIst, latitude, longitude, elevationM, ayanamsaType, timezone, calculationMethod);
   const wdIdx = getPythonWeekday(dateIst);
   const wd = ENGINE_WEEKDAYS[wdIdx];
 
-  const sunLon = siderealLonDegLocal('SU', srMs, ayanamsaType);
-  const moonLon = siderealLonDegLocal('MO', srMs, ayanamsaType);
+  const sunLon = siderealLonDegLocal('SU', srMs, ayanamsaType, calculationMethod);
+  const moonLon = siderealLonDegLocal('MO', srMs, ayanamsaType, calculationMethod);
 
   // 1. Tithi (Moon - Sun) / 12°
   const tithiFn = (ms: number) =>
-    normalizeDeg(siderealLonDegLocal('MO', ms, ayanamsaType) - siderealLonDegLocal('SU', ms, ayanamsaType));
+    normalizeDeg(
+      siderealLonDegLocal('MO', ms, ayanamsaType, calculationMethod) -
+        siderealLonDegLocal('SU', ms, ayanamsaType, calculationMethod)
+    );
   const tithiAngle = normalizeDeg(moonLon - sunLon);
   const tithiCode = Math.floor(tithiAngle / 12.0) + 1;
   const nextTithiCode = (tithiCode % 30) + 1;
@@ -852,7 +977,7 @@ export function calculateDailyPanchangamLocal(input: LocalPanchangamInput): Loca
 
   // 2. Nakshatra (Moon / 13°20') + Start/End + Amirtha Kalam
   const nakSpan = 360.0 / 27.0;
-  const moonFn = (ms: number) => siderealLonDegLocal('MO', ms, ayanamsaType);
+  const moonFn = (ms: number) => siderealLonDegLocal('MO', ms, ayanamsaType, calculationMethod);
   const nakCode = Math.floor(moonLon / nakSpan) + 1;
   const nextNakCode = (nakCode % 27) + 1;
   const nakInfo = ENGINE_NAKSHATRAS[nakCode - 1];
@@ -868,7 +993,10 @@ export function calculateDailyPanchangamLocal(input: LocalPanchangamInput): Loca
 
   // 3. Yoga ((Sun + Moon) / 13°20')
   const yogaFn = (ms: number) =>
-    normalizeDeg(siderealLonDegLocal('SU', ms, ayanamsaType) + siderealLonDegLocal('MO', ms, ayanamsaType));
+    normalizeDeg(
+      siderealLonDegLocal('SU', ms, ayanamsaType, calculationMethod) +
+        siderealLonDegLocal('MO', ms, ayanamsaType, calculationMethod)
+    );
   const yogaAngle = normalizeDeg(sunLon + moonLon);
   const yogaCode = Math.floor(yogaAngle / nakSpan) + 1;
   const nextYogaCode = (yogaCode % 27) + 1;
@@ -936,6 +1064,12 @@ export function calculateDailyPanchangamLocal(input: LocalPanchangamInput): Loca
   const karanaEndIso = fmtIsoOffsetLocal(karanaEndUtc, timezone);
   const ayanamsaDeg = Number(ayanamsaDegAtDateLocal(sunriseUtc, ayanamsaType).toFixed(5));
 
+  const soolamInfo = TAMIL_SOOLAM_PARIGARAM[wdIdx];
+  const nokkuNaal = getNokkuNaal(nakCode);
+  const seasonInfo = getAyanamRithuParuvam(tamilSolar.tamilMonthId);
+  const yamagandamNight = TAMIL_DAILY_NIGHT_YAMAGANDAM[wdIdx];
+  const isVakya = calculationMethod === 'VAKYA';
+
   const panchangam: Record<string, unknown> = {
     date_ist: dateIst,
     location_id: locationId,
@@ -973,6 +1107,7 @@ export function calculateDailyPanchangamLocal(input: LocalPanchangamInput): Loca
     moonset: moonsetUtc ? fmtTime12hLocal(moonsetUtc, timezone) : '—',
     rahu_kalam: rahuKalam,
     yamagandam,
+    yamagandam_night: yamagandamNight,
     kuligai,
     nalla_neram_morning: nallaMorning,
     nalla_neram_evening: nallaEvening,
@@ -984,6 +1119,12 @@ export function calculateDailyPanchangamLocal(input: LocalPanchangamInput): Loca
     amirtha_kalam_start_ist: fmtIsoOffsetLocal(amirthaStartUtc, timezone),
     amirtha_kalam_end_ist: fmtIsoOffsetLocal(amirthaEndUtc, timezone),
     amritadi_yoga: amritadiYoga,
+    soolam: soolamInfo.soolam,
+    parigaram: soolamInfo.parigaram,
+    nokku_naal: nokkuNaal,
+    ayanam: seasonInfo.ayanam,
+    rithu: seasonInfo.rithu,
+    paruvam: seasonInfo.paruvam,
     chandrashtamam: {
       rasiCode: chandraRasiCode,
       rasi: { ta: chandraRasi.ta, en: chandraRasi.en },
@@ -993,9 +1134,9 @@ export function calculateDailyPanchangamLocal(input: LocalPanchangamInput): Loca
       nextNakshatra: { ta: chandraNextNakInfo.ta, en: chandraNextNakInfo.en },
       endsAtIst: nakEndIso,
     },
-    engine_version: UNIFIED_PANCHANGAM_ENGINE_VERSION,
-    calculation_method: UNIFIED_CALCULATION_METHOD,
-    ayanamsa: ayanamsaType,
+    engine_version: isVakya ? UNIFIED_PANCHANGAM_ENGINE_VERSION : '1.2.0-thirukanitham-unified',
+    calculation_method: isVakya ? 'Vakya' : 'Thirukanitham',
+    ayanamsa: isVakya ? 'VAKYA_SIDDHANTA' : ayanamsaType,
     ayanamsa_deg: ayanamsaDeg,
     timezone,
     elevation_m: elevationM,

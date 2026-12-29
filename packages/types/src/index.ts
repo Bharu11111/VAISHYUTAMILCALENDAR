@@ -207,6 +207,7 @@ export interface PanchangamDailyRecord {
   moonset: string;
   rahuKalam: string;
   yamagandam: string;
+  yamagandamNight?: string;
   kuligai: string;
   nallaNeramMorning: string;
   nallaNeramEvening: string;
@@ -216,6 +217,12 @@ export interface PanchangamDailyRecord {
   durmuhurtham: string;
   amirthaKalam?: string;
   amritadiYoga: BilingualText;
+  soolam?: BilingualText;
+  parigaram?: BilingualText;
+  nokkuNaal?: BilingualText;
+  ayanam?: BilingualText;
+  rithu?: BilingualText;
+  paruvam?: BilingualText;
   chandrashtamam: {
     rasi: BilingualText;
     nakshatras: BilingualText;
@@ -227,8 +234,8 @@ export interface PanchangamDailyRecord {
   eclipseInfo?: BilingualText;
   // Engine provenance
   engineVersion: string;
-  calculationMethod: 'Thirukanitham';
-  ayanamsa: 'Lahiri (Chitrapaksha)';
+  calculationMethod: 'Vakya' | 'Thirukanitham';
+  ayanamsa: 'Vakya Siddhanta' | 'Lahiri (Chitrapaksha)';
   calculatedAtUtc: string;
   isDemoData?: boolean;
 }

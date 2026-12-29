@@ -198,6 +198,61 @@ TAMIL_DAILY_GOWRI_NALLA_NERAM: Dict[int, Tuple[str, str]] = {
     5: ("10:45 AM – 11:45 AM", "09:30 PM – 10:30 PM"),  # Sat
 }
 
+# Nighttime Yamagandam (எமகண்டம் - இரவு) by Python weekday (0=Mon..6=Sun)
+TAMIL_DAILY_NIGHT_YAMAGANDAM: Dict[int, str] = {
+    6: "06:00 PM – 07:30 PM",  # Sun
+    0: "03:00 AM – 04:30 AM",  # Mon
+    1: "01:30 AM – 03:00 AM",  # Tue
+    2: "12:00 AM – 01:30 AM",  # Wed
+    3: "10:30 PM – 12:00 AM",  # Thu
+    4: "09:00 PM – 10:30 PM",  # Fri
+    5: "07:30 PM – 09:00 PM",  # Sat
+}
+
+# Traditional Tamil Soolam & Parigaram (சூலம் & பரிகாரம்) by Python weekday (0=Mon..6=Sun)
+TAMIL_SOOLAM_PARIGARAM: Dict[int, Dict[str, Dict[str, str]]] = {
+    6: {"soolam": {"ta": "மேற்கு", "en": "West"}, "parigaram": {"ta": "வெல்லம்", "en": "Jaggery"}},
+    0: {"soolam": {"ta": "கிழக்கு", "en": "East"}, "parigaram": {"ta": "தயிர்", "en": "Curd"}},
+    1: {"soolam": {"ta": "வடக்கு", "en": "North"}, "parigaram": {"ta": "பால்", "en": "Milk"}},
+    2: {"soolam": {"ta": "வடக்கு", "en": "North"}, "parigaram": {"ta": "பால்", "en": "Milk"}},
+    3: {"soolam": {"ta": "தெற்கு", "en": "South"}, "parigaram": {"ta": "தைலம்", "en": "Oil"}},
+    4: {"soolam": {"ta": "மேற்கு", "en": "West"}, "parigaram": {"ta": "வெல்லம்", "en": "Jaggery"}},
+    5: {"soolam": {"ta": "கிழக்கு", "en": "East"}, "parigaram": {"ta": "தயிர்", "en": "Curd"}},
+}
+
+# Nokku Naal (மேல் / கீழ் / சம நோக்கு நாள்) by Nakshatra code 1..27
+MEL_NOKKU_NAKSHATRAS = {4, 6, 8, 12, 21, 22, 23, 24, 26}
+KEEL_NOKKU_NAKSHATRAS = {2, 3, 9, 10, 11, 16, 19, 20, 25}
+
+
+def get_nokku_naal(nakshatra_code: int) -> Dict[str, str]:
+    if nakshatra_code in MEL_NOKKU_NAKSHATRAS:
+        return {"ta": "மேல் நோக்கு நாள்", "en": "Mel Nokku Naal (Upward)"}
+    if nakshatra_code in KEEL_NOKKU_NAKSHATRAS:
+        return {"ta": "கீழ் நோக்கு நாள்", "en": "Keel Nokku Naal (Downward)"}
+    return {"ta": "சம நோக்கு நாள்", "en": "Sama Nokku Naal (Neutral)"}
+
+
+def get_ayanam_rithu_paruvam(tamil_month_id: int) -> Dict[str, Dict[str, str]]:
+    """Returns Ayanam, Rithu, and Tamil Paruvam (Season) from Tamil Solar Month ID (1=Chithirai..12=Panguni)."""
+    # Uttarayanam: Thai (10), Maasi (11), Panguni (12), Chithirai (1), Vaikasi (2), Aani (3)
+    ayanam = (
+        {"ta": "உத்தராயணம்", "en": "Uttarayanam"}
+        if tamil_month_id in (10, 11, 12, 1, 2, 3)
+        else {"ta": "தட்சிணாயனம்", "en": "Dakshinayanam"}
+    )
+    if tamil_month_id in (1, 2):
+        return {"ayanam": ayanam, "rithu": {"ta": "வசந்த ருது", "en": "Vasantha Rithu"}, "paruvam": {"ta": "இளவேனிற்காலம்", "en": "Spring"}}
+    if tamil_month_id in (3, 4):
+        return {"ayanam": ayanam, "rithu": {"ta": "கிரீஷ்ம ருது", "en": "Greeshma Rithu"}, "paruvam": {"ta": "முதுவேனிற்காலம்", "en": "Summer"}}
+    if tamil_month_id in (5, 6):
+        return {"ayanam": ayanam, "rithu": {"ta": "வர்ஷ ருது", "en": "Varsha Rithu"}, "paruvam": {"ta": "கார்காலம்", "en": "Monsoon"}}
+    if tamil_month_id in (7, 8):
+        return {"ayanam": ayanam, "rithu": {"ta": "சரத் ருது", "en": "Sharad Rithu"}, "paruvam": {"ta": "கூதிர்காலம்", "en": "Autumn"}}
+    if tamil_month_id in (9, 10):
+        return {"ayanam": ayanam, "rithu": {"ta": "ஹேமந்த ருது", "en": "Hemantha Rithu"}, "paruvam": {"ta": "முன்பனிக்காலம்", "en": "Pre-Winter (Dew Season)"}}
+    return {"ayanam": ayanam, "rithu": {"ta": "சிசிர ருது", "en": "Shishira Rithu"}, "paruvam": {"ta": "பின்பனிக்காலம்", "en": "Late Winter"}}
+
 # Traditional Tamil Nalla Neram morning/evening windows (slot offsets in hours from sunrise — legacy reference)
 NALLA_NERAM_SLOTS: Dict[int, Tuple[Tuple[float, float], Tuple[float, float]]] = {
     6: ((1.5, 2.5), (9.5, 10.5)),    # Sun

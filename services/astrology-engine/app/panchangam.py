@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from datetime import date, datetime, timedelta, timezone
 from typing import Callable, Dict, List, Optional, Tuple
 from zoneinfo import ZoneInfo
@@ -22,19 +23,73 @@ from .constants import (
     TAMIL_DAILY_GOWRI_NALLA_NERAM,
     TAMIL_DAILY_KULIGAI,
     TAMIL_DAILY_NALLA_NERAM,
+    TAMIL_DAILY_NIGHT_YAMAGANDAM,
     TAMIL_DAILY_RAHU_KALAM,
     TAMIL_DAILY_YAMAGANDAM,
     TAMIL_MONTHS,
+    TAMIL_SOOLAM_PARIGARAM,
     TITHIS,
     WEEKDAYS,
     YAMAGANDAM_SLOT,
     YOGAS,
     get_amritadi_yoga,
+    get_ayanam_rithu_paruvam,
+    get_nokku_naal,
     get_tamil_samvatsara,
 )
 from .ephemeris import AyanamsaType, EphemerisContext, LunarNodeMode, normalize_deg
 
 IST = timezone(timedelta(hours=5, minutes=30))
+
+# ============================================================================
+# CLASSICAL SOUTH INDIAN TAMIL VAKYAKARANA (c. 1282 CE — VAKYA PANCHANGAM)
+# Reference: Srirangam / Pambu / Sivakasi / Nithra Tamil Daily Almanac Tradition
+# ============================================================================
+VAKYA_YUGA_DAYS = 1577917500.0        # Aryabhata I Mahayuga civil days
+VAKYA_SUN_REV = 4320000.0             # Solar revolutions in Mahayuga
+VAKYA_KALI_EPOCH_JD = 588465.5160     # Kali Yuga sunrise epoch (Feb 18, 3102 BCE)
+VAKYA_SHODHYA = 1600984.0             # Vakyakarana Khanda (1282 CE apogee epoch)
+VAKYA_DHRUVA_MOON = 212.0 + 7.0 / 3600.0       # 212° 00' 07"
+VAKYA_ARC_12372 = 297.0 + 48.0 / 60.0 + 10.0 / 3600.0  # 9s 27° 48' 10"
+VAKYA_ARC_3031 = 337.0 + 31.0 / 60.0 + 1.0 / 3600.0    # 11s 7° 31' 01"
+VAKYA_ARC_248 = 27.0 + 44.0 / 60.0 + 6.0 / 3600.0      # 0s 27° 44' 06"
+VAKYA_MEAN_RATE_248 = (9.0 * 360.0 + VAKYA_ARC_248) / 248.0
+
+
+def vakya_sun_moon_lon_from_jd(jd_utc: float) -> Tuple[float, float]:
+    """Computes classical Tamil Vakyakarana sidereal Sun & Moon longitudes (degrees [0, 360))."""
+    ah = jd_utc - VAKYA_KALI_EPOCH_JD
+    # Sun: Aryabhata I / Vakyakarana solar motion (apogee 78°, epicycle 13.5°)
+    su_m = (ah * VAKYA_SUN_REV / VAKYA_YUGA_DAYS * 360.0) % 360.0
+    su_manda = math.degrees(math.asin((13.5 / 360.0) * math.sin(math.radians(su_m - 78.0))))
+    su_t = (su_m - su_manda) % 360.0
+
+    # Moon: Vakyakarana 1600984 / 12372 / 3031 / 248 + Vararuchi Chandra Vakya + Ch.1 Q1/Q2 interpolation + Bhujantara
+    k = ah - VAKYA_SHODHYA
+    q1 = int(k // 12372.0)
+    r1 = k - q1 * 12372.0
+    q2 = int(r1 // 3031.0)
+    r2 = r1 - q2 * 3031.0
+    q3 = int(r2 // 248.0)
+    r3 = r2 - q3 * 248.0
+
+    anom_rad = math.radians(r3 * (9.0 * 360.0) / 248.0)
+    mo_manda = math.degrees(math.asin((31.5 / 360.0) * math.sin(anom_rad)))
+    delta_r = VAKYA_MEAN_RATE_248 - 5.013 * (9.0 * 2.0 * math.pi / 248.0) * math.cos(anom_rad)
+    interp_corr_deg = ((32.0 * q1 - 8.0 * q2) * (delta_r - 13.18333)) / 3600.0
+    bhujantara_deg = -su_manda * (13.17635 / 360.0)
+
+    mo_t = (
+        VAKYA_DHRUVA_MOON
+        + q1 * VAKYA_ARC_12372
+        + q2 * VAKYA_ARC_3031
+        + q3 * VAKYA_ARC_248
+        + r3 * VAKYA_MEAN_RATE_248
+        - mo_manda
+        + interp_corr_deg
+        + bhujantara_deg
+    ) % 360.0
+    return su_t, mo_t
 
 
 def _resolve_tz(tz_name: str):
@@ -247,9 +302,11 @@ def find_sankranti_time_utc(
     approx_date: date,
     target_sign_deg: float,
     ayanamsa_type: AyanamsaType = "LAHIRI_CHITRAPAKSHA",
+    calculation_method: str = "THIRUKANITHAM",
 ) -> datetime:
     """Finds exact UTC timestamp when Sidereal Sun enters target_sign_deg (0, 30, ..., 330)."""
-    cache_key = (approx_date.year, float(target_sign_deg), str(ayanamsa_type))
+    method_key = str(calculation_method).upper()
+    cache_key = (approx_date.year, float(target_sign_deg), f"{ayanamsa_type}:{method_key}")
     cached = _SANKRANTI_CACHE.get(cache_key)
     if cached is not None and abs((cached.date() - approx_date).days) <= 10:
         return cached
@@ -259,6 +316,8 @@ def find_sankranti_time_utc(
     jd_hi = t_center.tt + 5.0
 
     def sun_lon(jd: float) -> float:
+        if method_key == "VAKYA":
+            return vakya_sun_moon_lon_from_jd(jd - 0.0008)[0]  # TT -> UTC (~69s)
         return eph.sidereal_lon("SU", eph.ts.tt_jd(jd), ayanamsa_type)
 
     # Narrow bracket in 1-day steps first
@@ -281,23 +340,24 @@ def compute_tamil_solar_date(
     latitude: float,
     longitude: float,
     ayanamsa_type: AyanamsaType = "LAHIRI_CHITRAPAKSHA",
+    calculation_method: str = "THIRUKANITHAM",
 ) -> Dict:
-    """Computes authoritative Tamil Month, Tamil Date (1..32), Samvatsara & Sankranti using Thirukanitham rule.
-
-    Tamil Solar Rule (Sunset Sankranti rule):
-    If Sidereal Sun enters a new Rasi BEFORE local sunset on day D, Tamil month Day 1 begins on day D;
-    if Sankranti occurs AFTER local sunset, Day 1 begins on the next civil day (D + 1).
-    """
+    """Computes authoritative Tamil Month, Tamil Date (1..32), Samvatsara & Sankranti using Sunset Sankranti rule."""
+    method_key = str(calculation_method).upper()
     _, sunset_today = find_sun_rise_set(eph, target_date, latitude, longitude)
     t_sunset = eph.from_datetime_utc(sunset_today)
-    sun_at_sunset = eph.sidereal_lon("SU", t_sunset, ayanamsa_type)
+    sun_at_sunset = (
+        vakya_sun_moon_lon_from_jd(t_sunset.ut1)[0]
+        if method_key == "VAKYA"
+        else eph.sidereal_lon("SU", t_sunset, ayanamsa_type)
+    )
     month_id = int(sun_at_sunset // 30.0) + 1  # 1=Chithirai (0-30) .. 12=Panguni (330-360)
     sign_start_deg = (month_id - 1) * 30.0
 
     # Estimate how many days ago the Sun entered this Rasi (~1 deg/day)
     deg_into_sign = sun_at_sunset - sign_start_deg
     approx_sankranti_date = target_date - timedelta(days=int(round(deg_into_sign)))
-    sankranti_utc = find_sankranti_time_utc(eph, approx_sankranti_date, sign_start_deg, ayanamsa_type)
+    sankranti_utc = find_sankranti_time_utc(eph, approx_sankranti_date, sign_start_deg, ayanamsa_type, method_key)
     sankranti_ist = sankranti_utc.astimezone(IST)
     sankranti_civil = sankranti_ist.date()
 
@@ -311,7 +371,7 @@ def compute_tamil_solar_date(
         prev_month_id = 12 if month_id == 1 else month_id - 1
         prev_sign_deg = (prev_month_id - 1) * 30.0
         prev_approx = target_date - timedelta(days=30)
-        sankranti_utc = find_sankranti_time_utc(eph, prev_approx, prev_sign_deg, ayanamsa_type)
+        sankranti_utc = find_sankranti_time_utc(eph, prev_approx, prev_sign_deg, ayanamsa_type, method_key)
         sankranti_ist = sankranti_utc.astimezone(IST)
         sankranti_civil = sankranti_ist.date()
         _, sunset_sankranti_day = find_sun_rise_set(eph, sankranti_civil, latitude, longitude)
@@ -475,18 +535,27 @@ def calculate_daily_panchangam(
     geocentric_cache: Optional[Dict] = None,
     elevation_m: float = 0.0,
     tz_name: str = "Asia/Kolkata",
+    calculation_method: str = "THIRUKANITHAM",
 ) -> Dict:
-    """Computes full Tamil Thirukanitham Panchangam, exact transitions, Amirtha Kalam & Chandrashtamam."""
+    """Computes full Tamil Panchangam (Vakya or Thirukanitham), exact transitions, Amirtha Kalam & Chandrashtamam."""
     tz = _resolve_tz(tz_name)
+    method_key = str(calculation_method or "THIRUKANITHAM").upper()
+    is_vakya = method_key == "VAKYA"
     sunrise_ist, sunset_ist = find_sun_rise_set(eph, target_date, latitude, longitude, elevation_m, tz_name)
     moonrise_ist, moonset_ist = find_moon_rise_set(eph, target_date, latitude, longitude, elevation_m, tz_name)
     t_sr = eph.from_datetime_utc(sunrise_ist)
+    tt_minus_utc = t_sr.tt - t_sr.ut1
 
-    tamil_solar = compute_tamil_solar_date(eph, target_date, latitude, longitude, ayanamsa_type)
+    def get_sun_moon_at_tt(jd_tt: float) -> Tuple[float, float]:
+        if is_vakya:
+            return vakya_sun_moon_lon_from_jd(jd_tt - tt_minus_utc)
+        ti = eph.ts.tt_jd(jd_tt)
+        return eph.sidereal_lon("SU", ti, ayanamsa_type), eph.sidereal_lon("MO", ti, ayanamsa_type)
+
+    tamil_solar = compute_tamil_solar_date(eph, target_date, latitude, longitude, ayanamsa_type, method_key)
     wd = WEEKDAYS[target_date.weekday()]
 
-    sun_lon = eph.sidereal_lon("SU", t_sr, ayanamsa_type)
-    moon_lon = eph.sidereal_lon("MO", t_sr, ayanamsa_type)
+    sun_lon, moon_lon = get_sun_moon_at_tt(t_sr.tt)
 
     # 1. Tithi (Moon - Sun) / 12° + Next Tithi
     tithi_angle = normalize_deg(moon_lon - sun_lon)
@@ -494,13 +563,13 @@ def calculate_daily_panchangam(
     next_tithi_code = (tithi_code % 30) + 1
     tithi_info = TITHIS[tithi_code - 1]
     next_tithi_info = TITHIS[next_tithi_code - 1]
-    tithi_cache_key = ("tithi", target_date, tithi_code, ayanamsa_type, tz_name)
+    tithi_cache_key = ("tithi", target_date, tithi_code, ayanamsa_type, tz_name, method_key)
     if geocentric_cache is not None and tithi_cache_key in geocentric_cache:
         tithi_end_ist = geocentric_cache[tithi_cache_key]
     else:
         tithi_end_ist = _find_next_angle_end(
             eph,
-            lambda jd: normalize_deg(eph.sidereal_lon("MO", eph.ts.tt_jd(jd), ayanamsa_type) - eph.sidereal_lon("SU", eph.ts.tt_jd(jd), ayanamsa_type)),
+            lambda jd: normalize_deg(get_sun_moon_at_tt(jd)[1] - get_sun_moon_at_tt(jd)[0]),
             t_sr.tt,
             12.0,
             tz=tz,
@@ -514,14 +583,14 @@ def calculate_daily_panchangam(
     next_nak_code = (nak_code % 27) + 1
     nak_info = NAKSHATRAS[nak_code - 1]
     next_nak_info = NAKSHATRAS[next_nak_code - 1]
-    nak_cache_key = ("nak", target_date, nak_code, ayanamsa_type, tz_name)
-    nak_start_cache_key = ("nak_start", target_date, nak_code, ayanamsa_type, tz_name)
+    nak_cache_key = ("nak", target_date, nak_code, ayanamsa_type, tz_name, method_key)
+    nak_start_cache_key = ("nak_start", target_date, nak_code, ayanamsa_type, tz_name, method_key)
     if geocentric_cache is not None and nak_cache_key in geocentric_cache:
         nak_end_ist = geocentric_cache[nak_cache_key]
     else:
         nak_end_ist = _find_next_angle_end(
             eph,
-            lambda jd: eph.sidereal_lon("MO", eph.ts.tt_jd(jd), ayanamsa_type),
+            lambda jd: get_sun_moon_at_tt(jd)[1],
             t_sr.tt,
             nak_span,
             tz=tz,
@@ -534,7 +603,7 @@ def calculate_daily_panchangam(
     else:
         nak_start_ist = _find_prev_angle_start(
             eph,
-            lambda jd: eph.sidereal_lon("MO", eph.ts.tt_jd(jd), ayanamsa_type),
+            lambda jd: get_sun_moon_at_tt(jd)[1],
             t_sr.tt,
             nak_span,
             tz=tz,
@@ -555,13 +624,13 @@ def calculate_daily_panchangam(
     next_yoga_code = (yoga_code % 27) + 1
     yoga_info = YOGAS[yoga_code - 1]
     next_yoga_info = YOGAS[next_yoga_code - 1]
-    yoga_cache_key = ("yoga", target_date, yoga_code, ayanamsa_type, tz_name)
+    yoga_cache_key = ("yoga", target_date, yoga_code, ayanamsa_type, tz_name, method_key)
     if geocentric_cache is not None and yoga_cache_key in geocentric_cache:
         yoga_end_ist = geocentric_cache[yoga_cache_key]
     else:
         yoga_end_ist = _find_next_angle_end(
             eph,
-            lambda jd: normalize_deg(eph.sidereal_lon("SU", eph.ts.tt_jd(jd), ayanamsa_type) + eph.sidereal_lon("MO", eph.ts.tt_jd(jd), ayanamsa_type)),
+            lambda jd: normalize_deg(get_sun_moon_at_tt(jd)[0] + get_sun_moon_at_tt(jd)[1]),
             t_sr.tt,
             nak_span,
             tz=tz,
@@ -573,13 +642,13 @@ def calculate_daily_panchangam(
     half_tithi_idx = int(tithi_angle // 6.0)
     karana_info = _karana_from_half_tithi(half_tithi_idx)
     next_karana_info = _karana_from_half_tithi((half_tithi_idx + 1) % 60)
-    karana_cache_key = ("karana", target_date, half_tithi_idx, ayanamsa_type, tz_name)
+    karana_cache_key = ("karana", target_date, half_tithi_idx, ayanamsa_type, tz_name, method_key)
     if geocentric_cache is not None and karana_cache_key in geocentric_cache:
         karana_end_ist = geocentric_cache[karana_cache_key]
     else:
         karana_end_ist = _find_next_angle_end(
             eph,
-            lambda jd: normalize_deg(eph.sidereal_lon("MO", eph.ts.tt_jd(jd), ayanamsa_type) - eph.sidereal_lon("SU", eph.ts.tt_jd(jd), ayanamsa_type)),
+            lambda jd: normalize_deg(get_sun_moon_at_tt(jd)[1] - get_sun_moon_at_tt(jd)[0]),
             t_sr.tt,
             6.0,
             max_hours=24.0,
@@ -633,16 +702,22 @@ def calculate_daily_panchangam(
     is_sashti = tithi_code in (6, 21)
     # Pradosham occurs when Trayodashi (13 or 28) prevails at sunset
     t_ss = eph.from_datetime_utc(sunset_ist)
-    tithi_at_sunset = int(normalize_deg(eph.sidereal_lon("MO", t_ss, ayanamsa_type) - eph.sidereal_lon("SU", t_ss, ayanamsa_type)) // 12.0) + 1
+    su_ss, mo_ss = get_sun_moon_at_tt(t_ss.tt)
+    tithi_at_sunset = int(normalize_deg(mo_ss - su_ss) // 12.0) + 1
     is_pradosham = tithi_at_sunset in (13, 28)
+
+    soolam_info = TAMIL_SOOLAM_PARIGARAM[wd_idx]
+    nokku_naal = get_nokku_naal(nak_code)
+    season_info = get_ayanam_rithu_paruvam(int(tamil_solar["tamilMonthId"]))
+    yamagandam_night = TAMIL_DAILY_NIGHT_YAMAGANDAM[wd_idx]
 
     return {
         "dateIst": target_date.isoformat(),
         "locationId": location_id,
         "validationStatus": "TEST_UNVALIDATED",
-        "engineVersion": ENGINE_VERSION,
-        "calculationMethod": "Thirukanitham",
-        "ayanamsaType": ayanamsa_type,
+        "engineVersion": "2.0.0-tamil-vakya" if is_vakya else ENGINE_VERSION,
+        "calculationMethod": "Vakya" if is_vakya else "Thirukanitham",
+        "ayanamsaType": "VAKYA_SIDDHANTA" if is_vakya else ayanamsa_type,
         "ayanamsaDeg": round(eph.ayanamsa_deg(t_sr, ayanamsa_type), 5),
         "lunarNodeMode": node_mode,
         "tamilSolar": tamil_solar,
@@ -678,6 +753,7 @@ def calculate_daily_panchangam(
         "moonset": fmt_time_12h(moonset_ist) if moonset_ist else "—",
         "rahuKalam": rahu_kalam,
         "yamagandam": yamagandam,
+        "yamagandamNight": yamagandam_night,
         "kuligai": kuligai,
         "nallaNeramMorning": nalla_morning,
         "nallaNeramEvening": nalla_evening,
@@ -689,6 +765,12 @@ def calculate_daily_panchangam(
         "amirthaKalamStartIst": amirtha_start_ist.isoformat(),
         "amirthaKalamEndIst": amirtha_end_ist.isoformat(),
         "amritadiYoga": amritadi_yoga,
+        "soolam": soolam_info["soolam"],
+        "parigaram": soolam_info["parigaram"],
+        "nokkuNaal": nokku_naal,
+        "ayanam": season_info["ayanam"],
+        "rithu": season_info["rithu"],
+        "paruvam": season_info["paruvam"],
         "timezone": tz_name,
         "elevationM": elevation_m,
         "chandrashtamam": {
@@ -714,18 +796,16 @@ def calculate_month_calendar_grid(
     eph: EphemerisContext,
     year: int,
     month: int,
-    latitude: float = 10.6582,
-    longitude: float = 77.0087,
+    latitude: float = 13.0827,
+    longitude: float = 80.2707,
     ayanamsa_type: AyanamsaType = "LAHIRI_CHITRAPAKSHA",
+    calculation_method: str = "VAKYA",
 ) -> List[Dict]:
-    """Ultra-fast (<250ms) monthly calendar grid calculator using Skyfield + NASA JPL DE440s.
-
-    Computes Tamil Solar Date, weekday, sunrise Tithi/Nakshatra/Yoga/Karana/Paksha,
-    and astronomical Vratham flags (Amavasai, Pournami, Ekadashi, Pradosham, Sashti)
-    for any month in 1850–2149 without running 150+ end-time bisection searches.
-    """
+    """Ultra-fast (<250ms) monthly calendar grid calculator (Tamil Vakya or Thirukanitham)."""
     import calendar as py_calendar
 
+    method_key = str(calculation_method or "VAKYA").upper()
+    is_vakya = method_key == "VAKYA"
     preload_year_rise_set(eph, year, latitude, longitude, include_moon=False)
     _, num_days = py_calendar.monthrange(year, month)
     days_out: List[Dict] = []
@@ -736,8 +816,14 @@ def calculate_month_calendar_grid(
         t_sr = eph.from_datetime_utc(sunrise_ist)
         t_ss = eph.from_datetime_utc(sunset_ist)
 
-        sun_sr = eph.sidereal_lon("SU", t_sr, ayanamsa_type)
-        moon_sr = eph.sidereal_lon("MO", t_sr, ayanamsa_type)
+        if is_vakya:
+            sun_sr, moon_sr = vakya_sun_moon_lon_from_jd(t_sr.ut1)
+            sun_ss, moon_ss = vakya_sun_moon_lon_from_jd(t_ss.ut1)
+        else:
+            sun_sr = eph.sidereal_lon("SU", t_sr, ayanamsa_type)
+            moon_sr = eph.sidereal_lon("MO", t_sr, ayanamsa_type)
+            sun_ss = eph.sidereal_lon("SU", t_ss, ayanamsa_type)
+            moon_ss = eph.sidereal_lon("MO", t_ss, ayanamsa_type)
         diff_sr = normalize_deg(moon_sr - sun_sr)
 
         tithi_code = int(diff_sr // 12.0) + 1
@@ -755,10 +841,10 @@ def calculate_month_calendar_grid(
             else {"ta": "கிருஷ்ண பக்ஷம் (தேய்பிறை)", "en": "Krishna Paksha (Waning)"}
         )
 
-        ts = compute_tamil_solar_date(eph, d, latitude, longitude, ayanamsa_type)
+        ts = compute_tamil_solar_date(eph, d, latitude, longitude, ayanamsa_type, method_key)
         wd = WEEKDAYS[d.weekday()]
 
-        tithi_ss = int(normalize_deg(eph.sidereal_lon("MO", t_ss, ayanamsa_type) - eph.sidereal_lon("SU", t_ss, ayanamsa_type)) // 12.0) + 1
+        tithi_ss = int(normalize_deg(moon_ss - sun_ss) // 12.0) + 1
         days_out.append(
             {
                 "date_ist": d.isoformat(),

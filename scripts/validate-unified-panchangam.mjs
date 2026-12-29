@@ -103,7 +103,8 @@ for r in reqs:
     res = calculate_daily_panchangam(
         eph, d, r["id"], r["lat"], r["lon"],
         elevation_m=r.get("elevationM", 0),
-        tz_name=r.get("timezone", "Asia/Kolkata")
+        tz_name=r.get("timezone", "Asia/Kolkata"),
+        calculation_method=r.get("calculationMethod", "VAKYA"),
     )
     sr, ss = find_sun_rise_set(eph, d, r["lat"], r["lon"], r.get("elevationM", 0), r.get("timezone", "Asia/Kolkata"))
     res["sunriseUtcIso"] = sr.astimezone().isoformat()
@@ -518,7 +519,27 @@ runTest('TC13', 'Tamil Daily Calendar Nalla Neram, Gowri, Rahu, Yama, Kuligai Pa
   assert.equal(offTue.gowri_nalla_neram_morning, '01:45 PM – 02:45 PM');
   assert.equal(onTue.gowriNallaNeramEvening, '07:30 PM – 08:30 PM');
   assert.equal(offTue.gowri_nalla_neram_evening, '07:30 PM – 08:30 PM');
-  return 'Chennai 2026-12-29 Sunrise 06:29 AM, Rahu 03:00-04:30, Yama 09:00-10:30, Kuligai 12:00-01:30, Nalla 10:45-11:45/04:45-05:45, Gowri 01:45-02:45/07:30-08:30 matched Online & Offline';
+  assert.equal(onTue.calculationMethod, 'Vakya');
+  assert.equal(offTue.calculation_method, 'Vakya');
+  assert.equal(onTue.tithi.en, 'Krishna Sashti');
+  assert.equal(offTue.tithi.en, 'Krishna Sashti');
+  assert.equal(onTue.nakshatra.en, 'Pooram');
+  assert.equal(offTue.nakshatra.en, 'Pooram');
+  assert.equal(onTue.karana.en, 'Garaja');
+  assert.equal(offTue.karana.en, 'Garaja');
+  assert.equal(onTue.soolam.ta, 'வடக்கு');
+  assert.equal(offTue.soolam.ta, 'வடக்கு');
+  assert.equal(onTue.parigaram.ta, 'பால்');
+  assert.equal(offTue.parigaram.ta, 'பால்');
+  assert.equal(onTue.nokkuNaal.ta, 'கீழ் நோக்கு நாள்');
+  assert.equal(offTue.nokku_naal.ta, 'கீழ் நோக்கு நாள்');
+  assert.equal(onTue.ayanam.ta, 'தட்சிணாயனம்');
+  assert.equal(offTue.ayanam.ta, 'தட்சிணாயனம்');
+  assert.equal(onTue.rithu.ta, 'ஹேமந்த ருது');
+  assert.equal(offTue.rithu.ta, 'ஹேமந்த ருது');
+  assert.equal(onTue.yamagandamNight, '01:30 AM – 03:00 AM');
+  assert.equal(offTue.yamagandam_night, '01:30 AM – 03:00 AM');
+  return `Chennai 2026-12-29 Vakya: Garaja->${offTue.karana_end_ist.slice(11,16)}, Sashti->${offTue.tithi_end_ist.slice(11,16)}, Pooram->${offTue.nakshatra_end_ist.slice(11,16)}, Soolam=${offTue.soolam.ta}/${offTue.parigaram.ta}, Nokku=${offTue.nokku_naal.ta} matched Online & Offline`;
 });
 
 // ============================================================================

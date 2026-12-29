@@ -57,13 +57,14 @@ def verify_internal_token(x_internal_job_token: Optional[str] = Header(default=N
 
 class PanchangamDayRequest(BaseModel):
     dateIst: date
-    locationId: str = "pollachi"
-    latitude: float = Field(default=10.6582, ge=-90.0, le=90.0)
-    longitude: float = Field(default=77.0087, ge=-180.0, le=180.0)
-    elevationM: float = Field(default=0.0, ge=-500.0, le=9000.0)
+    locationId: str = "chennai"
+    latitude: float = Field(default=13.0827, ge=-90.0, le=90.0)
+    longitude: float = Field(default=80.2707, ge=-180.0, le=180.0)
+    elevationM: float = Field(default=6.0, ge=-500.0, le=9000.0)
     timezone: str = "Asia/Kolkata"
     ayanamsaType: AyanamsaType = "LAHIRI_CHITRAPAKSHA"
     lunarNodeMode: LunarNodeMode = "TRUE_NODE"
+    calculationMethod: Literal["VAKYA", "THIRUKANITHAM"] = "VAKYA"
 
 
 class JathagamRequest(BaseModel):
@@ -115,11 +116,12 @@ class YearMaintainRequest(BaseModel):
 class MonthPreviewRequest(BaseModel):
     year: int = Field(..., ge=1850, le=2149)
     month: int = Field(..., ge=1, le=12)
-    locationId: str = "pollachi"
-    latitude: float = Field(default=10.6582, ge=-90.0, le=90.0)
-    longitude: float = Field(default=77.0087, ge=-180.0, le=180.0)
+    locationId: str = "chennai"
+    latitude: float = Field(default=13.0827, ge=-90.0, le=90.0)
+    longitude: float = Field(default=80.2707, ge=-180.0, le=180.0)
     ayanamsaType: AyanamsaType = "LAHIRI_CHITRAPAKSHA"
     lunarNodeMode: LunarNodeMode = "TRUE_NODE"
+    calculationMethod: Literal["VAKYA", "THIRUKANITHAM"] = "VAKYA"
 
 
 class PredictionGenerateRequest(BaseModel):
@@ -165,6 +167,7 @@ def compute_panchangam_day(req: PanchangamDayRequest):
             req.lunarNodeMode,
             elevation_m=req.elevationM,
             tz_name=req.timezone,
+            calculation_method=req.calculationMethod,
         ),
     }
 
@@ -175,7 +178,7 @@ def compute_tamil_date_endpoint(req: PanchangamDayRequest):
     return {
         "ok": True,
         "data": compute_tamil_solar_date(
-            eph, req.dateIst, req.latitude, req.longitude, req.ayanamsaType
+            eph, req.dateIst, req.latitude, req.longitude, req.ayanamsaType, req.calculationMethod
         ),
     }
 
@@ -283,6 +286,7 @@ def preview_calendar_month_endpoint(req: MonthPreviewRequest):
         latitude=req.latitude,
         longitude=req.longitude,
         ayanamsa_type=req.ayanamsaType,
+        calculation_method=req.calculationMethod,
     )
     return {
         "ok": True,
