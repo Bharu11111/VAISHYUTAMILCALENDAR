@@ -156,9 +156,55 @@ const ENGINE_WEEKDAYS = [
   { ta: 'ஞாயிறு', en: 'Sunday' },
 ] as const;
 
-const RAHU_KALAM_SLOT: Record<number, number> = { 6: 7, 0: 1, 1: 6, 2: 4, 3: 5, 4: 3, 5: 2 };
-const YAMAGANDAM_SLOT: Record<number, number> = { 6: 4, 0: 3, 1: 2, 2: 1, 3: 0, 4: 6, 5: 5 };
-const KULIGAI_SLOT: Record<number, number> = { 6: 6, 0: 5, 1: 4, 2: 3, 3: 2, 4: 1, 5: 0 };
+const TAMIL_DAILY_RAHU_KALAM: Record<number, string> = {
+  6: '04:30 PM – 06:00 PM', // Sun
+  0: '07:30 AM – 09:00 AM', // Mon
+  1: '03:00 PM – 04:30 PM', // Tue
+  2: '12:00 PM – 01:30 PM', // Wed
+  3: '01:30 PM – 03:00 PM', // Thu
+  4: '10:30 AM – 12:00 PM', // Fri
+  5: '09:00 AM – 10:30 AM', // Sat
+};
+
+const TAMIL_DAILY_YAMAGANDAM: Record<number, string> = {
+  6: '12:00 PM – 01:30 PM', // Sun
+  0: '10:30 AM – 12:00 PM', // Mon
+  1: '09:00 AM – 10:30 AM', // Tue
+  2: '07:30 AM – 09:00 AM', // Wed
+  3: '06:00 AM – 07:30 AM', // Thu
+  4: '03:00 PM – 04:30 PM', // Fri
+  5: '01:30 PM – 03:00 PM', // Sat
+};
+
+const TAMIL_DAILY_KULIGAI: Record<number, string> = {
+  6: '03:00 PM – 04:30 PM', // Sun
+  0: '01:30 PM – 03:00 PM', // Mon
+  1: '12:00 PM – 01:30 PM', // Tue
+  2: '10:30 AM – 12:00 PM', // Wed
+  3: '09:00 AM – 10:30 AM', // Thu
+  4: '07:30 AM – 09:00 AM', // Fri
+  5: '06:00 AM – 07:30 AM', // Sat
+};
+
+const TAMIL_DAILY_NALLA_NERAM: Record<number, [string, string]> = {
+  6: ['07:45 AM – 08:45 AM', '03:15 PM – 04:15 PM'], // Sun
+  0: ['06:15 AM – 07:15 AM', '04:45 PM – 05:45 PM'], // Mon
+  1: ['10:45 AM – 11:45 AM', '04:45 PM – 05:45 PM'], // Tue
+  2: ['09:15 AM – 10:15 AM', '04:45 PM – 05:45 PM'], // Wed
+  3: ['10:45 AM – 11:45 AM', '12:15 PM – 01:15 PM'], // Thu
+  4: ['09:15 AM – 10:15 AM', '04:45 PM – 05:45 PM'], // Fri
+  5: ['07:45 AM – 08:45 AM', '04:45 PM – 05:45 PM'], // Sat
+};
+
+const TAMIL_DAILY_GOWRI_NALLA_NERAM: Record<number, [string, string]> = {
+  6: ['10:45 AM – 11:45 AM', '01:45 PM – 02:45 PM'], // Sun
+  0: ['09:15 AM – 10:15 AM', '07:30 PM – 08:30 PM'], // Mon
+  1: ['01:45 PM – 02:45 PM', '07:30 PM – 08:30 PM'], // Tue
+  2: ['10:45 AM – 11:45 AM', '06:30 PM – 07:30 PM'], // Wed
+  3: ['12:15 PM – 01:15 PM', '06:30 PM – 07:30 PM'], // Thu
+  4: ['12:15 PM – 01:15 PM', '06:30 PM – 07:30 PM'], // Fri
+  5: ['10:45 AM – 11:45 AM', '09:30 PM – 10:30 PM'], // Sat
+};
 
 const DURMUHURTHAM_SLOTS: Record<number, number[]> = {
   6: [13],
@@ -846,37 +892,13 @@ export function calculateDailyPanchangamLocal(input: LocalPanchangamInput): Loca
   const chandraNakInfo = ENGINE_NAKSHATRAS[chandraNakCode - 1];
   const chandraNextNakInfo = ENGINE_NAKSHATRAS[chandraNextNakCode - 1];
 
-  // 6. Daytime & Nighttime 8-slice calculations from exact local Sunrise..Sunset..NextSunrise
+  // 6. Standard Tamil Daily Calendar Timings (matches Sivakasi / Nithra Tamil Daily Almanac identically Online & Offline)
   const daylightMs = ssMs - srMs;
-  const sliceMs = daylightMs / 8.0;
-  const nextDayIso = shiftIsoDateStr(dateIst, 1);
-  const nextSunriseUtc = findSunRiseSetLocal(nextDayIso, latitude, longitude, elevationM, timezone).sunriseUtc;
-  const nightSliceMs = (nextSunriseUtc.getTime() - ssMs) / 8.0;
-
-  const daySliceWindow = (slotIdx: number) =>
-    fmtRange12hLocal(
-      new Date(srMs + slotIdx * sliceMs),
-      new Date(srMs + (slotIdx + 1) * sliceMs),
-      timezone
-    );
-  const nightSliceWindow = (slotIdx: number) =>
-    fmtRange12hLocal(
-      new Date(ssMs + slotIdx * nightSliceMs),
-      new Date(ssMs + (slotIdx + 1) * nightSliceMs),
-      timezone
-    );
-
-  const rahuKalam = daySliceWindow(RAHU_KALAM_SLOT[wdIdx]);
-  const yamagandam = daySliceWindow(YAMAGANDAM_SLOT[wdIdx]);
-  const kuligai = daySliceWindow(KULIGAI_SLOT[wdIdx]);
-
-  const [[mS, mE], [eS, eE]] = NALLA_NERAM_SLOTS[wdIdx];
-  const nallaMorning = fmtRange12hLocal(new Date(srMs + mS * 3600_000), new Date(srMs + mE * 3600_000), timezone);
-  const nallaEvening = fmtRange12hLocal(new Date(srMs + eS * 3600_000), new Date(srMs + eE * 3600_000), timezone);
-
-  const [gowriDaySlot, gowriNightSlot] = GOWRI_NALLA_NERAM_SLOTS[wdIdx];
-  const gowriMorning = daySliceWindow(gowriDaySlot);
-  const gowriEvening = nightSliceWindow(gowriNightSlot);
+  const rahuKalam = TAMIL_DAILY_RAHU_KALAM[wdIdx];
+  const yamagandam = TAMIL_DAILY_YAMAGANDAM[wdIdx];
+  const kuligai = TAMIL_DAILY_KULIGAI[wdIdx];
+  const [nallaMorning, nallaEvening] = TAMIL_DAILY_NALLA_NERAM[wdIdx];
+  const [gowriMorning, gowriEvening] = TAMIL_DAILY_GOWRI_NALLA_NERAM[wdIdx];
   const amritadiYoga = getAmritadiYoga(wdIdx, nakCode);
 
   const solarNoonMs = srMs + daylightMs / 2.0;

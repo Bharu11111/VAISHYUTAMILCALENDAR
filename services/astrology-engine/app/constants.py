@@ -145,8 +145,60 @@ AMIRTHA_KALAM_START_GHATIS: Dict[int, float] = {
     25: 40.0, 26: 48.0, 27: 54.0,
 }
 
-# Traditional Tamil Nalla Neram morning/evening windows (slot offsets in hours from sunrise)
-# Avoids Rahu Kalam and Yamagandam for each weekday (Python weekday(): 0=Mon..6=Sun)
+# Standard Tamil Daily Calendar (தினசரி தமிழ் காலண்டர் — Sivakasi / Nithra standard)
+# Weekday fixed 1.5-hour Rahu Kalam, Yamagandam, Kuligai & 1-hour Nalla Neram / Gowri Nalla Neram
+# Python weekday(): 0=Mon, 1=Tue, 2=Wed, 3=Thu, 4=Fri, 5=Sat, 6=Sun
+TAMIL_DAILY_RAHU_KALAM: Dict[int, str] = {
+    6: "04:30 PM – 06:00 PM",  # Sun
+    0: "07:30 AM – 09:00 AM",  # Mon
+    1: "03:00 PM – 04:30 PM",  # Tue
+    2: "12:00 PM – 01:30 PM",  # Wed
+    3: "01:30 PM – 03:00 PM",  # Thu
+    4: "10:30 AM – 12:00 PM",  # Fri
+    5: "09:00 AM – 10:30 AM",  # Sat
+}
+
+TAMIL_DAILY_YAMAGANDAM: Dict[int, str] = {
+    6: "12:00 PM – 01:30 PM",  # Sun
+    0: "10:30 AM – 12:00 PM",  # Mon
+    1: "09:00 AM – 10:30 AM",  # Tue
+    2: "07:30 AM – 09:00 AM",  # Wed
+    3: "06:00 AM – 07:30 AM",  # Thu
+    4: "03:00 PM – 04:30 PM",  # Fri
+    5: "01:30 PM – 03:00 PM",  # Sat
+}
+
+TAMIL_DAILY_KULIGAI: Dict[int, str] = {
+    6: "03:00 PM – 04:30 PM",  # Sun
+    0: "01:30 PM – 03:00 PM",  # Mon
+    1: "12:00 PM – 01:30 PM",  # Tue
+    2: "10:30 AM – 12:00 PM",  # Wed
+    3: "09:00 AM – 10:30 AM",  # Thu
+    4: "07:30 AM – 09:00 AM",  # Fri
+    5: "06:00 AM – 07:30 AM",  # Sat
+}
+
+TAMIL_DAILY_NALLA_NERAM: Dict[int, Tuple[str, str]] = {
+    6: ("07:45 AM – 08:45 AM", "03:15 PM – 04:15 PM"),  # Sun
+    0: ("06:15 AM – 07:15 AM", "04:45 PM – 05:45 PM"),  # Mon
+    1: ("10:45 AM – 11:45 AM", "04:45 PM – 05:45 PM"),  # Tue
+    2: ("09:15 AM – 10:15 AM", "04:45 PM – 05:45 PM"),  # Wed
+    3: ("10:45 AM – 11:45 AM", "12:15 PM – 01:15 PM"),  # Thu
+    4: ("09:15 AM – 10:15 AM", "04:45 PM – 05:45 PM"),  # Fri
+    5: ("07:45 AM – 08:45 AM", "04:45 PM – 05:45 PM"),  # Sat
+}
+
+TAMIL_DAILY_GOWRI_NALLA_NERAM: Dict[int, Tuple[str, str]] = {
+    6: ("10:45 AM – 11:45 AM", "01:45 PM – 02:45 PM"),  # Sun
+    0: ("09:15 AM – 10:15 AM", "07:30 PM – 08:30 PM"),  # Mon
+    1: ("01:45 PM – 02:45 PM", "07:30 PM – 08:30 PM"),  # Tue
+    2: ("10:45 AM – 11:45 AM", "06:30 PM – 07:30 PM"),  # Wed
+    3: ("12:15 PM – 01:15 PM", "06:30 PM – 07:30 PM"),  # Thu
+    4: ("12:15 PM – 01:15 PM", "06:30 PM – 07:30 PM"),  # Fri
+    5: ("10:45 AM – 11:45 AM", "09:30 PM – 10:30 PM"),  # Sat
+}
+
+# Traditional Tamil Nalla Neram morning/evening windows (slot offsets in hours from sunrise — legacy reference)
 NALLA_NERAM_SLOTS: Dict[int, Tuple[Tuple[float, float], Tuple[float, float]]] = {
     6: ((1.5, 2.5), (9.5, 10.5)),    # Sun
     0: ((0.25, 1.25), (10.75, 11.75)),  # Mon

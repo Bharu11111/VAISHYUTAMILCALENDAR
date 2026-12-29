@@ -15,6 +15,8 @@ import { useEffect, useState } from 'react';
 import { MithraApi } from '@mithra/api-client';
 import {
   calculateDailyPanchangamLocal,
+  generateOfflineNakshatraPalanLocal,
+  generateOfflineRasiPalanLocal,
   validateOfflineDatasetForLocation,
 } from '@mithra/shared-utils';
 import type { HoroscopePeriod, LocationInfo } from '@mithra/types';
@@ -244,27 +246,55 @@ export async function getOfflineCalendarMonthRaw(
   month: number
 ): Promise<Record<string, unknown>> {
   const yearRows = await loadPackJson<Record<string, unknown>[]>(`calendar-${year}.json`);
-  if (!Array.isArray(yearRows)) {
+  if (Array.isArray(yearRows)) {
+    const days = yearRows.filter((r) => Number(r.month_num) === month);
+    if (days.length > 0) {
+      return {
+        available: true,
+        year,
+        month,
+        yearStatus: 'PUBLISHED',
+        sourceType: 'OFFLINE_VERIFIED_DE440S',
+        days,
+      };
+    }
+  }
+  // Local Astronomical Fallback: generate any month grid offline even if JSON pack is not cached
+  try {
+    const numDays = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    const days: Record<string, unknown>[] = [];
+    for (let d = 1; d <= numDays; d++) {
+      const iso = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const b = calculateDailyPanchangamLocal({
+        dateIst: iso,
+        locationId: 'chennai',
+        latitude: 13.0827,
+        longitude: 80.2707,
+        elevationM: 6,
+        timezone: 'Asia/Kolkata',
+      });
+      days.push(b.calendarDay);
+    }
+    return {
+      available: days.length > 0,
+      year,
+      month,
+      yearStatus: 'PUBLISHED',
+      sourceType: 'LOCAL_ASTRONOMICAL_ENGINE',
+      days,
+    };
+  } catch {
     return {
       available: false,
       year,
       month,
       days: [],
       unavailableMessage: {
-        ta: `${year} ஆண்டிற்கான ஆஃப்லைன் காலண்டர் தரவு தொகுப்பில் இல்லை (2026–2035 ஆஃப்லைனில் கிடைக்கும்).`,
-        en: `Offline calendar data for ${year} is not bundled (2026–2035 are available offline). Connect to internet for lifetime years.`,
+        ta: `${year} ஆண்டிற்கான ஆஃப்லைன் காலண்டர் தரவு தொகுப்பில் இல்லை.`,
+        en: `Offline calendar data for ${year} is unavailable.`,
       },
     };
   }
-  const days = yearRows.filter((r) => Number(r.month_num) === month);
-  return {
-    available: days.length > 0,
-    year,
-    month,
-    yearStatus: 'PUBLISHED',
-    sourceType: 'OFFLINE_VERIFIED_DE440S',
-    days,
-  };
 }
 
 export async function getOfflineCalendarDayRaw(
@@ -552,31 +582,30 @@ export async function getOfflineRasiPalanRaw(
     requestedPeriodKey
   );
   const items = rasiCode ? allItems.filter((r) => Number(r.rasi_code) === rasiCode) : allItems;
-  const first = items[0];
-  return {
-    available: items.length > 0,
+  if (items.length > 0) {
+    const first = items[0];
+    return {
+      available: true,
+      period,
+      periodKey,
+      currentPeriodWindow:
+        first?.period_start_date && first?.period_end_date
+          ? {
+              startDate: String(first.period_start_date).slice(0, 10),
+              endDate: String(first.period_end_date).slice(0, 10),
+            }
+          : undefined,
+      items,
+    };
+  }
+  // Local Astronomical Gochara Fallback: works 100% offline in Airplane Mode for ANY date/period
+  return generateOfflineRasiPalanLocal(
     period,
-    periodKey,
-    currentPeriodWindow:
-      first?.period_start_date && first?.period_end_date
-        ? {
-            startDate: String(first.period_start_date).slice(0, 10),
-            endDate: String(first.period_end_date).slice(0, 10),
-          }
-        : undefined,
-    unavailableMessage:
-      items.length === 0
-        ? {
-            ta: period === 'daily'
-              ? `இன்றைய (${periodKey || getTodayIstKey()}) ராசிபலன் இன்னும் பதிவேற்றப்படவில்லை. இணையத்துடன் இணைத்து மீண்டும் முயற்சிக்கவும்.`
-              : 'தற்போதைய காலகட்ட பலன் தயாராகிக் கொண்டிருக்கிறது. சிறிது நேரம் கழித்து மீண்டும் பார்க்கவும்.',
-            en: period === 'daily'
-              ? `Today's (${periodKey || getTodayIstKey()}) Rasi Palan is not yet available offline. Please connect to the internet and retry.`
-              : 'Current period prediction is being prepared and will appear shortly once published.',
-          }
-        : undefined,
-    items,
-  };
+    getTodayIstKey(),
+    calendarSystem,
+    rasiCode,
+    requestedPeriodKey
+  );
 }
 
 export async function getOfflineNakshatraPalanRaw(
@@ -595,31 +624,30 @@ export async function getOfflineNakshatraPalanRaw(
   const items = nakshatraCode
     ? allItems.filter((r) => Number(r.nakshatra_code) === nakshatraCode)
     : allItems;
-  const first = items[0];
-  return {
-    available: items.length > 0,
+  if (items.length > 0) {
+    const first = items[0];
+    return {
+      available: true,
+      period,
+      periodKey,
+      currentPeriodWindow:
+        first?.period_start_date && first?.period_end_date
+          ? {
+              startDate: String(first.period_start_date).slice(0, 10),
+              endDate: String(first.period_end_date).slice(0, 10),
+            }
+          : undefined,
+      items,
+    };
+  }
+  // Local Astronomical Tarabala Fallback: works 100% offline in Airplane Mode for ANY date/period
+  return generateOfflineNakshatraPalanLocal(
     period,
-    periodKey,
-    currentPeriodWindow:
-      first?.period_start_date && first?.period_end_date
-        ? {
-            startDate: String(first.period_start_date).slice(0, 10),
-            endDate: String(first.period_end_date).slice(0, 10),
-          }
-        : undefined,
-    unavailableMessage:
-      items.length === 0
-        ? {
-            ta: period === 'daily'
-              ? `இன்றைய (${periodKey || getTodayIstKey()}) நட்சத்திர பலன் இன்னும் பதிவேற்றப்படவில்லை. இணையத்துடன் இணைத்து மீண்டும் முயற்சிக்கவும்.`
-              : 'தற்போதைய காலகட்ட நட்சத்திர பலன் தயாராகிக் கொண்டிருக்கிறது. சிறிது நேரம் கழித்து மீண்டும் பார்க்கவும்.',
-            en: period === 'daily'
-              ? `Today's (${periodKey || getTodayIstKey()}) Nakshatra Palan is not yet available offline. Please connect to the internet and retry.`
-              : 'Current period Nakshatra prediction is being prepared and will appear shortly once published.',
-          }
-        : undefined,
-    items,
-  };
+    getTodayIstKey(),
+    calendarSystem,
+    nakshatraCode,
+    requestedPeriodKey
+  );
 }
 
 // ============================================================================

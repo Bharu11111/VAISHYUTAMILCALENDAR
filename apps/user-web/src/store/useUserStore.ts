@@ -164,7 +164,7 @@ export const useUserStore = create<UserPrototypeState>()(
     (set, get) => ({
       lang: 'ta',
       fontScale: 'normal',
-      locationId: 'pollachi',
+      locationId: 'chennai',
       selectedLocation: getDefaultIndiaLocation(),
       selectedDate: LOCAL_TODAY.isoDate,
       detectedTimezone: LOCAL_TODAY.timezone,
@@ -364,7 +364,7 @@ export const useUserStore = create<UserPrototypeState>()(
         })),
       setLocationId: (locationId) => {
         const resolved = resolveIndiaLocationById(locationId);
-        const isManual = locationId !== 'pollachi' || !resolved.isDefault;
+        const isManual = locationId !== 'chennai' || !resolved.isDefault;
         set({
           locationId,
           selectedLocation: {
@@ -742,14 +742,20 @@ export const useUserStore = create<UserPrototypeState>()(
           };
           merged.locationId = recovered.id;
         } else {
-          // Ensure canonical Pollachi coordinates (10.6580, 77.0080) & metadata stay updated for default users
-          if (merged.selectedLocation.id === 'pollachi' && !merged.selectedLocation.isGps) {
-            const canonicalPollachi = getDefaultIndiaLocation();
+          // Upgrade legacy un-customized Pollachi default to Tamil Nadu Standard (Chennai 13.0827, 80.2707);
+          // preserve any manually selected city (including manual Pollachi/Madurai) or GPS coordinates!
+          if (
+            merged.selectedLocation.id === 'pollachi' &&
+            !merged.selectedLocation.isGps &&
+            (!merged.selectedLocation.locationSource || merged.selectedLocation.locationSource === 'DEFAULT')
+          ) {
+            const tnDefault = getDefaultIndiaLocation();
             merged.selectedLocation = {
-              ...canonicalPollachi,
-              locationSource: merged.selectedLocation.locationSource || 'DEFAULT',
+              ...tnDefault,
+              locationSource: 'DEFAULT',
               lastSelectedAt: merged.selectedLocation.lastSelectedAt,
             };
+            merged.locationId = tnDefault.id;
           } else if (merged.selectedLocation.id !== merged.locationId) {
             const recovered = findIndiaLocationById(merged.locationId);
             if (recovered) merged.selectedLocation = recovered;

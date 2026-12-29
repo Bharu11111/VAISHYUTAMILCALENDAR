@@ -69,6 +69,16 @@ type RawCityTuple = [string, string, string, string, string, string, number, num
  * all 38 Tamil Nadu districts with major towns (Pollachi default), and major districts/cities across India.
  * Timezone: Asia/Kolkata (IST, UTC+05:30).
  */
+export const DEFAULT_TAMIL_NADU_COORDS = {
+  id: 'chennai',
+  cityName: 'Chennai, Tamil Nadu',
+  latitude: 13.0827,
+  longitude: 80.2707,
+  elevationM: 6,
+  timezone: 'Asia/Kolkata',
+  utcOffset: '+05:30',
+} as const;
+
 export const DEFAULT_POLLACHI_COORDS = {
   id: 'pollachi',
   cityName: 'Pollachi, Tamil Nadu',
@@ -81,9 +91,9 @@ export const DEFAULT_POLLACHI_COORDS = {
 
 const RAW_INDIA_CITIES: RawCityTuple[] = [
   // ==========================================================================
-  // TAMIL NADU — ALL 38 DISTRICTS + MAJOR TOWNS (Pollachi Default)
+  // TAMIL NADU — ALL 38 DISTRICTS + MAJOR TOWNS (Chennai TN Standard Default)
   // ==========================================================================
-  ['pollachi', 'TN', 'Coimbatore', 'கோயம்புத்தூர்', 'Pollachi', 'பொள்ளாச்சி', 10.6580, 77.0080, 293, true],
+  ['pollachi', 'TN', 'Coimbatore', 'கோயம்புத்தூர்', 'Pollachi', 'பொள்ளாச்சி', 10.6580, 77.0080, 293],
   ['coimbatore', 'TN', 'Coimbatore', 'கோயம்புத்தூர்', 'Coimbatore', 'கோயம்புத்தூர்', 11.0168, 76.9558, 411],
   ['mettupalayam', 'TN', 'Coimbatore', 'கோயம்புத்தூர்', 'Mettupalayam', 'மேட்டுப்பாளையம்', 11.2997, 76.9356, 314],
   ['valparai', 'TN', 'Coimbatore', 'கோயம்புத்தூர்', 'Valparai', 'வால்பாறை', 10.3270, 76.9554, 1193],
@@ -95,7 +105,7 @@ const RAW_INDIA_CITIES: RawCityTuple[] = [
   ['dharapuram', 'TN', 'Tiruppur', 'திருப்பூர்', 'Dharapuram', 'தாராபுரம்', 10.7383, 77.5322, 245],
   ['kangeyam', 'TN', 'Tiruppur', 'திருப்பூர்', 'Kangeyam', 'காங்கேயம்', 11.0056, 77.5624, 290],
   ['palladam', 'TN', 'Tiruppur', 'திருப்பூர்', 'Palladam', 'பல்லடம்', 10.9912, 77.2865, 325],
-  ['chennai', 'TN', 'Chennai', 'சென்னை', 'Chennai', 'சென்னை', 13.0827, 80.2707, 6],
+  ['chennai', 'TN', 'Chennai', 'சென்னை', 'Chennai', 'சென்னை', 13.0827, 80.2707, 6, true],
   ['tambaram', 'TN', 'Chengalpattu', 'செங்கல்பட்டு', 'Tambaram', 'தாம்பரம்', 12.9249, 80.1000, 32],
   ['chengalpattu', 'TN', 'Chengalpattu', 'செங்கல்பட்டு', 'Chengalpattu', 'செங்கல்பட்டு', 12.6921, 79.9764, 36],
   ['mahabalipuram', 'TN', 'Chengalpattu', 'செங்கல்பட்டு', 'Mamallapuram', 'மாமல்லபுரம்', 12.6269, 80.1927, 12],
@@ -333,7 +343,7 @@ export const INDIA_LOCATIONS: IndiaLocationEntry[] = RAW_INDIA_CITIES.map(
 const INDIA_LOCATION_BY_ID = new Map(INDIA_LOCATIONS.map((loc) => [loc.id, loc]));
 
 export function getDefaultIndiaLocation(): IndiaLocationEntry {
-  return INDIA_LOCATION_BY_ID.get('pollachi') ?? INDIA_LOCATIONS[0];
+  return INDIA_LOCATION_BY_ID.get('chennai') ?? INDIA_LOCATIONS[0];
 }
 
 /**

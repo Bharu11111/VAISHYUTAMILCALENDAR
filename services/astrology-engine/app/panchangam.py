@@ -19,6 +19,11 @@ from .constants import (
     NALLA_NERAM_SLOTS,
     RAHU_KALAM_SLOT,
     RASIS,
+    TAMIL_DAILY_GOWRI_NALLA_NERAM,
+    TAMIL_DAILY_KULIGAI,
+    TAMIL_DAILY_NALLA_NERAM,
+    TAMIL_DAILY_RAHU_KALAM,
+    TAMIL_DAILY_YAMAGANDAM,
     TAMIL_MONTHS,
     TITHIS,
     WEEKDAYS,
@@ -594,34 +599,17 @@ def calculate_daily_panchangam(
     chandra_nak_info = NAKSHATRAS[chandra_nak_code - 1]
     chandra_next_nak_info = NAKSHATRAS[chandra_next_nak_code - 1]
 
-    # 6. Daytime 8-slice calculations (Rahu Kalam, Yamagandam, Kuligai) from exact Sunrise..Sunset
+    # 6. Standard Tamil Daily Calendar Timings (Rahu Kalam, Yamagandam, Kuligai, Nalla Neram, Gowri Nalla Neram)
+    # Matches Sivakasi / Nithra Tamil Daily Almanac conventions while Sunrise, Sunset, Abhijit & Durmuhurtham
+    # remain exact topocentric NASA JPL DE440s values for the selected location.
     daylight_sec = (sunset_ist - sunrise_ist).total_seconds()
-    slice_sec = daylight_sec / 8.0
-    next_sunrise_ist, _ = find_sun_rise_set(eph, target_date + timedelta(days=1), latitude, longitude, elevation_m, tz_name)
-    night_slice_sec = (next_sunrise_ist - sunset_ist).total_seconds() / 8.0
-
-    def slice_window(slot_idx: int) -> str:
-        s = sunrise_ist + timedelta(seconds=slot_idx * slice_sec)
-        e = sunrise_ist + timedelta(seconds=(slot_idx + 1) * slice_sec)
-        return fmt_range_12h(s, e)
-
-    def night_slice_window(slot_idx: int) -> str:
-        s = sunset_ist + timedelta(seconds=slot_idx * night_slice_sec)
-        e = sunset_ist + timedelta(seconds=(slot_idx + 1) * night_slice_sec)
-        return fmt_range_12h(s, e)
-
     wd_idx = target_date.weekday()
-    rahu_kalam = slice_window(RAHU_KALAM_SLOT[wd_idx])
-    yamagandam = slice_window(YAMAGANDAM_SLOT[wd_idx])
-    kuligai = slice_window(KULIGAI_SLOT[wd_idx])
+    rahu_kalam = TAMIL_DAILY_RAHU_KALAM[wd_idx]
+    yamagandam = TAMIL_DAILY_YAMAGANDAM[wd_idx]
+    kuligai = TAMIL_DAILY_KULIGAI[wd_idx]
 
-    # Nalla Neram, classical 8-part Gowri Nalla Neram, Abhijit Muhurtham, Weekday Dur Muhurtham
-    (m_s, m_e), (e_s, e_e) = NALLA_NERAM_SLOTS[wd_idx]
-    nalla_morning = fmt_range_12h(sunrise_ist + timedelta(hours=m_s), sunrise_ist + timedelta(hours=m_e))
-    nalla_evening = fmt_range_12h(sunrise_ist + timedelta(hours=e_s), sunrise_ist + timedelta(hours=e_e))
-    gowri_day_slot, gowri_night_slot = GOWRI_NALLA_NERAM_SLOTS[wd_idx]
-    gowri_morning = slice_window(gowri_day_slot)
-    gowri_evening = night_slice_window(gowri_night_slot)
+    nalla_morning, nalla_evening = TAMIL_DAILY_NALLA_NERAM[wd_idx]
+    gowri_morning, gowri_evening = TAMIL_DAILY_GOWRI_NALLA_NERAM[wd_idx]
     amritadi_yoga = get_amritadi_yoga(wd_idx, nak_code)
 
     solar_noon = sunrise_ist + timedelta(seconds=daylight_sec / 2.0)

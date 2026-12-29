@@ -1,6 +1,7 @@
 export * from './constants';
 export * from './indiaLocations';
 export * from './panchangamEngine';
+export * from './offlineAstrologyPalan';
 export * from './i18n';
 export * from './istDateFilter';
 export * from './advertisementConfig';

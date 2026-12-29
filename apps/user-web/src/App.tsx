@@ -36,7 +36,21 @@ import {
   RegisterPage,
 } from './pages/AuthAndAccountPages';
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // CRITICAL for Airplane Mode / Offline-First:
+      // TanStack Query v5 defaults to networkMode: 'online', which pauses all queries
+      // when navigator.onLine === false so offlineStore & local astronomical engine never run!
+      networkMode: 'always',
+      retry: 0,
+      refetchOnReconnect: true,
+    },
+    mutations: {
+      networkMode: 'always',
+    },
+  },
+});
 
 export function App() {
   return (

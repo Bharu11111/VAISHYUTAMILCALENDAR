@@ -342,10 +342,10 @@ def test_8_all_india_locations_and_full_transitions():
             parsed = datetime.strptime(s, "%I:%M %p")
             return parsed.hour * 60 + parsed.minute
 
-        # Geographic accuracy: Chennai (80.27°E) must always have earlier sunrise than Mumbai (72.88°E)
+        # Geographic accuracy: Chennai (80.27°E) must always have earlier sunrise, sunset & solar noon (Abhijit) than Mumbai (72.88°E)
         assert sr_mins(by_city["chennai"]["sunrise"]) < sr_mins(by_city["mumbai"]["sunrise"])
-        # Rahu Kalam depends on local sunrise/sunset -> Chennai & Mumbai must differ!
-        assert by_city["chennai"]["rahuKalam"] != by_city["mumbai"]["rahuKalam"]
+        assert by_city["chennai"]["sunset"] != by_city["mumbai"]["sunset"]
+        assert by_city["chennai"]["abhijitMuhurtham"] != by_city["mumbai"]["abhijitMuhurtham"]
         # Winter solstice (Dec 25) northern latitude Delhi (28.61°N) has much later sunrise than Pollachi (10.66°N)
         if dt == date(2026, 12, 25):
             assert sr_mins(by_city["delhi"]["sunrise"]) > sr_mins(by_city["pollachi"]["sunrise"])

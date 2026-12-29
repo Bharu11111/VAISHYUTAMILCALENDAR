@@ -39,11 +39,14 @@ const shared = require(TMP_BUNDLE);
 const {
   calculateDailyPanchangamLocal,
   clearLocalPanchangamCache,
+  generateOfflineNakshatraPalanLocal,
+  generateOfflineRasiPalanLocal,
   validateOfflineDatasetForLocation,
   getDefaultIndiaLocation,
   findIndiaLocationById,
   parseGpsLocationId,
   DEFAULT_POLLACHI_COORDS,
+  DEFAULT_TAMIL_NADU_COORDS,
 } = shared;
 
 // ============================================================================
@@ -281,14 +284,15 @@ runTest('TC3', 'Madurai Online vs Offline (6 dates)', () => {
   return `${s.passed}/${s.total} dates matched identically within tolerance`;
 });
 
-// TC4: Location persistence after app restart + canonical Pollachi default
-runTest('TC4', 'Default Pollachi & Location Persistence After Restart', () => {
+// TC4: Location persistence after app restart + Chennai TN Standard default
+runTest('TC4', 'Default Chennai TN Standard & Location Persistence After Restart', () => {
   const def = getDefaultIndiaLocation();
-  assert.equal(def.id, 'pollachi');
-  assert.equal(def.lat, 10.6580);
-  assert.equal(def.lon, 77.0080);
+  assert.equal(def.id, 'chennai');
+  assert.equal(def.lat, 13.0827);
+  assert.equal(def.lon, 80.2707);
   assert.equal(def.timezone, 'Asia/Kolkata');
   assert.equal(def.utcOffset, '+05:30');
+  assert.equal(DEFAULT_TAMIL_NADU_COORDS.latitude, 13.0827);
   assert.equal(DEFAULT_POLLACHI_COORDS.latitude, 10.6580);
   assert.equal(DEFAULT_POLLACHI_COORDS.longitude, 77.0080);
 
@@ -311,7 +315,7 @@ runTest('TC4', 'Default Pollachi & Location Persistence After Restart', () => {
   assert.equal(rehydrated.selectedLocation.lon, 78.1198);
   assert.equal(rehydrated.selectedLocation.locationSource, 'MANUAL');
   assert.equal(rehydrated.selectedLocation.timezone, 'Asia/Kolkata');
-  return 'Pollachi default (10.6580, 77.0080, IST +05:30) & Madurai persistence verified';
+  return 'Chennai TN default (13.0827, 80.2707, IST +05:30) & Madurai persistence verified';
 });
 
 // TC5: Internet disconnection and reconnection
@@ -362,7 +366,8 @@ runTest('TC6', 'GPS Location Changes', () => {
     timezone: gpsMadurai.timezone,
   });
   assert.notEqual(pCh.panchangam.sunrise, pMd.panchangam.sunrise);
-  assert.notEqual(pCh.panchangam.rahu_kalam, pMd.panchangam.rahu_kalam);
+  assert.notEqual(pCh.panchangam.sunset, pMd.panchangam.sunset);
+  assert.notEqual(pCh.panchangam.abhijit_muhurtham, pMd.panchangam.abhijit_muhurtham);
   return `GPS Chennai (${pCh.panchangam.sunrise}) != GPS Madurai (${pMd.panchangam.sunrise})`;
 });
 
@@ -464,6 +469,56 @@ runTest('TC11', 'Sunrise & Sunset Topocentric Coordinate Physics', () => {
   assert.ok(Date.parse(summerCh.sunrise_utc_iso) < Date.parse(summerMd.sunrise_utc_iso));
 
   return `Summer day length: Chennai ${dayLenMin(summerCh).toFixed(1)}m > Madurai ${dayLenMin(summerMd).toFixed(1)}m; Winter: Chennai ${dayLenMin(winterCh).toFixed(1)}m < Madurai ${dayLenMin(winterMd).toFixed(1)}m`;
+});
+
+// TC12: Offline Rasi Palan (12/12) & Nakshatra Palan (27/27) on arbitrary future dates in Airplane Mode
+runTest('TC12', 'Offline Astronomical Rasi Palan (12) & Nakshatra Palan (27)', () => {
+  for (const dt of ['2026-12-29', '2026-12-30', '2027-01-14']) {
+    const rasi = generateOfflineRasiPalanLocal('daily', dt);
+    const nak = generateOfflineNakshatraPalanLocal('daily', dt);
+    assert.equal(rasi.available, true);
+    assert.equal(rasi.items.length, 12);
+    assert.equal(nak.available, true);
+    assert.equal(nak.items.length, 27);
+  }
+  const weekly = generateOfflineRasiPalanLocal('weekly', '2026-12-30');
+  const monthly = generateOfflineRasiPalanLocal('monthly', '2026-12-30');
+  const yearly = generateOfflineRasiPalanLocal('yearly', '2026-12-30', 'TAMIL');
+  assert.equal(weekly.items.length, 12);
+  assert.equal(monthly.items.length, 12);
+  assert.equal(yearly.items.length, 12);
+  return '12/12 Rasi & 27/27 Nakshatra daily/weekly/monthly/yearly work 100% offline';
+});
+
+// TC13: Standard Tamil Daily Calendar Timings (Nithra / Sivakasi Almanac parity on Tuesday 2026-12-29)
+runTest('TC13', 'Tamil Daily Calendar Nalla Neram, Gowri, Rahu, Yama, Kuligai Parity', () => {
+  const [onTue] = runOnlineSkyfieldBatch([
+    { id: 'chennai', lat: 13.0827, lon: 80.2707, elevationM: 6, timezone: 'Asia/Kolkata', date: '2026-12-29' },
+  ]);
+  const offTue = calculateDailyPanchangamLocal({
+    dateIst: '2026-12-29',
+    locationId: 'chennai',
+    latitude: 13.0827,
+    longitude: 80.2707,
+    elevationM: 6,
+  }).panchangam;
+  assert.equal(onTue.sunrise, '06:29 AM');
+  assert.equal(offTue.sunrise, '06:29 AM');
+  assert.equal(onTue.rahuKalam, '03:00 PM – 04:30 PM');
+  assert.equal(offTue.rahu_kalam, '03:00 PM – 04:30 PM');
+  assert.equal(onTue.yamagandam, '09:00 AM – 10:30 AM');
+  assert.equal(offTue.yamagandam, '09:00 AM – 10:30 AM');
+  assert.equal(onTue.kuligai, '12:00 PM – 01:30 PM');
+  assert.equal(offTue.kuligai, '12:00 PM – 01:30 PM');
+  assert.equal(onTue.nallaNeramMorning, '10:45 AM – 11:45 AM');
+  assert.equal(offTue.nalla_neram_morning, '10:45 AM – 11:45 AM');
+  assert.equal(onTue.nallaNeramEvening, '04:45 PM – 05:45 PM');
+  assert.equal(offTue.nalla_neram_evening, '04:45 PM – 05:45 PM');
+  assert.equal(onTue.gowriNallaNeramMorning, '01:45 PM – 02:45 PM');
+  assert.equal(offTue.gowri_nalla_neram_morning, '01:45 PM – 02:45 PM');
+  assert.equal(onTue.gowriNallaNeramEvening, '07:30 PM – 08:30 PM');
+  assert.equal(offTue.gowri_nalla_neram_evening, '07:30 PM – 08:30 PM');
+  return 'Chennai 2026-12-29 Sunrise 06:29 AM, Rahu 03:00-04:30, Yama 09:00-10:30, Kuligai 12:00-01:30, Nalla 10:45-11:45/04:45-05:45, Gowri 01:45-02:45/07:30-08:30 matched Online & Offline';
 });
 
 // ============================================================================
