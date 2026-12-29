@@ -23,7 +23,14 @@ import { GoldenZodiacEmblem, WESTERN_RASI_NAMES } from '../components/GoldenZodi
 import { OtherServicesSection } from '../components/OtherServicesSection';
 import { HomeAstrologerPlacementSlot } from '../components/HomeAstrologerPlacementSlot';
 import { MithraLocalAdSlot } from '../components/ads';
-import { useCalendarDayBundle, useFestivalsQuery } from '../lib/calendarQueries';
+import { useCalendarDayBundle, useFestivalsQuery, useHolidaysQuery } from '../lib/calendarQueries';
+import {
+  buildChandrashtamamNarrative,
+  buildKaranaNarrative,
+  buildTransitionNarrative,
+  formatAlmanacUntilPhrase,
+} from '../lib/panchangamNarrative';
+import { resolveDailyHeroArtwork } from '../lib/dailyHeroArtwork';
 
 const ENGLISH_MONTHS_TA = [
   { ta: 'ஜனவரி', en: 'January' },
@@ -292,6 +299,7 @@ export function HomePage() {
   const dayBundle = useCalendarDayBundle(todayDate, locationId);
   const festsThisYear = useFestivalsQuery(todayYear);
   const festsNextYear = useFestivalsQuery(todayYear + 1);
+  const holidaysThisYear = useHolidaysQuery(todayYear);
 
   const day = dayBundle.data?.calendarDay ?? null;
   const panchangam = useMemo(() => {
@@ -300,6 +308,23 @@ export function HomePage() {
     const override = panchangamOverrides[`${todayDate}::${locationId}`];
     return override ? { ...base, ...override } : base;
   }, [dayBundle.data?.panchangam, todayDate, locationId, panchangamOverrides]);
+
+  const heroArtwork = useMemo(
+    () =>
+      resolveDailyHeroArtwork({
+        isoDate: todayDate,
+        day,
+        panchangam,
+        festivals: festsThisYear.data,
+        holidays: holidaysThisYear.data,
+      }),
+    [todayDate, day, panchangam, festsThisYear.data, holidaysThisYear.data]
+  );
+
+  const activeChandraStar = panchangam?.chandrashtamam.nakshatra ?? panchangam?.chandrashtamam.nakshatras;
+  const chandraUntilPhrase = panchangam
+    ? formatAlmanacUntilPhrase(panchangam.chandrashtamam.endsAtIso ?? panchangam.nakshatra.endIso, todayDate, lang, true)
+    : '';
 
   // Pick the next upcoming validated festival relative to todayDate (including next year for Dec dates)
   const { nextFestival, daysUntilFestival, festDayNum, festMonthLabel } = useMemo(() => {
@@ -381,33 +406,49 @@ export function HomePage() {
           to={`/panchangam?date=${todayDate}`}
           className="group relative block overflow-hidden rounded-2xl border-2 border-[#D4AF37] bg-[#FDF6E3] shadow-[0_10px_24px_-12px_rgba(7,54,35,0.28)] transition hover:border-[#C59B27]"
         >
-          {/* Sunlit Colorful Dravidian Gopuram Artwork on Right Half */}
+          {/* Dynamic Daily Festival / Holiday / Weekday Deity Artwork on Right Half (100% Offline Local Assets) */}
           <img
-            src="/assets/home-gopuram-sunlit.jpg"
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right"
+            src={heroArtwork.src}
+            alt={t(heroArtwork.badge, lang)}
+            onError={(e) => {
+              if (!e.currentTarget.src.endsWith(heroArtwork.fallbackSrc)) {
+                e.currentTarget.src = heroArtwork.fallbackSrc;
+              }
+            }}
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-right transition-opacity duration-300"
           />
           {/* Smooth Cream Scrim on Left for Razor-Sharp Date Readability */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#FDF6E3] via-[#FDF6E3]/92 via-56% to-transparent"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#FDF6E3] via-[#FDF6E3]/92 via-52% to-transparent"
           />
 
-          <div className="relative z-10 max-w-[70%] px-4 py-4 sm:max-w-[64%] sm:px-5 sm:py-5">
-            {/* Top-Left Deep Emerald Pill */}
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5C158]/55 bg-[#073623] px-3 py-1 text-xs font-extrabold text-[#F6DC84] shadow-xs">
-              <CalendarDays className="h-3.5 w-3.5 shrink-0" />
-              <span>
-                {panchangam
-                  ? lang === 'ta'
-                    ? `இன்று · ${t(panchangam.tamilYear, lang)}`
-                    : `Today · ${t(panchangam.tamilYear, lang)}`
-                  : lang === 'ta'
-                    ? 'இன்று'
-                    : 'Today'}
+          <div className="relative z-10 max-w-[70%] px-4 py-4 sm:max-w-[62%] sm:px-5 sm:py-5">
+            {/* Top-Left Deep Emerald Pill + Dynamic Special/Deity Badge */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5C158]/55 bg-[#073623] px-3 py-1 text-xs font-extrabold text-[#F6DC84] shadow-xs">
+                <CalendarDays className="h-3.5 w-3.5 shrink-0" />
+                <span>
+                  {panchangam
+                    ? lang === 'ta'
+                      ? `இன்று · ${t(panchangam.tamilYear, lang)}`
+                      : `Today · ${t(panchangam.tamilYear, lang)}`
+                    : lang === 'ta'
+                      ? 'இன்று'
+                      : 'Today'}
+                </span>
               </span>
-            </span>
+              <span
+                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10.5px] font-extrabold shadow-2xs ${
+                  heroArtwork.isSpecialDay
+                    ? 'border-[#C81E1E]/35 bg-[#991B1B] text-[#FEF08A]'
+                    : 'border-[#D4AF37]/70 bg-[#FFFDF5]/95 text-[#073623]'
+                }`}
+              >
+                <Sparkles className="h-3 w-3 shrink-0" />
+                <span>{t(heroArtwork.badge, lang)}</span>
+              </span>
+            </div>
 
             {/* Big Deep Emerald English Day Number + Month/Year & Weekday */}
             <div className="mt-2.5 flex items-center gap-3">
@@ -570,12 +611,20 @@ export function HomePage() {
                       <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#F59E0B] to-[#D97706] text-white shadow-xs sm:h-6 sm:w-6">
                         <Star className="h-3 w-3 fill-[#FEF08A] text-[#FEF08A] sm:h-3.5 sm:w-3.5" />
                       </span>
-                      <div className="min-w-0">
+                      <div className="min-w-0 leading-snug">
                         <span className="font-extrabold text-[#15241E]">
                           {lang === 'ta' ? 'நட்சத்திரம் :' : 'Nakshatra:'}{' '}
                         </span>
                         <span className="font-bold text-[#073623]">
-                          {panchangam ? t(panchangam.nakshatra, lang) : '…'}
+                          {panchangam
+                            ? buildTransitionNarrative(
+                                panchangam.nakshatra,
+                                panchangam.nextNakshatra,
+                                panchangam.nakshatra.endIso,
+                                todayDate,
+                                lang
+                              )
+                            : '…'}
                         </span>
                       </div>
                     </div>
@@ -584,12 +633,21 @@ export function HomePage() {
                       <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#1E40AF] to-[#172554] text-white shadow-xs sm:h-6 sm:w-6">
                         <Moon className="h-3 w-3 fill-white text-white sm:h-3.5 sm:w-3.5" />
                       </span>
-                      <div className="min-w-0">
+                      <div className="min-w-0 leading-snug">
                         <span className="font-extrabold text-[#15241E]">
                           {lang === 'ta' ? 'திதி :' : 'Tithi:'}{' '}
                         </span>
                         <span className="font-bold text-[#073623]">
-                          {panchangam ? t(panchangam.tithi, lang) : '…'}
+                          {panchangam
+                            ? buildTransitionNarrative(
+                                panchangam.tithi,
+                                panchangam.nextTithi,
+                                panchangam.tithi.endIso,
+                                todayDate,
+                                lang,
+                                { shortTithi: true }
+                              )
+                            : '…'}
                         </span>
                       </div>
                     </div>
@@ -598,12 +656,20 @@ export function HomePage() {
                       <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#E5B84B] bg-gradient-to-b from-[#FEF3C7] to-[#FDE68A] text-[#B45309] shadow-xs sm:h-6 sm:w-6">
                         <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                       </span>
-                      <div className="min-w-0">
+                      <div className="min-w-0 leading-snug">
                         <span className="font-extrabold text-[#15241E]">
-                          {lang === 'ta' ? 'யோகம் :' : 'Yogam:'}{' '}
+                          {lang === 'ta' ? 'நாமயோகம் :' : 'Namayogam:'}{' '}
                         </span>
                         <span className="font-bold text-[#073623]">
-                          {panchangam ? t(panchangam.yoga, lang) : '…'}
+                          {panchangam
+                            ? buildTransitionNarrative(
+                                panchangam.yoga,
+                                panchangam.nextYoga,
+                                panchangam.yoga.endIso,
+                                todayDate,
+                                lang
+                              )
+                            : '…'}
                         </span>
                       </div>
                     </div>
@@ -612,12 +678,12 @@ export function HomePage() {
                       <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#EA580C] to-[#B45309] text-white shadow-xs sm:h-6 sm:w-6">
                         <Hourglass className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                       </span>
-                      <div className="min-w-0">
+                      <div className="min-w-0 leading-snug">
                         <span className="font-extrabold text-[#15241E]">
                           {lang === 'ta' ? 'கரணம் :' : 'Karanam:'}{' '}
                         </span>
                         <span className="font-bold text-[#073623]">
-                          {panchangam ? t(panchangam.karana, lang) : '…'}
+                          {panchangam ? buildKaranaNarrative(panchangam, todayDate, lang) : '…'}
                         </span>
                       </div>
                     </div>
@@ -626,14 +692,12 @@ export function HomePage() {
                       <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#DC2626] to-[#991B1B] text-[#FEF08A] shadow-xs sm:h-6 sm:w-6">
                         <AlertTriangle className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                       </span>
-                      <div className="min-w-0">
+                      <div className="min-w-0 leading-snug">
                         <span className="font-extrabold text-[#15241E]">
                           {lang === 'ta' ? 'சந்திராஷ்டமம் :' : 'Chandrashtamam:'}{' '}
                         </span>
                         <span className="font-extrabold text-[#991B1B]">
-                          {panchangam
-                            ? `${t(panchangam.chandrashtamam.nakshatras, lang)} (${t(panchangam.chandrashtamam.rasi, lang)})`
-                            : '…'}
+                          {panchangam ? buildChandrashtamamNarrative(panchangam, todayDate, lang) : '…'}
                         </span>
                       </div>
                     </div>
@@ -714,8 +778,8 @@ export function HomePage() {
                       <AlertTriangle className="h-3.5 w-3.5 shrink-0 fill-[#FACC15] text-[#991B1B]" />
                       <span className="truncate font-serif tracking-wide">
                         {lang === 'ta'
-                          ? `சந்திராஷ்டம பலன் : ${t(panchangam.chandrashtamam.nakshatras, lang)}`
-                          : `Chandrashtamam : ${t(panchangam.chandrashtamam.nakshatras, lang)}`}
+                          ? `சந்திராஷ்டம பலன் : ${activeChandraStar ? t(activeChandraStar, lang) : ''}`
+                          : `Chandrashtamam : ${activeChandraStar ? t(activeChandraStar, lang) : ''}`}
                       </span>
                     </div>
                   </div>
@@ -725,14 +789,10 @@ export function HomePage() {
                     <ChandrashtamamArchArt />
 
                     <div className="min-w-0 flex-1 space-y-1.5">
-                      {panchangam.chandrashtamam.endsAt && (
+                      {chandraUntilPhrase && (
                         <div className="inline-flex items-center gap-1.5 rounded-full border border-[#D4A536] bg-gradient-to-b from-[#FCE794] to-[#E5BE4B] px-2.5 py-0.5 text-[11px] font-extrabold text-[#1E1402] shadow-2xs tabular-nums sm:text-xs">
                           <Clock className="h-3.5 w-3.5 shrink-0 text-[#5C3D02]" />
-                          <span>
-                            {lang === 'ta'
-                              ? `${panchangam.chandrashtamam.endsAt} வரை`
-                              : `Until ${panchangam.chandrashtamam.endsAt}`}
-                          </span>
+                          <span>{buildChandrashtamamNarrative(panchangam, todayDate, lang)}</span>
                         </div>
                       )}
 
@@ -740,7 +800,7 @@ export function HomePage() {
                         {t(
                           getChandrashtamamPalan(
                             panchangam.chandrashtamam.rasi,
-                            panchangam.chandrashtamam.nakshatras,
+                            activeChandraStar ?? panchangam.chandrashtamam.nakshatras,
                             panchangam.chandrashtamam.endsAt
                           ),
                           lang

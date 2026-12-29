@@ -34,6 +34,8 @@ from .constants import (
     YOGAS,
     get_amritadi_yoga,
     get_ayanam_rithu_paruvam,
+    get_jeevan,
+    get_nethiram,
     get_nokku_naal,
     get_tamil_samvatsara,
 )
@@ -638,10 +640,11 @@ def calculate_daily_panchangam(
         if geocentric_cache is not None:
             geocentric_cache[yoga_cache_key] = yoga_end_ist
 
-    # 4. Karana (half-tithi = 6°) + Exact End Time + Next Karana
+    # 4. Karana (half-tithi = 6°) + Exact End Time + Next Karana + Same-day 2nd Karana Transition
     half_tithi_idx = int(tithi_angle // 6.0)
     karana_info = _karana_from_half_tithi(half_tithi_idx)
     next_karana_info = _karana_from_half_tithi((half_tithi_idx + 1) % 60)
+    third_karana_info = _karana_from_half_tithi((half_tithi_idx + 2) % 60)
     karana_cache_key = ("karana", target_date, half_tithi_idx, ayanamsa_type, tz_name, method_key)
     if geocentric_cache is not None and karana_cache_key in geocentric_cache:
         karana_end_ist = geocentric_cache[karana_cache_key]
@@ -656,6 +659,20 @@ def calculate_daily_panchangam(
         )
         if geocentric_cache is not None:
             geocentric_cache[karana_cache_key] = karana_end_ist
+
+    second_karana_end_ist: Optional[datetime] = None
+    if karana_end_ist.date() == target_date:
+        t_k2_start = eph.from_datetime_utc(karana_end_ist + timedelta(seconds=60))
+        k2_end = _find_next_angle_end(
+            eph,
+            lambda jd: normalize_deg(get_sun_moon_at_tt(jd)[1] - get_sun_moon_at_tt(jd)[0]),
+            t_k2_start.tt,
+            6.0,
+            max_hours=24.0,
+            tz=tz,
+        )
+        if k2_end.date() == target_date:
+            second_karana_end_ist = k2_end
 
     # 5. Sun & Moon Rasi + Chandrashtamam (Natal Rasi whose 8th house is transit Moon Rasi,
     # and Natal Nakshatra whose 17th star is transit Moon's Nakshatra)
@@ -680,6 +697,11 @@ def calculate_daily_panchangam(
     nalla_morning, nalla_evening = TAMIL_DAILY_NALLA_NERAM[wd_idx]
     gowri_morning, gowri_evening = TAMIL_DAILY_GOWRI_NALLA_NERAM[wd_idx]
     amritadi_yoga = get_amritadi_yoga(wd_idx, nak_code)
+    next_amritadi_yoga = get_amritadi_yoga(wd_idx, next_nak_code)
+    nethiram = get_nethiram(nak_code)
+    next_nethiram = get_nethiram(next_nak_code)
+    jeevan = get_jeevan(tithi_code)
+    next_jeevan = get_jeevan(next_tithi_code)
 
     solar_noon = sunrise_ist + timedelta(seconds=daylight_sec / 2.0)
     muhurtha_sec = daylight_sec / 15.0
@@ -743,6 +765,9 @@ def calculate_daily_panchangam(
         "nextKaranaCode": next_karana_info["code"],
         "nextKarana": {"ta": next_karana_info["ta"], "en": next_karana_info["en"]},
         "karanaEndIst": karana_end_ist.isoformat(),
+        "secondKaranaEndIst": second_karana_end_ist.isoformat() if second_karana_end_ist else None,
+        "thirdKaranaCode": third_karana_info["code"] if second_karana_end_ist else None,
+        "thirdKarana": {"ta": third_karana_info["ta"], "en": third_karana_info["en"]} if second_karana_end_ist else None,
         "sunRasiCode": sun_rasi_code,
         "sunRasi": {"ta": RASIS[sun_rasi_code - 1]["ta"], "en": RASIS[sun_rasi_code - 1]["en"]},
         "moonRasiCode": moon_rasi_code,
@@ -765,6 +790,11 @@ def calculate_daily_panchangam(
         "amirthaKalamStartIst": amirtha_start_ist.isoformat(),
         "amirthaKalamEndIst": amirtha_end_ist.isoformat(),
         "amritadiYoga": amritadi_yoga,
+        "nextAmritadiYoga": next_amritadi_yoga,
+        "nethiram": nethiram,
+        "nextNethiram": next_nethiram,
+        "jeevan": jeevan,
+        "nextJeevan": next_jeevan,
         "soolam": soolam_info["soolam"],
         "parigaram": soolam_info["parigaram"],
         "nokkuNaal": nokku_naal,

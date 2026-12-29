@@ -197,7 +197,8 @@ export interface PanchangamDailyRecord {
   yoga: BilingualText & { endTime: string; endIso?: string };
   nextYoga?: BilingualText & { startTime?: string };
   karana: BilingualText & { endTime: string; endIso?: string };
-  nextKarana?: BilingualText & { startTime?: string };
+  nextKarana?: BilingualText & { startTime?: string; endTime?: string; endIso?: string };
+  thirdKarana?: BilingualText;
   paksha: BilingualText;
   sunRasi: BilingualText;
   moonRasi: BilingualText;
@@ -217,6 +218,11 @@ export interface PanchangamDailyRecord {
   durmuhurtham: string;
   amirthaKalam?: string;
   amritadiYoga: BilingualText;
+  nextAmritadiYoga?: BilingualText;
+  nethiram?: BilingualText;
+  nextNethiram?: BilingualText;
+  jeevan?: BilingualText;
+  nextJeevan?: BilingualText;
   soolam?: BilingualText;
   parigaram?: BilingualText;
   nokkuNaal?: BilingualText;
@@ -226,6 +232,8 @@ export interface PanchangamDailyRecord {
   chandrashtamam: {
     rasi: BilingualText;
     nakshatras: BilingualText;
+    nakshatra?: BilingualText;
+    nextNakshatra?: BilingualText;
     endsAt?: string;
     endsAtIso?: string;
   };

@@ -21,7 +21,7 @@ import {
 } from '@mithra/shared-utils';
 import type { HoroscopePeriod, LocationInfo } from '@mithra/types';
 
-const CACHE_PREFIX = 'vaishyu_offline_v3::';
+const CACHE_PREFIX = 'vaishyu_offline_v4::';
 const MAX_CACHE_ENTRIES = 80;
 const ONLINE_READ_TIMEOUT_MS = 4500;
 const UNREACHABLE_COOLDOWN_MS = 15_000;

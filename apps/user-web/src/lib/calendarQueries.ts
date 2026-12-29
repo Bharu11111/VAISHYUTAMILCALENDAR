@@ -171,12 +171,14 @@ export function mapApiPanchangam(
   const nakEndIso = typeof row.nakshatra_end_ist === 'string' ? row.nakshatra_end_ist : undefined;
   const yogaEndIso = typeof row.yoga_end_ist === 'string' ? row.yoga_end_ist : undefined;
   const karanaEndIso = typeof row.karana_end_ist === 'string' ? row.karana_end_ist : undefined;
+  const secondKaranaEndIso = typeof row.second_karana_end_ist === 'string' ? row.second_karana_end_ist : undefined;
   const chEndsIso = typeof chRaw.endsAtIst === 'string' ? chRaw.endsAtIst : nakEndIso;
 
   const tithiEnd = formatIstTransitionTime(tithiEndIso, dateStr, 'en');
   const nakEnd = formatIstTransitionTime(nakEndIso, dateStr, 'en');
   const yogaEnd = formatIstTransitionTime(yogaEndIso, dateStr, 'en');
   const karanaEnd = formatIstTransitionTime(karanaEndIso, dateStr, 'en');
+  const secondKaranaEnd = formatIstTransitionTime(secondKaranaEndIso, dateStr, 'en');
   const chEnd = formatIstTransitionTime(chEndsIso, dateStr, 'en');
 
   return {
@@ -197,7 +199,15 @@ export function mapApiPanchangam(
     yoga: { ...asBilingual(row.yoga), endTime: yogaEnd, endIso: yogaEndIso },
     nextYoga: row.next_yoga ? { ...asBilingual(row.next_yoga), startTime: yogaEnd } : undefined,
     karana: { ...asBilingual(row.karana), endTime: karanaEnd, endIso: karanaEndIso },
-    nextKarana: row.next_karana ? { ...asBilingual(row.next_karana), startTime: karanaEnd } : undefined,
+    nextKarana: row.next_karana
+      ? {
+          ...asBilingual(row.next_karana),
+          startTime: karanaEnd,
+          endTime: secondKaranaEnd || undefined,
+          endIso: secondKaranaEndIso,
+        }
+      : undefined,
+    thirdKarana: row.third_karana ? asBilingual(row.third_karana) : undefined,
     paksha: asBilingual(row.paksha),
     sunRasi: asBilingual(row.sun_rasi),
     moonRasi: asBilingual(row.moon_rasi),
@@ -217,6 +227,11 @@ export function mapApiPanchangam(
     durmuhurtham: String(row.durmuhurtham ?? ''),
     amirthaKalam: typeof row.amirtha_kalam === 'string' && row.amirtha_kalam ? row.amirtha_kalam : undefined,
     amritadiYoga: asBilingual(row.amritadi_yoga),
+    nextAmritadiYoga: row.next_amritadi_yoga ? asBilingual(row.next_amritadi_yoga) : undefined,
+    nethiram: row.nethiram ? asBilingual(row.nethiram) : undefined,
+    nextNethiram: row.next_nethiram ? asBilingual(row.next_nethiram) : undefined,
+    jeevan: row.jeevan ? asBilingual(row.jeevan) : undefined,
+    nextJeevan: row.next_jeevan ? asBilingual(row.next_jeevan) : undefined,
     soolam: row.soolam ? asBilingual(row.soolam) : undefined,
     parigaram: row.parigaram ? asBilingual(row.parigaram) : undefined,
     nokkuNaal: row.nokku_naal ? asBilingual(row.nokku_naal) : undefined,
@@ -226,6 +241,8 @@ export function mapApiPanchangam(
     chandrashtamam: {
       rasi: chRasi,
       nakshatras: chNaks,
+      nakshatra: chNak1 ?? undefined,
+      nextNakshatra: chNak2 ?? undefined,
       endsAt: chEnd || undefined,
       endsAtIso: chEndsIso,
     },

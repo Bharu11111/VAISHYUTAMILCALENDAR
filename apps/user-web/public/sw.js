@@ -3,10 +3,24 @@
  * Caches app shell, assets, and verified DE440s offline-pack JSONs for web offline use.
  * (Skipped automatically inside Capacitor native Android WebView, where assets are already local.)
  */
-const CACHE_NAME = 'vaishyu-calendar-offline-v4';
+const CACHE_NAME = 'vaishyu-calendar-offline-v5';
 const CORE_PRECACHE = [
   '/',
   '/index.html',
+  '/assets/home-gopuram-sunlit.jpg',
+  '/assets/hero/hero-day-sun.jpg',
+  '/assets/hero/hero-day-mon.jpg',
+  '/assets/hero/hero-diwali.jpg',
+  '/assets/hero/hero-pongal.jpg',
+  '/assets/hero/hero-shiva.jpg',
+  '/assets/hero/hero-murugan.jpg',
+  '/assets/hero/hero-vinayagar.jpg',
+  '/assets/hero/hero-vishnu.jpg',
+  '/assets/hero/hero-amman.jpg',
+  '/assets/hero/hero-eid.jpg',
+  '/assets/hero/hero-christmas.jpg',
+  '/assets/hero/hero-national.jpg',
+  '/assets/hero/hero-govt-holiday.jpg',
   '/offline-pack/manifest.json',
   '/offline-pack/cultural.json',
   '/offline-pack/home-services.json',

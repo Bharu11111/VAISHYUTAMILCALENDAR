@@ -251,6 +251,23 @@ function getNokkuNaal(nakshatraCode: number): { ta: string; en: string } {
   return { ta: 'சம நோக்கு நாள்', en: 'Sama Nokku Naal (Neutral)' };
 }
 
+function getNethiram(nakshatraCode: number): { ta: string; en: string } {
+  const rem = ((nakshatraCode - 1) % 9) + 1;
+  if (rem <= 3) return { ta: 'இரண்டு கண்', en: '2 Eyes (Full Vision)' };
+  if (rem <= 6) return { ta: 'ஒரு கண்', en: '1 Eye (Half Vision)' };
+  return { ta: 'கண் இல்லை', en: '0 Eyes (Blind Day)' };
+}
+
+function getJeevan(tithiCode: number): { ta: string; en: string } {
+  if (tithiCode === 27 || tithiCode === 28 || tithiCode === 29 || tithiCode === 30) {
+    return { ta: 'உயிரற்றவை', en: 'No Life (0 Jeevan)' };
+  }
+  if ([1, 8, 9, 23, 24, 25, 26].includes(tithiCode)) {
+    return { ta: 'அரை வாழ்க்கை', en: 'Half Life (1/2 Jeevan)' };
+  }
+  return { ta: 'முழு வாழ்க்கை', en: 'Full Life (1 Jeevan)' };
+}
+
 function getAyanamRithuParuvam(tamilMonthId: number): {
   ayanam: { ta: string; en: string };
   rithu: { ta: string; en: string };
@@ -1004,11 +1021,19 @@ export function calculateDailyPanchangamLocal(input: LocalPanchangamInput): Loca
   const nextYogaInfo = ENGINE_YOGAS[nextYogaCode - 1];
   const yogaEndUtc = findNextAngleEndUtc(yogaFn, srMs, nakSpan, 36);
 
-  // 4. Karana (half-tithi = 6°)
+  // 4. Karana (half-tithi = 6°) + Same-day 2nd Karana Transition
   const halfTithiIdx = Math.floor(tithiAngle / 6.0);
   const karanaInfo = karanaFromHalfTithi(halfTithiIdx);
   const nextKaranaInfo = karanaFromHalfTithi((halfTithiIdx + 1) % 60);
+  const thirdKaranaInfo = karanaFromHalfTithi((halfTithiIdx + 2) % 60);
   const karanaEndUtc = findNextAngleEndUtc(tithiFn, srMs, 6.0, 24);
+  let secondKaranaEndUtc: Date | null = null;
+  if (toLocalParts(karanaEndUtc, timezone).isoDate === dateIst) {
+    const k2End = findNextAngleEndUtc(tithiFn, karanaEndUtc.getTime() + 60_000, 6.0, 24);
+    if (toLocalParts(k2End, timezone).isoDate === dateIst) {
+      secondKaranaEndUtc = k2End;
+    }
+  }
 
   // 5. Sun & Moon Rasi + Chandrashtamam
   const sunRasiCode = Math.floor(sunLon / 30.0) + 1;
@@ -1028,6 +1053,11 @@ export function calculateDailyPanchangamLocal(input: LocalPanchangamInput): Loca
   const [nallaMorning, nallaEvening] = TAMIL_DAILY_NALLA_NERAM[wdIdx];
   const [gowriMorning, gowriEvening] = TAMIL_DAILY_GOWRI_NALLA_NERAM[wdIdx];
   const amritadiYoga = getAmritadiYoga(wdIdx, nakCode);
+  const nextAmritadiYoga = getAmritadiYoga(wdIdx, nextNakCode);
+  const nethiram = getNethiram(nakCode);
+  const nextNethiram = getNethiram(nextNakCode);
+  const jeevan = getJeevan(tithiCode);
+  const nextJeevan = getJeevan(nextTithiCode);
 
   const solarNoonMs = srMs + daylightMs / 2.0;
   const muhurthaMs = daylightMs / 15.0;
@@ -1062,6 +1092,7 @@ export function calculateDailyPanchangamLocal(input: LocalPanchangamInput): Loca
   const nakEndIso = fmtIsoOffsetLocal(nakEndUtc, timezone);
   const yogaEndIso = fmtIsoOffsetLocal(yogaEndUtc, timezone);
   const karanaEndIso = fmtIsoOffsetLocal(karanaEndUtc, timezone);
+  const secondKaranaEndIso = secondKaranaEndUtc ? fmtIsoOffsetLocal(secondKaranaEndUtc, timezone) : null;
   const ayanamsaDeg = Number(ayanamsaDegAtDateLocal(sunriseUtc, ayanamsaType).toFixed(5));
 
   const soolamInfo = TAMIL_SOOLAM_PARIGARAM[wdIdx];
@@ -1096,6 +1127,9 @@ export function calculateDailyPanchangamLocal(input: LocalPanchangamInput): Loca
     karana_end_ist: karanaEndIso,
     next_karana: { ta: nextKaranaInfo.ta, en: nextKaranaInfo.en },
     next_karana_code: nextKaranaInfo.code,
+    second_karana_end_ist: secondKaranaEndIso,
+    third_karana: secondKaranaEndIso ? { ta: thirdKaranaInfo.ta, en: thirdKaranaInfo.en } : null,
+    third_karana_code: secondKaranaEndIso ? thirdKaranaInfo.code : null,
     paksha: pakshaBi,
     sun_rasi: { ta: ENGINE_RASIS[sunRasiCode - 1].ta, en: ENGINE_RASIS[sunRasiCode - 1].en },
     sun_rasi_code: sunRasiCode,
@@ -1119,6 +1153,11 @@ export function calculateDailyPanchangamLocal(input: LocalPanchangamInput): Loca
     amirtha_kalam_start_ist: fmtIsoOffsetLocal(amirthaStartUtc, timezone),
     amirtha_kalam_end_ist: fmtIsoOffsetLocal(amirthaEndUtc, timezone),
     amritadi_yoga: amritadiYoga,
+    next_amritadi_yoga: nextAmritadiYoga,
+    nethiram,
+    next_nethiram: nextNethiram,
+    jeevan,
+    next_jeevan: nextJeevan,
     soolam: soolamInfo.soolam,
     parigaram: soolamInfo.parigaram,
     nokku_naal: nokkuNaal,

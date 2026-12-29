@@ -233,6 +233,27 @@ def get_nokku_naal(nakshatra_code: int) -> Dict[str, str]:
     return {"ta": "சம நோக்கு நாள்", "en": "Sama Nokku Naal (Neutral)"}
 
 
+def get_nethiram(nakshatra_code: int) -> Dict[str, str]:
+    """Classical Tamil Panchangam Nethiram (2 Eyes / 1 Eye / No Eye) from Nakshatra (1..27)."""
+    rem = ((nakshatra_code - 1) % 9) + 1
+    if rem <= 3:
+        return {"ta": "இரண்டு கண்", "en": "2 Eyes (Full Vision)"}
+    if rem <= 6:
+        return {"ta": "ஒரு கண்", "en": "1 Eye (Half Vision)"}
+    return {"ta": "கண் இல்லை", "en": "0 Eyes (Blind Day)"}
+
+
+def get_jeevan(tithi_code: int) -> Dict[str, str]:
+    """Classical Tamil Panchangam Jeevan (Full Life / Half Life / No Life) from Lunar Tithi (1..30)."""
+    # Shukla Paksha (1..15): 2..7, 10..15 Full Life; 1, 8, 9 Half Life
+    # Krishna Paksha (16..30): 16..22 Full Life; 23..26 (Ashtami..Ekadashi) Half Life; 27..30 No Life
+    if tithi_code in (27, 28, 29, 30):
+        return {"ta": "உயிரற்றவை", "en": "No Life (0 Jeevan)"}
+    if tithi_code in (1, 8, 9, 23, 24, 25, 26):
+        return {"ta": "அரை வாழ்க்கை", "en": "Half Life (1/2 Jeevan)"}
+    return {"ta": "முழு வாழ்க்கை", "en": "Full Life (1 Jeevan)"}
+
+
 def get_ayanam_rithu_paruvam(tamil_month_id: int) -> Dict[str, Dict[str, str]]:
     """Returns Ayanam, Rithu, and Tamil Paruvam (Season) from Tamil Solar Month ID (1=Chithirai..12=Panguni)."""
     # Uttarayanam: Thai (10), Maasi (11), Panguni (12), Chithirai (1), Vaikasi (2), Aani (3)

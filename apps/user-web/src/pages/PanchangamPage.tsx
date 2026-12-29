@@ -10,7 +10,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
-  Hourglass,
   Leaf,
   MapPin,
   Moon,
@@ -30,7 +29,13 @@ import { DailyGocharaChart, GoldenLotusDivider } from '@mithra/ui';
 import type { RasiCode } from '@mithra/types';
 import { useUserStore } from '../store/useUserStore';
 import { AdSensePlacement, MithraLocalAdSlot } from '../components/ads';
-import { formatIstTransitionTime, useCalendarDayBundle } from '../lib/calendarQueries';
+import { useCalendarDayBundle } from '../lib/calendarQueries';
+import {
+  buildChandrashtamamNarrative,
+  buildConstantOrTransitionNarrative,
+  buildKaranaNarrative,
+  buildTransitionNarrative,
+} from '../lib/panchangamNarrative';
 
 const ENGLISH_MONTHS_TA = [
   { ta: 'ஜனவரி', en: 'January' },
@@ -107,15 +112,6 @@ function LotusSmallSvg() {
       <path d="M16 17C21.5 14.5 24.5 10.5 24.5 6.5C19.5 8 17 12 16 17Z" fill="#FB923C" />
       <path d="M16 18.5C9 18 4 15 2.5 12C8 12.5 12.5 14.5 16 18.5Z" fill="#EA580C" />
       <path d="M16 18.5C23 18 28 15 29.5 12C24 12.5 19.5 14.5 16 18.5Z" fill="#EA580C" />
-    </svg>
-  );
-}
-
-function SmallDeepamIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
-      <path d="M12 3C14 6.5 15 8.5 15 10.5A3 3 0 1 1 9 10.5C9 8.5 10 6.5 12 3Z" fill="#F59E0B" />
-      <path d="M5 14.5C7 18 9.5 19.5 12 19.5C14.5 19.5 17 18 19 14.5H5Z" fill="#B45309" />
     </svg>
   );
 }
@@ -405,83 +401,116 @@ export function PanchangamPage() {
       </section>
 
       {/* ====================================================================
-          SECTION 2: பஞ்சாங்கத்தின் ஐந்து அங்கங்கள்
+          SECTION 2: பஞ்சாங்கம் (CLEAN 2×4 DETAILED ALMANAC GRID — ZERO TRUNCATION)
          ==================================================================== */}
       <section className="overflow-hidden rounded-2xl border-[1.5px] border-[#D4AF37] bg-[#FFFDF5] shadow-xs">
         <div className="flex items-center justify-center gap-2 bg-[#073623] px-4 py-2 text-[#F6DC84]">
           <span className="font-serif text-base font-extrabold leading-none">ॐ</span>
           <h2 className="font-serif text-[14.5px] font-extrabold sm:text-[15.5px]">
-            {lang === 'ta' ? 'பஞ்சாங்கத்தின் ஐந்து அங்கங்கள்' : 'Five Core Pancha Angas'}
+            {lang === 'ta' ? 'பஞ்சாங்கம்' : 'Daily Panchangam'}
           </h2>
         </div>
 
-        <div className="divide-y divide-[#F0E3BC] px-3 py-1.5 text-[12px] sm:px-4 sm:text-[13px]">
+        <div className="grid grid-cols-2 divide-x divide-[#EAD499]">
           {[
             {
-              icon: <SmallDeepamIcon />,
-              label: { ta: 'திதி', en: 'Tithi' },
-              val: t(p.tithi, lang),
-              endLabel: formatIstTransitionTime(p.tithi.endIso, activeDate, lang) || p.tithi.endTime,
-              nextVal: p.nextTithi ? t(p.nextTithi, lang) : '',
+              title: { ta: 'திதி', en: 'Tithi' },
+              body: buildTransitionNarrative(
+                p.tithi,
+                p.nextTithi,
+                p.tithi.endIso,
+                activeDate,
+                lang,
+                { shortTithi: true }
+              ),
+              highlight: false,
             },
             {
-              icon: <Star className="h-4 w-4 shrink-0 fill-[#EAB308] text-[#B45309]" />,
-              label: { ta: 'நட்சத்திரம்', en: 'Nakshatra' },
-              val: t(p.nakshatra, lang),
-              endLabel: formatIstTransitionTime(p.nakshatra.endIso, activeDate, lang) || p.nakshatra.endTime,
-              nextVal: t(p.nextNakshatra, lang),
+              title: { ta: 'நட்சத்திரம்', en: 'Nakshatra' },
+              body: buildTransitionNarrative(
+                p.nakshatra,
+                p.nextNakshatra,
+                p.nakshatra.endIso,
+                activeDate,
+                lang
+              ),
+              highlight: false,
             },
             {
-              icon: <Sun className="h-4 w-4 shrink-0 fill-[#F59E0B] text-[#D97706]" />,
-              label: { ta: 'யோகம்', en: 'Yogam' },
-              val: t(p.yoga, lang),
-              endLabel: formatIstTransitionTime(p.yoga.endIso, activeDate, lang) || p.yoga.endTime,
-              nextVal: p.nextYoga ? t(p.nextYoga, lang) : '',
+              title: { ta: 'நாமயோகம்', en: 'Namayogam' },
+              body: buildTransitionNarrative(
+                p.yoga,
+                p.nextYoga,
+                p.yoga.endIso,
+                activeDate,
+                lang
+              ),
+              highlight: false,
             },
             {
-              icon: <Hourglass className="h-4 w-4 shrink-0 text-[#B45309]" />,
-              label: { ta: 'கரணம்', en: 'Karanam' },
-              val: t(p.karana, lang),
-              endLabel: formatIstTransitionTime(p.karana.endIso, activeDate, lang) || p.karana.endTime,
-              nextVal: p.nextKarana ? t(p.nextKarana, lang) : '',
+              title: { ta: 'அமிர்தாதி யோகம்', en: 'Amritadi Yogam' },
+              body: buildConstantOrTransitionNarrative(
+                p.amritadiYoga,
+                p.nextAmritadiYoga,
+                p.nakshatra.endIso,
+                activeDate,
+                lang
+              ),
+              highlight: false,
             },
             {
-              icon: <CalendarDays className="h-4 w-4 shrink-0 text-[#073623]" />,
-              label: { ta: 'வாரம்', en: 'Weekday' },
-              val: t(p.weekday, lang),
-              endLabel: '',
-              nextVal: '',
-              subNote: `${t(p.tamilDateLabel, lang)} · ${t(p.tamilYear, lang)}`,
+              title: { ta: 'கரணம்', en: 'Karanam' },
+              body: buildKaranaNarrative(p, activeDate, lang),
+              highlight: false,
             },
-          ].map((row, i) => (
-            <div key={i} className="grid grid-cols-12 items-start gap-2 py-2.5">
-              <div className="col-span-6 flex min-w-0 items-center gap-2 sm:col-span-6">
-                {row.icon}
-                <span className="w-[70px] shrink-0 font-bold text-[#15241E] sm:w-[88px]">
-                  {t(row.label, lang)}
-                </span>
-                <span className="truncate font-extrabold text-[#073623]">: {row.val}</span>
+            {
+              title: { ta: 'சந்திராஷ்டமம்', en: 'Chandrashtamam' },
+              body: buildChandrashtamamNarrative(p, activeDate, lang),
+              highlight: true,
+            },
+            {
+              title: { ta: 'நேத்திரம்', en: 'Nethiram' },
+              body: buildConstantOrTransitionNarrative(
+                p.nethiram,
+                p.nextNethiram,
+                p.nakshatra.endIso,
+                activeDate,
+                lang
+              ),
+              highlight: false,
+            },
+            {
+              title: { ta: 'ஜீவன்', en: 'Jeevan' },
+              body: buildConstantOrTransitionNarrative(
+                p.jeevan,
+                p.nextJeevan,
+                p.tithi.endIso,
+                activeDate,
+                lang
+              ),
+              highlight: false,
+            },
+          ].map((cell, idx) => (
+            <div
+              key={idx}
+              className={`flex flex-col items-center justify-center border-b border-[#EAD499] px-2.5 py-3 text-center sm:px-4 sm:py-3.5 ${
+                idx >= 6 ? 'border-b-0' : ''
+              } ${cell.highlight ? 'bg-[#FFF7F5]' : 'bg-[#FFFDF5]'}`}
+            >
+              <div
+                className={`font-serif text-[13px] font-extrabold sm:text-[14.5px] ${
+                  cell.highlight ? 'text-[#991B1B]' : 'text-[#9A6B06]'
+                }`}
+              >
+                {t(cell.title, lang)}
               </div>
-              <div className="col-span-6 min-w-0 border-l border-[#EAD499] pl-2 text-[10.5px] leading-snug text-[#3D4E46] tabular-nums sm:text-xs">
-                {row.subNote ? (
-                  <div className="font-semibold text-[#073623]">{row.subNote}</div>
-                ) : row.endLabel ? (
-                  <>
-                    <div className="font-bold text-[#7A5B0B]">
-                      {lang === 'ta' ? 'முடிவு:' : 'Ends:'} {row.endLabel}
-                    </div>
-                    {row.nextVal && (
-                      <div className="mt-0.5 font-semibold text-[#073623]">
-                        {lang === 'ta' ? 'அடுத்து:' : 'Next:'} {row.nextVal}
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <div className="font-semibold text-[#7A5B0B]">
-                    {lang === 'ta' ? 'மாற்ற நேரம் கிடைக்கவில்லை' : 'Transition time unavailable'}
-                  </div>
-                )}
-              </div>
+              <p
+                className={`mt-1.5 text-[12px] font-bold leading-[1.5] sm:text-[13.5px] ${
+                  cell.highlight ? 'text-[#7F1D1D]' : 'text-[#15241E]'
+                }`}
+              >
+                {cell.body}
+              </p>
             </div>
           ))}
         </div>
@@ -661,25 +690,24 @@ export function PanchangamPage() {
           </h2>
         </div>
 
-        <div className="flex items-center gap-3 px-4 py-3 text-xs sm:text-[13.5px]">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DFC06B] bg-[#FBF4DF] text-[#92400E]">
+        <div className="flex items-start gap-3 px-4 py-3 text-xs sm:text-[13.5px]">
+          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DFC06B] bg-[#FBF4DF] text-[#92400E]">
             <Scale className="h-4 w-4" />
           </span>
-          <p className="font-bold leading-snug text-[#15241E]">
-            <span className="text-[#073623]">
-              {t(p.chandrashtamam.rasi, lang)} ({t(p.chandrashtamam.nakshatras, lang)})
-            </span>{' '}
-            –{' '}
-            {lang === 'ta'
-              ? 'இந்த ராசி / நட்சத்திரங்களில் சந்திராஷ்டமம் உள்ளது.'
-              : 'Chandrashtamam applies to this Rasi & Nakshatra today.'}
-            {(p.chandrashtamam.endsAtIso || p.chandrashtamam.endsAt) && (
-              <span className="mt-1 block text-[11.5px] font-extrabold text-[#7A5B0B] tabular-nums">
-                {lang === 'ta' ? 'காலம் (முடிவு):' : 'Period (Until):'}{' '}
-                {formatIstTransitionTime(p.chandrashtamam.endsAtIso, activeDate, lang) || p.chandrashtamam.endsAt}
-              </span>
-            )}
-          </p>
+          <div className="min-w-0 flex-1 space-y-1">
+            <p className="font-extrabold leading-snug text-[#991B1B]">
+              {buildChandrashtamamNarrative(p, activeDate, lang)}
+            </p>
+            <p className="text-[11.5px] font-bold leading-snug text-[#3D4E46] sm:text-xs">
+              <span className="text-[#073623]">
+                {t(p.chandrashtamam.rasi, lang)} {lang === 'ta' ? 'ராசி' : 'Rasi'}
+              </span>{' '}
+              –{' '}
+              {lang === 'ta'
+                ? 'இந்த நட்சத்திர அன்பர்கள் இன்று புதிய முயற்சிகள் மற்றும் அவசர முடிவுகளைத் தவிர்த்து அமைதியாகச் செயல்படுவது நன்மை தரும்.'
+                : 'Natives of this star are advised to avoid hasty decisions and stick to calm, routine activities today.'}
+            </p>
+          </div>
         </div>
       </section>
 
