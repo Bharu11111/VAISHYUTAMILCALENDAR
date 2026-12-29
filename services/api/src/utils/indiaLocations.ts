@@ -78,7 +78,7 @@ type Tuple = [string, string, string, string, string, string, number, number, nu
 
 const CATALOG_TUPLES: Tuple[] = [
   // Tamil Nadu — All 38 Districts + Major Towns
-  ['pollachi', 'TN', 'Coimbatore', 'கோயம்புத்தூர்', 'Pollachi', 'பொள்ளாச்சி', 10.6582, 77.0087, 293],
+  ['pollachi', 'TN', 'Coimbatore', 'கோயம்புத்தூர்', 'Pollachi', 'பொள்ளாச்சி', 10.6580, 77.0080, 293],
   ['coimbatore', 'TN', 'Coimbatore', 'கோயம்புத்தூர்', 'Coimbatore', 'கோயம்புத்தூர்', 11.0168, 76.9558, 411],
   ['mettupalayam', 'TN', 'Coimbatore', 'கோயம்புத்தூர்', 'Mettupalayam', 'மேட்டுப்பாளையம்', 11.2997, 76.9356, 314],
   ['valparai', 'TN', 'Coimbatore', 'கோயம்புத்தூர்', 'Valparai', 'வால்பாறை', 10.3270, 76.9554, 1193],

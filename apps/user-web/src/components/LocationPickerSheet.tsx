@@ -102,7 +102,9 @@ export function LocationPickerSheet({
           lon,
           elevationM: elev > 0 ? elev : nearest.elevationM,
           timezone: 'Asia/Kolkata',
-          sunriseOffsetMinutes: Math.round((77.0087 - lon) * 4),
+          utcOffset: '+05:30',
+          locationSource: 'GPS',
+          sunriseOffsetMinutes: Math.round((77.0080 - lon) * 4),
           isGps: true,
         };
         setSelectedStateCode(nearest.stateCode);
@@ -260,7 +262,14 @@ export function LocationPickerSheet({
               <button
                 key={loc.id}
                 type="button"
-                onClick={() => onSelectLocation(loc)}
+                onClick={() =>
+                  onSelectLocation({
+                    ...loc,
+                    utcOffset: loc.utcOffset || '+05:30',
+                    locationSource: 'MANUAL',
+                    isGps: false,
+                  })
+                }
                 className={`flex min-h-[52px] w-full items-center justify-between gap-2 rounded-2xl border px-3.5 py-2 text-left transition active:scale-[0.99] ${
                   active
                     ? 'border-[#073623] bg-[#073623] text-white shadow-xs'

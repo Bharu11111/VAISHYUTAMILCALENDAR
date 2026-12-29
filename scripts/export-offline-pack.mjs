@@ -359,18 +359,53 @@ async function main() {
     }
     totalBytes += writeJson(path.join(OUT_DIR, 'astrologers.json'), offlineAstrologers);
 
-    // 7. Manifest
+    // 7. Manifest (Schema v2 — location-scoped dataset registry + calculation metadata)
+    const minYear = activeYears.length ? Math.min(...activeYears) : 2026;
+    const maxYear = activeYears.length ? Math.max(...activeYears) : 2035;
+    const calculationSettings = {
+      method: 'Thirukanitham',
+      ayanamsa: 'LAHIRI_CHITRAPAKSHA',
+      ayanamsaJ2000Deg: 23.85305556,
+      sunriseMethod: 'USNO_APPARENT_UPPER_LIMB',
+      sunriseHorizonDeg: -0.8333,
+    };
+    const dateCoverage = {
+      startDate: `${minYear}-01-01`,
+      endDate: `${maxYear}-12-31`,
+    };
     const manifest = {
-      schemaVersion: 1,
+      schemaVersion: 2,
+      datasetVersion: '2026.12.2',
+      algorithmVersion: '1.2.0-thirukanitham-unified',
       generatedAt: new Date().toISOString(),
       source: 'Vaishyu Self-Owned Skyfield + NASA JPL DE440s (Thirukanitham · Lahiri Chitrapaksha)',
+      calculationSettings,
+      dateCoverage,
       baselineLocation: {
         id: 'pollachi',
-        lat: 10.6581,
-        lon: 77.0087,
+        cityName: 'Pollachi, Tamil Nadu',
+        lat: 10.6580,
+        lon: 77.0080,
         elevationM: 293,
         timezone: 'Asia/Kolkata',
+        utcOffset: '+05:30',
       },
+      locationDatasets: [
+        {
+          id: 'pollachi',
+          cityName: 'Pollachi, Tamil Nadu',
+          lat: 10.6580,
+          lon: 77.0080,
+          elevationM: 293,
+          timezone: 'Asia/Kolkata',
+          utcOffset: '+05:30',
+          filePattern: 'panchangam-{year}.json',
+          dateCoverage,
+          datasetVersion: '2026.12.2',
+          algorithmVersion: '1.2.0-thirukanitham-unified',
+          calculationSettings,
+        },
+      ],
       activeYears,
       calendarYears: yearsRes.rows,
       counts: {

@@ -69,11 +69,21 @@ type RawCityTuple = [string, string, string, string, string, string, number, num
  * all 38 Tamil Nadu districts with major towns (Pollachi default), and major districts/cities across India.
  * Timezone: Asia/Kolkata (IST, UTC+05:30).
  */
+export const DEFAULT_POLLACHI_COORDS = {
+  id: 'pollachi',
+  cityName: 'Pollachi, Tamil Nadu',
+  latitude: 10.6580,
+  longitude: 77.0080,
+  elevationM: 293,
+  timezone: 'Asia/Kolkata',
+  utcOffset: '+05:30',
+} as const;
+
 const RAW_INDIA_CITIES: RawCityTuple[] = [
   // ==========================================================================
   // TAMIL NADU — ALL 38 DISTRICTS + MAJOR TOWNS (Pollachi Default)
   // ==========================================================================
-  ['pollachi', 'TN', 'Coimbatore', 'கோயம்புத்தூர்', 'Pollachi', 'பொள்ளாச்சி', 10.6582, 77.0087, 293, true],
+  ['pollachi', 'TN', 'Coimbatore', 'கோயம்புத்தூர்', 'Pollachi', 'பொள்ளாச்சி', 10.6580, 77.0080, 293, true],
   ['coimbatore', 'TN', 'Coimbatore', 'கோயம்புத்தூர்', 'Coimbatore', 'கோயம்புத்தூர்', 11.0168, 76.9558, 411],
   ['mettupalayam', 'TN', 'Coimbatore', 'கோயம்புத்தூர்', 'Mettupalayam', 'மேட்டுப்பாளையம்', 11.2997, 76.9356, 314],
   ['valparai', 'TN', 'Coimbatore', 'கோயம்புத்தூர்', 'Valparai', 'வால்பாறை', 10.3270, 76.9554, 1193],
@@ -298,8 +308,8 @@ const RAW_INDIA_CITIES: RawCityTuple[] = [
 export const INDIA_LOCATIONS: IndiaLocationEntry[] = RAW_INDIA_CITIES.map(
   ([id, stateCode, districtEn, districtTa, nameEn, nameTa, lat, lon, elevationM, isDefault]) => {
     const st = STATE_MAP.get(stateCode)!;
-    // Approximate sunrise offset relative to Pollachi (77.0087°E): 4 min per degree longitude
-    const sunriseOffsetMinutes = Math.round((77.0087 - lon) * 4);
+    // Approximate sunrise offset relative to Pollachi (77.0080°E): 4 min per degree longitude (informational only; actual engine calculates exact lat/lon)
+    const sunriseOffsetMinutes = Math.round((77.0080 - lon) * 4);
     return {
       id,
       countryCode: 'IN',
@@ -312,6 +322,8 @@ export const INDIA_LOCATIONS: IndiaLocationEntry[] = RAW_INDIA_CITIES.map(
       lon,
       elevationM,
       timezone: 'Asia/Kolkata',
+      utcOffset: '+05:30',
+      locationSource: isDefault ? 'DEFAULT' : 'MANUAL',
       sunriseOffsetMinutes,
       isDefault: Boolean(isDefault),
     };
@@ -353,7 +365,9 @@ export function parseGpsLocationId(id?: string | null): IndiaLocationEntry | nul
     lon,
     elevationM: nearest.elevationM,
     timezone: 'Asia/Kolkata',
-    sunriseOffsetMinutes: Math.round((77.0087 - lon) * 4),
+    utcOffset: '+05:30',
+    locationSource: 'GPS',
+    sunriseOffsetMinutes: Math.round((77.0080 - lon) * 4),
     isGps: true,
   };
 }

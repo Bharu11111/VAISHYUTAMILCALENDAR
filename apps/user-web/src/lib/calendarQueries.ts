@@ -319,7 +319,7 @@ export function useCalendarDayBundle(date: string, locationId: string, explicitL
       }
 
       const raw = await fetchWithOfflineFallback({
-        cacheKey: `day::${date}::${resolvedLoc.id}::${resolvedLoc.lat.toFixed(3)}::${resolvedLoc.lon.toFixed(3)}`,
+        cacheKey: `day::${date}::${resolvedLoc.id}::${resolvedLoc.lat.toFixed(4)}::${resolvedLoc.lon.toFixed(4)}::${Math.round(resolvedLoc.elevationM ?? 0)}::${resolvedLoc.timezone || 'Asia/Kolkata'}`,
         onlineFn: () =>
           MithraApi.getCalendarDay(date, resolvedLoc.id, {
             lat: resolvedLoc.lat,
@@ -328,6 +328,8 @@ export function useCalendarDayBundle(date: string, locationId: string, explicitL
             timezone: resolvedLoc.timezone || 'Asia/Kolkata',
           }),
         offlineFn: () => getOfflineCalendarDayRaw(date, resolvedLoc),
+        shouldCacheOnline: (res) => Boolean(res && res.available && res.panchangam),
+        validateCache: (res) => Boolean(res && res.available && res.panchangam),
       });
       const calRow = raw.calendarDay as Record<string, unknown> | null;
       const panRow = raw.panchangam as Record<string, unknown> | null;

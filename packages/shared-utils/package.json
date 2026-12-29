@@ -9,6 +9,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@mithra/types": "*"
+    "@mithra/types": "*",
+    "astronomy-engine": "^2.1.19"
   }
 }

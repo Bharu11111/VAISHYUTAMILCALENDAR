@@ -28,6 +28,8 @@ export interface NakshatraInfo {
   deity: BilingualText;
 }
 
+export type LocationSource = 'DEFAULT' | 'MANUAL' | 'GPS';
+
 export interface LocationInfo {
   id: string;
   name: BilingualText;
@@ -39,6 +41,9 @@ export interface LocationInfo {
   lon: number;
   elevationM?: number;
   timezone: string;
+  utcOffset?: string;
+  locationSource?: LocationSource;
+  lastSelectedAt?: string;
   sunriseOffsetMinutes: number;
   isDefault?: boolean;
   isGps?: boolean;

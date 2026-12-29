@@ -1,21 +1,25 @@
 /**
- * Vaishyu Tamil Calendar — Offline-First Verified DE440s Store
+ * Vaishyu Tamil Calendar — Location-Based Unified Online & Offline Store
  *
  * Strategy:
- *   1. Online-first with fast timeout (~3.5s) and instant bypass when navigator.onLine === false.
- *   2. Fresh online API responses are cached in localStorage so Admin updates stay available offline.
- *   3. When offline or API is unreachable, seamlessly serves:
- *        Local Sync Cache  ->  Bundled Verified DE440s Offline Pack (/offline-pack/*.json)
- *   4. Zero fabricated/demo astronomical data: every record comes from published Skyfield + NASA JPL DE440s.
- *   5. Non-Pollachi Indian cities offline receive accurate solar-longitude minute offset adjustment
- *      for local sunrise/sunset & daytime windows while keeping exact IST Tithi/Nakshatra moments.
+ *   1. Online-first with fast timeout (~4.5s) and instant bypass when navigator.onLine === false.
+ *   2. Fresh online API responses are cached in localStorage keyed by exact (date, locationId, lat, lon).
+ *   3. Offline Panchangam Priority (strictly location-accurate, NEVER substitutes Pollachi for another city):
+ *        Priority 1: Local Unified Astronomical Panchangam Engine (@mithra/shared-utils `calculateDailyPanchangamLocal`)
+ *                    using the user's saved latitude, longitude, elevation, and timezone.
+ *        Priority 2: Verified location-specific pre-generated dataset ONLY if manifest coordinates (<= 0.02°),
+ *                    timezone, calculation settings, and date coverage strictly match the user's location.
+ *        Priority 3: Explicit unavailable error state with clear Tamil/English guidance.
  */
 import { useEffect, useState } from 'react';
 import { MithraApi } from '@mithra/api-client';
+import {
+  calculateDailyPanchangamLocal,
+  validateOfflineDatasetForLocation,
+} from '@mithra/shared-utils';
 import type { HoroscopePeriod, LocationInfo } from '@mithra/types';
 
-const POLLACHI_LON = 77.0087;
-const CACHE_PREFIX = 'vaishyu_offline_v1::';
+const CACHE_PREFIX = 'vaishyu_offline_v2::';
 const MAX_CACHE_ENTRIES = 80;
 const ONLINE_READ_TIMEOUT_MS = 4500;
 const UNREACHABLE_COOLDOWN_MS = 15_000;
@@ -228,78 +232,7 @@ function loadPackJson<T>(relativePath: string): Promise<T | null> {
 }
 
 // ============================================================================
-// SOLAR-LONGITUDE TIME SHIFT (For Non-Pollachi Indian Cities Offline)
-// ============================================================================
-
-function parse12HourMinutes(str: string): number | null {
-  const m = str.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
-  if (!m) return null;
-  let hh = Number(m[1]);
-  const mm = Number(m[2]);
-  const ap = m[3].toUpperCase();
-  if (ap === 'AM' && hh === 12) hh = 0;
-  if (ap === 'PM' && hh !== 12) hh += 12;
-  return hh * 60 + mm;
-}
-
-function format12HourMinutes(totalMinutes: number): string {
-  const norm = ((totalMinutes % 1440) + 1440) % 1440;
-  const h24 = Math.floor(norm / 60);
-  const mm = norm % 60;
-  const ap = h24 >= 12 ? 'PM' : 'AM';
-  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
-  return `${String(h12).padStart(2, '0')}:${String(mm).padStart(2, '0')} ${ap}`;
-}
-
-function shiftSingleTime(val: unknown, deltaMinutes: number): string {
-  if (typeof val !== 'string' || !val.trim()) return '';
-  if (deltaMinutes === 0) return val;
-  const mins = parse12HourMinutes(val);
-  if (mins === null) return val;
-  return format12HourMinutes(mins + deltaMinutes);
-}
-
-function shiftTimeRange(val: unknown, deltaMinutes: number): string {
-  if (typeof val !== 'string' || !val.trim()) return '';
-  if (deltaMinutes === 0) return val;
-  const parts = val.split(/[–-]/);
-  if (parts.length !== 2) return val;
-  const start = parse12HourMinutes(parts[0]);
-  const end = parse12HourMinutes(parts[1]);
-  if (start === null || end === null) return val;
-  return `${format12HourMinutes(start + deltaMinutes)} – ${format12HourMinutes(end + deltaMinutes)}`;
-}
-
-function adjustPanchangamForLocation(
-  row: Record<string, unknown>,
-  loc: LocationInfo
-): Record<string, unknown> {
-  // East of Pollachi -> sun rises earlier (negative minute offset). West -> later (positive).
-  const deltaMin = Math.round((POLLACHI_LON - loc.lon) * 4);
-  if (deltaMin === 0 && loc.id === 'pollachi') {
-    return row;
-  }
-  return {
-    ...row,
-    location_id: loc.id,
-    sunrise: shiftSingleTime(row.sunrise, deltaMin),
-    sunset: shiftSingleTime(row.sunset, deltaMin),
-    moonrise: shiftSingleTime(row.moonrise, deltaMin),
-    moonset: shiftSingleTime(row.moonset, deltaMin),
-    rahu_kalam: shiftTimeRange(row.rahu_kalam, deltaMin),
-    yamagandam: shiftTimeRange(row.yamagandam, deltaMin),
-    kuligai: shiftTimeRange(row.kuligai, deltaMin),
-    nalla_neram_morning: shiftTimeRange(row.nalla_neram_morning, deltaMin),
-    nalla_neram_evening: shiftTimeRange(row.nalla_neram_evening, deltaMin),
-    gowri_nalla_neram_morning: shiftTimeRange(row.gowri_nalla_neram_morning, deltaMin),
-    gowri_nalla_neram_evening: shiftTimeRange(row.gowri_nalla_neram_evening, deltaMin),
-    abhijit_muhurtham: shiftTimeRange(row.abhijit_muhurtham, deltaMin),
-    durmuhurtham: shiftTimeRange(row.durmuhurtham, deltaMin),
-  };
-}
-
-// ============================================================================
-// PUBLIC OFFLINE PACK READERS (Matches exact API contract shapes)
+// PUBLIC OFFLINE PACK READERS (Priority 1 Local Engine -> Priority 2 Verified Dataset -> Priority 3 Unavailable)
 // ============================================================================
 
 export async function getOfflineManifest(): Promise<Record<string, unknown> | null> {
@@ -336,21 +269,19 @@ export async function getOfflineCalendarMonthRaw(
 
 export async function getOfflineCalendarDayRaw(
   date: string,
-  loc: LocationInfo
+  loc: LocationInfo,
+  options?: { disableLocalEngine?: boolean }
 ): Promise<Record<string, unknown>> {
   const year = Number(date.slice(0, 4));
-  const [calYear, panYear, gocYear] = await Promise.all([
+  const [manifest, calYear, gocYear] = await Promise.all([
+    getOfflineManifest(),
     loadPackJson<Record<string, unknown>[]>(`calendar-${year}.json`),
-    loadPackJson<Record<string, Record<string, unknown>>>(`panchangam-${year}.json`),
     loadPackJson<Record<string, unknown[][]>>(`gochara-${year}.json`),
   ]);
 
-  const calendarDay = Array.isArray(calYear)
+  const bundledCalDay = Array.isArray(calYear)
     ? calYear.find((r) => String(r.date_ist ?? '').slice(0, 10) === date) ?? null
     : null;
-
-  const basePan = panYear && panYear[date] ? panYear[date] : null;
-  const panchangam = basePan ? adjustPanchangamForLocation(basePan, loc) : null;
 
   const tuples = gocYear && Array.isArray(gocYear[date]) ? gocYear[date] : [];
   const gochara =
@@ -375,20 +306,93 @@ export async function getOfflineCalendarDayRaw(
           positions: [],
         };
 
+  // PRIORITY 1: Local Unified Astronomical Panchangam Engine using user's exact saved lat/lon/elevation/timezone
+  if (!options?.disableLocalEngine) {
+    try {
+      const localBundle = calculateDailyPanchangamLocal({
+        dateIst: date,
+        locationId: loc.id,
+        latitude: loc.lat,
+        longitude: loc.lon,
+        elevationM: loc.elevationM ?? 0,
+        timezone: loc.timezone || 'Asia/Kolkata',
+      });
+
+      // Preserve cultural metadata (festivals, holidays, muhurtham, karinaal) from bundled calendar if available
+      // while keeping location-exact astronomical fields (Tamil date, Tithi, Nakshatra, Yoga, Karana, Paksha)
+      const mergedCalendarDay: Record<string, unknown> = bundledCalDay
+        ? {
+            ...bundledCalDay,
+            tamil_date: localBundle.calendarDay.tamil_date,
+            tamil_month: localBundle.calendarDay.tamil_month,
+            tamil_year: localBundle.calendarDay.tamil_year,
+            weekday: localBundle.calendarDay.weekday,
+            paksha: localBundle.calendarDay.paksha,
+            tithi: localBundle.calendarDay.tithi,
+            nakshatra: localBundle.calendarDay.nakshatra,
+            yoga: localBundle.calendarDay.yoga,
+            karana: localBundle.calendarDay.karana,
+            is_amavasai: localBundle.calendarDay.is_amavasai,
+            is_pournami: localBundle.calendarDay.is_pournami,
+            is_ekadashi: localBundle.calendarDay.is_ekadashi,
+            is_pradosham: localBundle.calendarDay.is_pradosham,
+            is_sashti: localBundle.calendarDay.is_sashti,
+            source_type: 'LOCAL_ASTRONOMICAL_ENGINE',
+          }
+        : localBundle.calendarDay;
+
+      return {
+        date,
+        locationId: loc.id,
+        available: true,
+        sourceType: 'LOCAL_ASTRONOMICAL_ENGINE',
+        calendarDay: mergedCalendarDay,
+        panchangam: localBundle.panchangam,
+        gochara,
+      };
+    } catch {
+      // Fall through strictly to Priority 2 (location-verified dataset only)
+    }
+  }
+
+  // PRIORITY 2: Location-Specific Verified Pre-Generated Dataset (STRICT coordinate & settings check; NEVER substitute Pollachi)
+  const validation = validateOfflineDatasetForLocation(manifest, loc, date);
+  if (validation.valid && validation.matchedDataset) {
+    const filePattern = validation.matchedDataset.filePattern || 'panchangam-{year}.json';
+    const panYear = await loadPackJson<Record<string, Record<string, unknown>>>(
+      filePattern.replace('{year}', String(year))
+    );
+    const exactPan = panYear && panYear[date] ? panYear[date] : null;
+    if (exactPan && bundledCalDay) {
+      return {
+        date,
+        locationId: loc.id,
+        available: true,
+        sourceType: 'OFFLINE_LOCATION_VERIFIED_DATASET',
+        calendarDay: bundledCalDay,
+        panchangam: exactPan,
+        gochara,
+      };
+    }
+  }
+
+  // PRIORITY 3: Clear Unavailable Message — Never silently substitute another city's Panchangam
   return {
     date,
     locationId: loc.id,
-    sourceType: 'OFFLINE_VERIFIED_DE440S',
-    calendarDay,
-    panchangam,
+    available: false,
+    errorCode:
+      validation.reason === 'COORDINATE_MISMATCH' || validation.reason === 'LOCATION_MISMATCH'
+        ? 'OFFLINE_DATASET_LOCATION_MISMATCH'
+        : 'OFFLINE_LOCATION_DATA_UNAVAILABLE',
+    sourceType: 'OFFLINE_UNAVAILABLE',
+    calendarDay: null,
+    panchangam: null,
     gochara,
-    unavailableMessage:
-      calendarDay && panchangam
-        ? undefined
-        : {
-            ta: `${date} தேதிக்கான ஆஃப்லைன் பஞ்சாங்கத் தரவு தொகுப்பில் இல்லை (2026–2035 ஆஃப்லைனில் கிடைக்கும்).`,
-            en: `Offline Panchangam data for ${date} is not bundled (2026–2035 are available offline). Connect to internet for other years.`,
-          },
+    unavailableMessage: {
+      ta: `தேர்ந்தெடுக்கப்பட்ட இடம் (${loc.name.ta}) மற்றும் தேதி (${date}) ஆகியவற்றுக்கான துல்லியமான ஆஃப்லைன் பஞ்சாங்கத் தரவு தற்போது கிடைக்கவில்லை. இணைய இணைப்பை இயக்கி மீண்டும் முயற்சிக்கவும்.`,
+      en: `Accurate offline Panchangam data is unavailable for ${loc.name.en} on ${date}. Please connect to the internet and retry.`,
+    },
   };
 }
 

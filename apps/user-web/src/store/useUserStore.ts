@@ -362,11 +362,19 @@ export const useUserStore = create<UserPrototypeState>()(
                 : 'சாதாரண எழுத்து அளவு அமைக்கப்பட்டது'
               : `Font size set to ${fontScale}`,
         })),
-      setLocationId: (locationId) =>
+      setLocationId: (locationId) => {
+        const resolved = resolveIndiaLocationById(locationId);
+        const isManual = locationId !== 'pollachi' || !resolved.isDefault;
         set({
           locationId,
-          selectedLocation: resolveIndiaLocationById(locationId),
-        }),
+          selectedLocation: {
+            ...resolved,
+            utcOffset: resolved.utcOffset || '+05:30',
+            locationSource: resolved.isGps ? 'GPS' : isManual ? 'MANUAL' : 'DEFAULT',
+            lastSelectedAt: new Date().toISOString(),
+          },
+        });
+      },
       setSelectedLocation: (loc) => {
         if (
           !loc ||
@@ -387,6 +395,9 @@ export const useUserStore = create<UserPrototypeState>()(
           ...loc,
           countryCode: loc.countryCode || 'IN',
           timezone: loc.timezone || 'Asia/Kolkata',
+          utcOffset: loc.utcOffset || '+05:30',
+          locationSource: loc.locationSource || (loc.isGps ? 'GPS' : 'MANUAL'),
+          lastSelectedAt: new Date().toISOString(),
           elevationM: typeof loc.elevationM === 'number' && Number.isFinite(loc.elevationM) ? loc.elevationM : 0,
         };
         set((state) => ({
@@ -724,12 +735,34 @@ export const useUserStore = create<UserPrototypeState>()(
           Number.isFinite(merged.selectedLocation.lon);
         if (!hasValidLoc) {
           const recovered = findIndiaLocationById(merged.locationId) ?? getDefaultIndiaLocation();
-          merged.selectedLocation = recovered;
+          merged.selectedLocation = {
+            ...recovered,
+            utcOffset: recovered.utcOffset || '+05:30',
+            locationSource: recovered.locationSource || (recovered.id === 'pollachi' ? 'DEFAULT' : 'MANUAL'),
+          };
           merged.locationId = recovered.id;
-        } else if (merged.selectedLocation.id !== merged.locationId) {
-          const recovered = findIndiaLocationById(merged.locationId);
-          if (recovered) merged.selectedLocation = recovered;
-          else merged.locationId = merged.selectedLocation.id;
+        } else {
+          // Ensure canonical Pollachi coordinates (10.6580, 77.0080) & metadata stay updated for default users
+          if (merged.selectedLocation.id === 'pollachi' && !merged.selectedLocation.isGps) {
+            const canonicalPollachi = getDefaultIndiaLocation();
+            merged.selectedLocation = {
+              ...canonicalPollachi,
+              locationSource: merged.selectedLocation.locationSource || 'DEFAULT',
+              lastSelectedAt: merged.selectedLocation.lastSelectedAt,
+            };
+          } else if (merged.selectedLocation.id !== merged.locationId) {
+            const recovered = findIndiaLocationById(merged.locationId);
+            if (recovered) merged.selectedLocation = recovered;
+            else merged.locationId = merged.selectedLocation.id;
+          }
+          if (!merged.selectedLocation.utcOffset) merged.selectedLocation.utcOffset = '+05:30';
+          if (!merged.selectedLocation.locationSource) {
+            merged.selectedLocation.locationSource = merged.selectedLocation.isGps
+              ? 'GPS'
+              : merged.selectedLocation.id === 'pollachi'
+                ? 'DEFAULT'
+                : 'MANUAL';
+          }
         }
         return merged;
       },
