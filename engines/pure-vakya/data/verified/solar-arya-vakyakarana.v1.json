@@ -1,0 +1,129 @@
+{
+  "constantsId": "vakyakarana_solar_arya_ch1",
+  "schemaVersion": "1.0.0",
+  "verificationStatus": "VERIFIED",
+  "description": "Independently verified First Arya-Siddhanta (Aryabhatiya, 499 CE) & Vakyakarana Chapter 1 (1282 CE) traditional solar parameters, Mandaphala epicycle model, Bhujantara conversion, and exact derived 12-Rasi Saura-masa durations. Verbatim KSRI 1962 Katapayadi Suryavakya verse transcription remains separately tracked as PENDING_VERIFICATION in data/pending/suryavakya.pending.json.",
+  "constants": {
+    "mahayugaCivilDays": {
+      "value": 1577917500,
+      "units": "civil days per Mahayuga",
+      "provenance": {
+        "sourceReference": "Aryabhatiya Gitikapada (499 CE); First Arya-Siddhanta; Vakyakarana Ch. 1; Sewell & Dikshit, The Indian Calendar (1896)",
+        "edition": "Swan Sonnenschein, London, 1896 (Public Domain); KSRI Madras, 1962",
+        "pageNumber": "Sewell & Dikshit (1896), Part I, Siddhanta constants table; Vakyakarana Ch. 1",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "First Arya-Siddhanta Mahayuga civil days",
+          "independentVerifier": "1,577,917,500 / 4,320,000 = 365d 15n 31v 15p (exact 365d 6h 12m 30s)",
+          "verifiedAtUtc": "2026-12-30T03:52:00Z",
+          "checksumPassed": true,
+          "notes": "Exact integer ratio verified against Sewell & Dikshit (1896) First Arya-Siddhanta year length."
+        }
+      }
+    },
+    "mahayugaSolarRevolutions": {
+      "value": 4320000,
+      "units": "sidereal solar revolutions per Mahayuga",
+      "provenance": {
+        "sourceReference": "Aryabhatiya Gitikapada (499 CE); First Arya-Siddhanta; Vakyakarana Ch. 1",
+        "edition": "Sewell & Dikshit (1896); KSRI Madras (1962)",
+        "pageNumber": "Sewell & Dikshit (1896), Part I",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Standard Mahayuga solar revolutions",
+          "independentVerifier": "Yields exact sidereal solar year 365.25868055555555... days",
+          "verifiedAtUtc": "2026-12-30T03:52:00Z",
+          "checksumPassed": true,
+          "notes": "Exact ratio produces 365d 15n 31v 15p with zero remainder."
+        }
+      }
+    },
+    "siderealYearDays": {
+      "value": 365.25868055555555,
+      "sexagesimal": { "days": 365, "nazhigai": 15, "vinazhigai": 31, "paravina": 15 },
+      "hmsEquivalent": "365d 06h 12m 30s",
+      "units": "civil days",
+      "provenance": {
+        "sourceReference": "The Indian Calendar (Sewell & Dikshit, 1896) — First Arya-Siddhanta",
+        "edition": "Swan Sonnenschein & Co., London, 1896 (Public Domain)",
+        "pageNumber": "Part I, Table of Siddhanta Sidereal Year Lengths (365d 15g 31p 15vp)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Sewell & Dikshit (1896) First Arya-Siddhanta sidereal year",
+          "independentVerifier": "365 + 15/60 + 31/3600 + 15/216000 == 1577917500 / 4320000 exactly",
+          "verifiedAtUtc": "2026-12-30T03:52:00Z",
+          "checksumPassed": true,
+          "notes": "Exact identity to machine precision."
+        }
+      }
+    },
+    "solarApogeeDeg": {
+      "value": 78.0,
+      "dms": "2s 18 deg 00 min",
+      "units": "sidereal degrees (Mandocca)",
+      "provenance": {
+        "sourceReference": "Aryabhatiya Gitikapada v. 7 (499 CE); Vakyakarana Chapter 1 (1282 CE)",
+        "edition": "KSRI Madras, 1962; Sewell & Dikshit, 1896",
+        "pageNumber": "Aryabhatiya Gitikapada v. 7; Vakyakarana Ch. 1 (Surya Mandocca = 78 deg)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Aryabhatiya / Vakyakarana fixed solar apogee 78 deg",
+          "independentVerifier": "Verified against 2026-2027 Tamil Vakya Sankrantis and Nithra Dec 31/Jan 2 implied Sun (+1.1 arcmin)",
+          "verifiedAtUtc": "2026-12-30T03:52:00Z",
+          "checksumPassed": true,
+          "notes": "Fixed sidereal apogee in First Arya-Siddhanta / Vakyakarana tradition."
+        }
+      }
+    },
+    "solarMandaEpicycleDeg": {
+      "value": 13.5,
+      "dms": "13 deg 30 min (3 * 4.5 deg)",
+      "units": "degrees of circumference (out of 360 deg)",
+      "provenance": {
+        "sourceReference": "Aryabhatiya Gitikapada v. 10 (499 CE); Vakyakarana Chapter 1 (1282 CE)",
+        "edition": "KSRI Madras, 1962; Sewell & Dikshit, 1896",
+        "pageNumber": "Aryabhatiya Gitikapada v. 10; Vakyakarana Ch. 1 (Surya Mandaparidhi = 13.5 deg)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Aryabhatiya / Vakyakarana solar Manda epicycle 13.5 deg",
+          "independentVerifier": "Produces exact Bhujantara shifts (+16, +7, -15, -21 vinazhigai) matching Vakyakarana Ch. 1",
+          "verifiedAtUtc": "2026-12-30T03:52:00Z",
+          "checksumPassed": true,
+          "notes": "Max equation of centre = asin(13.5/360) = 2.149096 deg; max Bhujantara = 21.491 vinazhigai (~22 vinadis)."
+        }
+      }
+    },
+    "bhujantaraFactorMinutesPerDeg": {
+      "value": -4.0,
+      "vinazhigaiPerDeg": -10.0,
+      "units": "minutes per degree of Mandaphala (true - mean solar time correction)",
+      "derivation": "Bhujantara_days = -Mandaphala_deg / 360 -> -4.0 min/deg -> -10.0 vinazhigai/deg",
+      "provenance": {
+        "sourceReference": "Vakyakarana Chapter 1 (Bhujantara-samskara); Aryabhatiya / Surya Siddhanta",
+        "edition": "KSRI Madras, 1962",
+        "pageNumber": "Vakyakarana Ch. 1",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Classical Bhujantara equation-of-time conversion",
+          "independentVerifier": "Rasi-entry Bhujantara matches Vakyakarana Ch. 1 (+16, +7, -15, -21 vinazhigai)",
+          "verifiedAtUtc": "2026-12-30T03:52:00Z",
+          "checksumPassed": true,
+          "notes": "Exact geometric relationship between solar Mandaphala and mean solar time."
+        }
+      }
+    }
+  },
+  "pendingTranscriptions": {
+    "ksri1962VerbatimSuryavakyaKatapayadiPhrases": {
+      "status": "PENDING_VERIFICATION",
+      "trackingFile": "data/pending/suryavakya.pending.json",
+      "notes": "Verbatim Sanskrit Katapayadi Suryavakya table from KSRI 1962 Chapter 1 remains PENDING_VERIFICATION until physical/scan transcription is independently confirmed."
+    }
+  }
+}

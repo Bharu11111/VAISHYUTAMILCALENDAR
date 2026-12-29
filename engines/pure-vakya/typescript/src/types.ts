@@ -81,6 +81,31 @@ export interface SolarState {
   dailyMotionDeg: number;
   rasiCode: number;
   bhujantaraMinutes: number;
+  meanLongitudeDeg: number;
+  mandaAnomalyDeg: number;
+  mandaphalaDeg: number;
+  bhujantaraVinazhigai: number;
+  bhujantaraDays: number;
+  rasiProgressDeg: number;
+}
+
+export interface RasiSolarDuration {
+  rasiCode: number;
+  tamilMonthEn: string;
+  tamilMonthTa: string;
+  durationDays: number;
+  days: number;
+  nazhigai: number;
+  vinazhigai: number;
+  entryBhujantaraVinazhigai: number;
+}
+
+export interface SolarSankrantiResult {
+  rasiCode: number;
+  targetLongitudeDeg: number;
+  sankrantiKaliAharganaDays: number;
+  sankrantiJdUtc: number;
+  sankrantiUtcIso: string;
 }
 
 export interface LunarState {

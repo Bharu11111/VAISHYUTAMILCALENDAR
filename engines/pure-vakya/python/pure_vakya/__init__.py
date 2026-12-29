@@ -1,4 +1,4 @@
-"""Vaishu Pure Vakya Panchangam Engine — Python Package (Phase B1: Ahargana Verified)."""
+"""Vaishu Pure Vakya Panchangam Engine — Python Package (Phase B2: Ahargana & Solar Verified)."""
 
 from .ahargana import (
     CYCLE_248_DAYS,
@@ -34,9 +34,28 @@ from .data_core import FileSystemVakyaDataCore, VakyaDataCore, parse_provenance
 from .karana import KaranaEngine, PendingKaranaEngine
 from .lunar import LunarEngine, PendingLunarEngine
 from .nakshatra import NakshatraEngine, PendingNakshatraEngine
-from .orchestrator import ENGINE_VERSION, PHASE_B1_ENGINE_VERSION, PureVakyaEngine
+from .orchestrator import ENGINE_VERSION, PHASE_B1_ENGINE_VERSION, PHASE_B2_ENGINE_VERSION, PureVakyaEngine
 from .planets import NinePlanetEngine, PendingNinePlanetEngine
-from .solar import PendingSolarEngine, SolarEngine
+from .solar import (
+    BHUJANTARA_MIN_PER_DEG,
+    MAHAYUGA_CIVIL_DAYS,
+    MAHAYUGA_SOLAR_REVOLUTIONS,
+    MEAN_SOLAR_DAILY_MOTION_DEG,
+    SIDEREAL_SOLAR_YEAR_DAYS,
+    SOLAR_APOGEE_DEG,
+    SOLAR_EPICYCLE_RATIO,
+    SOLAR_MANDA_EPICYCLE_DEG,
+    PendingSolarEngine,
+    SolarEngine,
+    VakyakaranaSolarEngine,
+    compute_mean_solar_longitude_deg,
+    compute_solar_bhujantara,
+    compute_solar_mandaphala_deg,
+    compute_true_solar_state_from_ahargana_days,
+    compute_twelve_rasi_solar_durations,
+    normalize_deg,
+    signed_angle_diff_deg,
+)
 from .sunrise_sunset import PendingSunriseSunsetEngine, SunriseSunsetEngine
 from .tamil_calendar import PendingTamilCalendarEngine, TamilCalendarEngine
 from .tithi import PendingTithiEngine, TithiEngine
@@ -58,6 +77,8 @@ from .types import (
     PlanetCode,
     PlanetPosition,
     ProvenanceRecord,
+    RasiSolarDuration,
+    SolarSankrantiResult,
     SolarState,
     SunriseSunsetResult,
     TamilCalendarDateResult,
@@ -73,6 +94,7 @@ from .yoga import PendingYogaEngine, YogaEngine
 __all__ = [
     "ENGINE_VERSION",
     "PHASE_B1_ENGINE_VERSION",
+    "PHASE_B2_ENGINE_VERSION",
     "PureVakyaEngine",
     "VakyaDataCore",
     "FileSystemVakyaDataCore",
@@ -106,6 +128,24 @@ __all__ = [
     "kali_epoch_jd_utc",
     "SolarEngine",
     "PendingSolarEngine",
+    "VakyakaranaSolarEngine",
+    "MAHAYUGA_CIVIL_DAYS",
+    "MAHAYUGA_SOLAR_REVOLUTIONS",
+    "SIDEREAL_SOLAR_YEAR_DAYS",
+    "MEAN_SOLAR_DAILY_MOTION_DEG",
+    "SOLAR_APOGEE_DEG",
+    "SOLAR_MANDA_EPICYCLE_DEG",
+    "SOLAR_EPICYCLE_RATIO",
+    "BHUJANTARA_MIN_PER_DEG",
+    "compute_mean_solar_longitude_deg",
+    "compute_solar_mandaphala_deg",
+    "compute_solar_bhujantara",
+    "compute_true_solar_state_from_ahargana_days",
+    "compute_twelve_rasi_solar_durations",
+    "normalize_deg",
+    "signed_angle_diff_deg",
+    "RasiSolarDuration",
+    "SolarSankrantiResult",
     "LunarEngine",
     "PendingLunarEngine",
     "TithiEngine",

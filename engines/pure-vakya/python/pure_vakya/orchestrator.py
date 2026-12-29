@@ -18,7 +18,7 @@ from .karana import KaranaEngine, PendingKaranaEngine
 from .lunar import LunarEngine, PendingLunarEngine
 from .nakshatra import NakshatraEngine, PendingNakshatraEngine
 from .planets import NinePlanetEngine, PendingNinePlanetEngine
-from .solar import PendingSolarEngine, SolarEngine
+from .solar import PendingSolarEngine, SolarEngine, VakyakaranaSolarEngine
 from .sunrise_sunset import PendingSunriseSunsetEngine, SunriseSunsetEngine
 from .tamil_calendar import PendingTamilCalendarEngine, TamilCalendarEngine
 from .tithi import PendingTithiEngine, TithiEngine
@@ -28,6 +28,7 @@ from .yoga import PendingYogaEngine, YogaEngine
 
 ENGINE_VERSION = "0.1.0-phase-a-architecture"
 PHASE_B1_ENGINE_VERSION = "0.2.0-phase-b1-ahargana"
+PHASE_B2_ENGINE_VERSION = "0.3.0-phase-b2-solar"
 
 
 @dataclass
@@ -94,6 +95,32 @@ class PureVakyaEngine:
             validation=StructuralValidationEngine(core),
         )
 
+    @classmethod
+    def create_phase_b2_default(
+        cls,
+        data_core: Optional[VakyaDataCore] = None,
+        reference_meridian_deg: float = UJJAIN_PRIME_MERIDIAN_DEG,
+    ) -> "PureVakyaEngine":
+        """Phase B2 orchestrator: wires verified Ahargana + Solar engines while keeping
+        Components 4-12 safely gated behind PendingVerificationError.
+        """
+        core = data_core or FileSystemVakyaDataCore()
+        return cls(
+            data_core=core,
+            ahargana=VakyakaranaAharganaEngine(reference_meridian_deg=reference_meridian_deg),
+            solar=VakyakaranaSolarEngine(reference_meridian_deg=reference_meridian_deg),
+            lunar=PendingLunarEngine(),
+            tithi=PendingTithiEngine(),
+            nakshatra=PendingNakshatraEngine(),
+            yoga=PendingYogaEngine(),
+            karana=PendingKaranaEngine(),
+            planets=PendingNinePlanetEngine(),
+            sunrise_sunset=PendingSunriseSunsetEngine(),
+            tamil_calendar=PendingTamilCalendarEngine(),
+            daily_timings=PendingDailyTimingsEngine(),
+            validation=StructuralValidationEngine(core),
+        )
+
     def calculate_daily_bundle(
         self,
         target_date: date,
@@ -119,7 +146,7 @@ class PureVakyaEngine:
         return DailyVakyaPanchangamBundle(
             date_ist=target_date,
             location=location,
-            engine_version=PHASE_B1_ENGINE_VERSION,
+            engine_version=PHASE_B2_ENGINE_VERSION,
             tamil_calendar=tamil_date,
             sunrise_sunset=sr_ss,
             tithi=tithi,

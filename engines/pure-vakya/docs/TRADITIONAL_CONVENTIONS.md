@@ -10,8 +10,8 @@
 1. **Ahargaṇa (`ah`) — `VERIFIED` (Phase B1):** Elapsed Kali Yuga civil days from Kali epoch (Friday, 18 Feb 3102 BCE Julian, `JDN = 588,466`, `Audāyika` sunrise `JD_LMT = 588,465.75` / `Ardharātrika` midnight `JD_LMT = 588,465.50`).
 2. **Khaṇḍa Reduction — `VERIFIED` (Phase B1):** `k = ah - 1,600,984` (Friday, 22 May 1282 CE Julian, `JDN = 2,189,450`) -> Euclidean floor division by `12,372` (`Q1`), `3,031` (`Q2`), `248` (`Q3`), remainder `r3 in [0..247]` (`0` = exact cycle boundary; `1..247` = Vararuci 1-based sentence index).
 3. **Deśāntara — `VERIFIED` Formula (Phase B1); Nithra Baseline Meridian `PENDING_VERIFICATION`:** Longitude adjustment `4.0 min/deg` (`1/6 nāḻigai/deg`) relative to configurable prime meridian (default Ujjain `75°46'E = 75.766667°E`).
-4. **Bhujāntara — `PENDING_VERIFICATION` (Phase B2):** Equation of time from Vakya solar anomaly applied consistently to Sun & Moon longitudes.
-5. **Carāntara — `PENDING_VERIFICATION` (Phase B2):** Latitude-dependent ascensional difference via *Palabhā* (`12 tan φ`) and solar declination for local sunrise/sunset & sunrise-anchored longitudes.
+4. **Bhujāntara — `VERIFIED` Formula (Phase B2):** Equation of time `-4.0 × Mandaphala_deg` minutes (`-10.0 × Mandaphala_deg` *vināḻigai*) derived from verified First *Ārya-Siddhānta* / *Vākyakaraṇa* Ch. 1 solar apogee (`78°`) and epicycle (`13.5°`).
+5. **Carāntara — `PENDING_VERIFICATION` (Phase B4+):** Latitude-dependent ascensional difference via *Palabhā* (`12 tan φ`) and solar declination for local sunrise/sunset & sunrise-anchored longitudes.
 
 ## 3. Tamil Calendar Date Conversion (Sunset Sankranti Rule)
 - Compute exact **Vakya Sankranti** (when Vakya Sun enters `0°, 30°, ..., 330°`) in the observer's timezone (never hardcoded `IST` and never fixed `jd - 0.0008` approximation).

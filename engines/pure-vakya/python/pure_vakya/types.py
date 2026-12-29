@@ -95,6 +95,33 @@ class SolarState:
     daily_motion_deg: float
     rasi_code: int
     bhujantara_minutes: float
+    mean_longitude_deg: float = 0.0
+    manda_anomaly_deg: float = 0.0
+    mandaphala_deg: float = 0.0
+    bhujantara_vinazhigai: float = 0.0
+    bhujantara_days: float = 0.0
+    rasi_progress_deg: float = 0.0
+
+
+@dataclass(frozen=True)
+class RasiSolarDuration:
+    rasi_code: int
+    tamil_month_en: str
+    tamil_month_ta: str
+    duration_days: float
+    days: int
+    nazhigai: int
+    vinazhigai: int
+    entry_bhujantara_vinazhigai: float
+
+
+@dataclass(frozen=True)
+class SolarSankrantiResult:
+    rasi_code: int
+    target_longitude_deg: float
+    sankranti_kali_ahargana_days: float
+    sankranti_jd_utc: float
+    sankranti_utc_iso: str
 
 
 @dataclass(frozen=True)
