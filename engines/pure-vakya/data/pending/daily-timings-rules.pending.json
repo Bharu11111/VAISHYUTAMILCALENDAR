@@ -1,0 +1,92 @@
+{
+  "tableId": "tamil_traditional_daily_timings",
+  "schemaVersion": "1.0.0",
+  "provenance": {
+    "sourceReference": "Traditional Tamil Almanac Conventions (Gowri Panchangam / Pambu / Srirangam / Nithra verified weekday table)",
+    "edition": "Parabhava (2026-2027) & Plavanga (2027-2028) Verification",
+    "pageNumber": "Pending all-7-weekday verification (Thu & Sat verified from Nithra captures; Sun/Mon/Tue/Wed/Fri pending)",
+    "verificationStatus": "PENDING_VERIFICATION",
+    "independentTranscriptionConfirmation": {
+      "confirmed": false,
+      "primaryTranscriber": null,
+      "independentVerifier": null,
+      "verifiedAtUtc": null,
+      "checksumPassed": false,
+      "notes": "Phase A placeholder only; full 7-weekday matrix to be locked in Phase B after verification."
+    }
+  },
+  "weekdayTimings": [],
+  "amritadiYogaMatrix": {
+    "provenance": {
+      "sourceReference": "Traditional Tamil Amritadi Yoga 7x27 Weekday-Nakshatra Table",
+      "edition": "Pambu / Srirangam / Nithra Cross-Verified Reference",
+      "pageNumber": "Pending complete 189-cell independent check",
+      "verificationStatus": "PENDING_VERIFICATION",
+      "independentTranscriptionConfirmation": {
+        "confirmed": false,
+        "primaryTranscriber": null,
+        "independentVerifier": null,
+        "verifiedAtUtc": null,
+        "checksumPassed": false,
+        "notes": "Awaiting full 7x27 independent confirmation."
+      }
+    },
+    "entries": []
+  },
+  "nethiramRule": {
+    "sourceReference": "Traditional Tamil Nethiram (2/1/0 Eyes) Nakshatra Rule",
+    "edition": "Tamil Printed Vakya Almanac Convention",
+    "pageNumber": "Pending formal rule verification",
+    "verificationStatus": "PENDING_VERIFICATION",
+    "independentTranscriptionConfirmation": {
+      "confirmed": false,
+      "primaryTranscriber": null,
+      "independentVerifier": null,
+      "verifiedAtUtc": null,
+      "checksumPassed": false,
+      "notes": "Confirmed whole-day display convention from Nithra captures."
+    }
+  },
+  "jeevanRule": {
+    "sourceReference": "Traditional Tamil Jeevan (Full/Half/No Life) Tithi Rule",
+    "edition": "Tamil Printed Vakya Almanac Convention",
+    "pageNumber": "Pending formal rule verification",
+    "verificationStatus": "PENDING_VERIFICATION",
+    "independentTranscriptionConfirmation": {
+      "confirmed": false,
+      "primaryTranscriber": null,
+      "independentVerifier": null,
+      "verifiedAtUtc": null,
+      "checksumPassed": false,
+      "notes": "Confirmed whole-day display convention from Nithra captures."
+    }
+  },
+  "soolamParigaram": {
+    "sourceReference": "Traditional Tamil Soolam & Parigaram 7-Weekday Table",
+    "edition": "Tamil Printed Vakya Almanac Convention",
+    "pageNumber": "Pending formal rule verification",
+    "verificationStatus": "PENDING_VERIFICATION",
+    "independentTranscriptionConfirmation": {
+      "confirmed": false,
+      "primaryTranscriber": null,
+      "independentVerifier": null,
+      "verifiedAtUtc": null,
+      "checksumPassed": false,
+      "notes": "Saturday East/Curd verified from Nithra 02-01-2027 video."
+    }
+  },
+  "nokkuNaalRule": {
+    "sourceReference": "Traditional Tamil Mel/Keel/Sama Nokku Naal 27-Nakshatra Table",
+    "edition": "Tamil Printed Vakya Almanac Convention",
+    "pageNumber": "Pending formal rule verification",
+    "verificationStatus": "PENDING_VERIFICATION",
+    "independentTranscriptionConfirmation": {
+      "confirmed": false,
+      "primaryTranscriber": null,
+      "independentVerifier": null,
+      "verifiedAtUtc": null,
+      "checksumPassed": false,
+      "notes": "Swathi Sama Nokku verified from Nithra 02-01-2027 video."
+    }
+  }
+}

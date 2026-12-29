@@ -1,0 +1,195 @@
+{
+  "fixtureVersion": "1.0.0-phase-a",
+  "targetStandard": "TRADITIONAL_TAMIL_VAKYA_PANCHANGAM",
+  "location": {
+    "id": "chennai",
+    "nameEn": "Chennai, Tamil Nadu",
+    "nameTa": "சென்னை, தமிழ்நாடு",
+    "latitude": 13.0827,
+    "longitude": 80.2707,
+    "elevationM": 6.0,
+    "timezone": "Asia/Kolkata"
+  },
+  "tolerances": {
+    "tamilDateExactMatch": true,
+    "tithiEndMaxMinutes": 3,
+    "nakshatraEndMaxMinutes": 3,
+    "yogaEndMaxMinutes": 5,
+    "karanaEndMaxMinutes": 3,
+    "sunriseSunsetMaxMinutes": 2,
+    "pythonVsTypeScriptMaxSeconds": 1.0
+  },
+  "requiredFields15": [
+    "1_tamilDateAndMonth",
+    "2_tithiAndEndTime",
+    "3_nakshatraAndEndTime",
+    "4_yogamAndEndTime",
+    "5_karanamAndEndTime",
+    "6_rahuKalam",
+    "7_yamagandam",
+    "8_kuligai",
+    "9_nallaNeram",
+    "10_gowriNallaNeram",
+    "11_amirthaKalam",
+    "12_durmuhurtham",
+    "13_sunriseAndSunset",
+    "14_moonriseAndMoonset",
+    "15_rasiAndPlanetaryInfo"
+  ],
+  "dates": [
+    {
+      "dateIso": "2026-12-31",
+      "weekday": "Thursday",
+      "overallReferenceStatus": "PARTIALLY_VERIFIED_FROM_USER_CAPTURE",
+      "fields": {
+        "1_tamilDateAndMonth": { "status": "VERIFIED", "expected": "Parabhava Margazhi 16" },
+        "2_tithiAndEndTime": { "status": "VERIFIED", "expected": "Ashtami -> 18:21 -> Navami" },
+        "3_nakshatraAndEndTime": { "status": "VERIFIED", "expected": "Hastham -> 21:50 -> Chithirai" },
+        "4_yogamAndEndTime": { "status": "VERIFIED", "expected": "Sobhanam -> 17:27 -> Atigandam" },
+        "5_karanamAndEndTime": { "status": "VERIFIED", "expected": "Balava -> 06:40 -> Kaulava -> 18:21 -> Taitila" },
+        "6_rahuKalam": { "status": "VERIFIED", "expected": "01:30 PM – 03:00 PM" },
+        "7_yamagandam": { "status": "VERIFIED", "expected": { "day": "06:00 AM – 07:30 AM", "night": "10:30 PM – 12:00 AM" } },
+        "8_kuligai": { "status": "VERIFIED", "expected": "09:00 AM – 10:30 AM" },
+        "9_nallaNeram": { "status": "PENDING_VERIFICATION", "expected": null },
+        "10_gowriNallaNeram": { "status": "VERIFIED", "expected": { "morning": "—", "evening": "06:30 PM – 07:30 PM" } },
+        "11_amirthaKalam": { "status": "PENDING_VERIFICATION", "expected": null },
+        "12_durmuhurtham": { "status": "PENDING_VERIFICATION", "expected": null },
+        "13_sunriseAndSunset": { "status": "PARTIAL_VERIFIED", "expected": { "sunrise": "06:29 AM", "sunset": null } },
+        "14_moonriseAndMoonset": { "status": "PENDING_VERIFICATION", "expected": null },
+        "15_rasiAndPlanetaryInfo": { "status": "PARTIAL_VERIFIED", "expected": { "chandrashtamamNakshatra": "Sathayam -> 21:50 -> Poorattathi", "navagrahaRasis": null } }
+      }
+    },
+    {
+      "dateIso": "2027-01-02",
+      "weekday": "Saturday",
+      "overallReferenceStatus": "MOSTLY_VERIFIED_FROM_USER_CAPTURE",
+      "fields": {
+        "1_tamilDateAndMonth": { "status": "VERIFIED", "expected": "Parabhava Margazhi 18" },
+        "2_tithiAndEndTime": { "status": "VERIFIED", "expected": "Dashami -> 18:34 -> Ekadashi" },
+        "3_nakshatraAndEndTime": { "status": "VERIFIED", "expected": "Swathi -> 23:20 -> Visakam" },
+        "4_yogamAndEndTime": { "status": "VERIFIED", "expected": "Sukarmam -> 15:04 -> Dhriti" },
+        "5_karanamAndEndTime": { "status": "VERIFIED", "expected": "Vanija -> 06:23 -> Bhadra -> 18:34 -> Bava" },
+        "6_rahuKalam": { "status": "VERIFIED", "expected": "09:00 AM – 10:30 AM" },
+        "7_yamagandam": { "status": "VERIFIED", "expected": { "day": "01:30 PM – 03:00 PM", "night": "07:30 PM – 09:00 PM" } },
+        "8_kuligai": { "status": "VERIFIED", "expected": "06:00 AM – 07:30 AM" },
+        "9_nallaNeram": { "status": "VERIFIED", "expected": { "morning": "07:30 AM – 08:30 AM", "evening": "04:30 PM – 05:30 PM" } },
+        "10_gowriNallaNeram": { "status": "VERIFIED", "expected": { "morning": "10:30 AM – 11:30 AM", "evening": "09:30 PM – 10:30 PM" } },
+        "11_amirthaKalam": { "status": "PENDING_VERIFICATION", "expected": null },
+        "12_durmuhurtham": { "status": "PENDING_VERIFICATION", "expected": null },
+        "13_sunriseAndSunset": { "status": "PARTIAL_VERIFIED", "expected": { "sunrise": "06:30 AM", "sunset": null } },
+        "14_moonriseAndMoonset": { "status": "PENDING_VERIFICATION", "expected": null },
+        "15_rasiAndPlanetaryInfo": { "status": "PARTIAL_VERIFIED", "expected": { "chandrashtamamNakshatra": "Uthirattathi -> 23:20 -> Revathi", "navagrahaRasis": null } }
+      }
+    },
+    {
+      "dateIso": "2027-01-15",
+      "weekday": "Friday",
+      "overallReferenceStatus": "PENDING_VERIFICATION",
+      "fields": {
+        "1_tamilDateAndMonth": { "status": "FESTIVAL_CORROBORATED", "expected": "Parabhava Thai 1" },
+        "2_tithiAndEndTime": { "status": "PENDING_VERIFICATION", "expected": null },
+        "3_nakshatraAndEndTime": { "status": "PENDING_VERIFICATION", "expected": null },
+        "4_yogamAndEndTime": { "status": "PENDING_VERIFICATION", "expected": null },
+        "5_karanamAndEndTime": { "status": "PENDING_VERIFICATION", "expected": null },
+        "6_rahuKalam": { "status": "PENDING_VERIFICATION", "expected": null },
+        "7_yamagandam": { "status": "PENDING_VERIFICATION", "expected": null },
+        "8_kuligai": { "status": "PENDING_VERIFICATION", "expected": null },
+        "9_nallaNeram": { "status": "PENDING_VERIFICATION", "expected": null },
+        "10_gowriNallaNeram": { "status": "PENDING_VERIFICATION", "expected": null },
+        "11_amirthaKalam": { "status": "PENDING_VERIFICATION", "expected": null },
+        "12_durmuhurtham": { "status": "PENDING_VERIFICATION", "expected": null },
+        "13_sunriseAndSunset": { "status": "PENDING_VERIFICATION", "expected": null },
+        "14_moonriseAndMoonset": { "status": "PENDING_VERIFICATION", "expected": null },
+        "15_rasiAndPlanetaryInfo": { "status": "PENDING_VERIFICATION", "expected": null }
+      }
+    },
+    {
+      "dateIso": "2027-02-01",
+      "weekday": "Monday",
+      "overallReferenceStatus": "PENDING_VERIFICATION",
+      "fields": {
+        "1_tamilDateAndMonth": { "status": "PENDING_VERIFICATION", "expected": null },
+        "2_tithiAndEndTime": { "status": "PENDING_VERIFICATION", "expected": null },
+        "3_nakshatraAndEndTime": { "status": "PENDING_VERIFICATION", "expected": null },
+        "4_yogamAndEndTime": { "status": "PENDING_VERIFICATION", "expected": null },
+        "5_karanamAndEndTime": { "status": "PENDING_VERIFICATION", "expected": null },
+        "6_rahuKalam": { "status": "PENDING_VERIFICATION", "expected": null },
+        "7_yamagandam": { "status": "PENDING_VERIFICATION", "expected": null },
+        "8_kuligai": { "status": "PENDING_VERIFICATION", "expected": null },
+        "9_nallaNeram": { "status": "PENDING_VERIFICATION", "expected": null },
+        "10_gowriNallaNeram": { "status": "PENDING_VERIFICATION", "expected": null },
+        "11_amirthaKalam": { "status": "PENDING_VERIFICATION", "expected": null },
+        "12_durmuhurtham": { "status": "PENDING_VERIFICATION", "expected": null },
+        "13_sunriseAndSunset": { "status": "PENDING_VERIFICATION", "expected": null },
+        "14_moonriseAndMoonset": { "status": "PENDING_VERIFICATION", "expected": null },
+        "15_rasiAndPlanetaryInfo": { "status": "PENDING_VERIFICATION", "expected": null }
+      }
+    },
+    {
+      "dateIso": "2027-02-15",
+      "weekday": "Monday",
+      "overallReferenceStatus": "PENDING_VERIFICATION",
+      "fields": {
+        "1_tamilDateAndMonth": { "status": "PENDING_VERIFICATION", "expected": null },
+        "2_tithiAndEndTime": { "status": "PENDING_VERIFICATION", "expected": null },
+        "3_nakshatraAndEndTime": { "status": "PENDING_VERIFICATION", "expected": null },
+        "4_yogamAndEndTime": { "status": "PENDING_VERIFICATION", "expected": null },
+        "5_karanamAndEndTime": { "status": "PENDING_VERIFICATION", "expected": null },
+        "6_rahuKalam": { "status": "PENDING_VERIFICATION", "expected": null },
+        "7_yamagandam": { "status": "PENDING_VERIFICATION", "expected": null },
+        "8_kuligai": { "status": "PENDING_VERIFICATION", "expected": null },
+        "9_nallaNeram": { "status": "PENDING_VERIFICATION", "expected": null },
+        "10_gowriNallaNeram": { "status": "PENDING_VERIFICATION", "expected": null },
+        "11_amirthaKalam": { "status": "PENDING_VERIFICATION", "expected": null },
+        "12_durmuhurtham": { "status": "PENDING_VERIFICATION", "expected": null },
+        "13_sunriseAndSunset": { "status": "PENDING_VERIFICATION", "expected": null },
+        "14_moonriseAndMoonset": { "status": "PENDING_VERIFICATION", "expected": null },
+        "15_rasiAndPlanetaryInfo": { "status": "PENDING_VERIFICATION", "expected": null }
+      }
+    },
+    {
+      "dateIso": "2027-03-01",
+      "weekday": "Monday",
+      "overallReferenceStatus": "PENDING_VERIFICATION",
+      "fields": {
+        "1_tamilDateAndMonth": { "status": "PENDING_VERIFICATION", "expected": null },
+        "2_tithiAndEndTime": { "status": "PENDING_VERIFICATION", "expected": null },
+        "3_nakshatraAndEndTime": { "status": "PENDING_VERIFICATION", "expected": null },
+        "4_yogamAndEndTime": { "status": "PENDING_VERIFICATION", "expected": null },
+        "5_karanamAndEndTime": { "status": "PENDING_VERIFICATION", "expected": null },
+        "6_rahuKalam": { "status": "PENDING_VERIFICATION", "expected": null },
+        "7_yamagandam": { "status": "PENDING_VERIFICATION", "expected": null },
+        "8_kuligai": { "status": "PENDING_VERIFICATION", "expected": null },
+        "9_nallaNeram": { "status": "PENDING_VERIFICATION", "expected": null },
+        "10_gowriNallaNeram": { "status": "PENDING_VERIFICATION", "expected": null },
+        "11_amirthaKalam": { "status": "PENDING_VERIFICATION", "expected": null },
+        "12_durmuhurtham": { "status": "PENDING_VERIFICATION", "expected": null },
+        "13_sunriseAndSunset": { "status": "PENDING_VERIFICATION", "expected": null },
+        "14_moonriseAndMoonset": { "status": "PENDING_VERIFICATION", "expected": null },
+        "15_rasiAndPlanetaryInfo": { "status": "PENDING_VERIFICATION", "expected": null }
+      }
+    },
+    {
+      "dateIso": "2027-03-15",
+      "weekday": "Monday",
+      "overallReferenceStatus": "PENDING_VERIFICATION",
+      "fields": {
+        "1_tamilDateAndMonth": { "status": "FESTIVAL_CORROBORATED", "expected": "Parabhava Panguni 1" },
+        "2_tithiAndEndTime": { "status": "PENDING_VERIFICATION", "expected": null },
+        "3_nakshatraAndEndTime": { "status": "PENDING_VERIFICATION", "expected": null },
+        "4_yogamAndEndTime": { "status": "PENDING_VERIFICATION", "expected": null },
+        "5_karanamAndEndTime": { "status": "PENDING_VERIFICATION", "expected": null },
+        "6_rahuKalam": { "status": "PENDING_VERIFICATION", "expected": null },
+        "7_yamagandam": { "status": "PENDING_VERIFICATION", "expected": null },
+        "8_kuligai": { "status": "PENDING_VERIFICATION", "expected": null },
+        "9_nallaNeram": { "status": "PENDING_VERIFICATION", "expected": null },
+        "10_gowriNallaNeram": { "status": "PENDING_VERIFICATION", "expected": null },
+        "11_amirthaKalam": { "status": "PENDING_VERIFICATION", "expected": null },
+        "12_durmuhurtham": { "status": "PENDING_VERIFICATION", "expected": null },
+        "13_sunriseAndSunset": { "status": "PENDING_VERIFICATION", "expected": null },
+        "14_moonriseAndMoonset": { "status": "PENDING_VERIFICATION", "expected": null },
+        "15_rasiAndPlanetaryInfo": { "status": "PENDING_VERIFICATION", "expected": null }
+      }
+    }
+  ]
+}

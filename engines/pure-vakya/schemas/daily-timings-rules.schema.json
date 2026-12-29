@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vaishyutamilcalendar.in/schemas/pure-vakya/daily-timings-rules.schema.json",
+  "title": "Traditional Tamil Daily Timings & Auxiliary Panchangam Rules Schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tableId",
+    "schemaVersion",
+    "provenance",
+    "weekdayTimings",
+    "amritadiYogaMatrix",
+    "nethiramRule",
+    "jeevanRule",
+    "soolamParigaram",
+    "nokkuNaalRule"
+  ],
+  "properties": {
+    "tableId": { "const": "tamil_traditional_daily_timings" },
+    "schemaVersion": { "type": "string" },
+    "provenance": { "$ref": "common-provenance.schema.json#/$defs/provenanceRecord" },
+    "weekdayTimings": {
+      "type": "array",
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "weekdayIndex",
+          "weekdayEn",
+          "rahuKalam",
+          "yamagandamDay",
+          "yamagandamNight",
+          "kuligai",
+          "nallaNeramMorning",
+          "nallaNeramEvening",
+          "gowriNallaNeramMorning",
+          "gowriNallaNeramEvening",
+          "provenance"
+        ],
+        "properties": {
+          "weekdayIndex": { "type": "integer", "minimum": 0, "maximum": 6 },
+          "weekdayEn": { "type": "string" },
+          "rahuKalam": { "type": "string" },
+          "yamagandamDay": { "type": "string" },
+          "yamagandamNight": { "type": "string" },
+          "kuligai": { "type": "string" },
+          "nallaNeramMorning": { "type": "string" },
+          "nallaNeramEvening": { "type": "string" },
+          "gowriNallaNeramMorning": { "type": "string" },
+          "gowriNallaNeramEvening": { "type": "string" },
+          "provenance": { "$ref": "common-provenance.schema.json#/$defs/provenanceRecord" }
+        }
+      }
+    },
+    "amritadiYogaMatrix": {
+      "type": "object",
+      "required": ["provenance", "entries"],
+      "properties": {
+        "provenance": { "$ref": "common-provenance.schema.json#/$defs/provenanceRecord" },
+        "entries": { "type": "array" }
+      }
+    },
+    "nethiramRule": { "$ref": "common-provenance.schema.json#/$defs/provenanceRecord" },
+    "jeevanRule": { "$ref": "common-provenance.schema.json#/$defs/provenanceRecord" },
+    "soolamParigaram": { "$ref": "common-provenance.schema.json#/$defs/provenanceRecord" },
+    "nokkuNaalRule": { "$ref": "common-provenance.schema.json#/$defs/provenanceRecord" }
+  }
+}

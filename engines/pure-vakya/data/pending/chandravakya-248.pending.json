@@ -1,0 +1,46 @@
+{
+  "tableId": "vararuci_chandravakya_248",
+  "tableName": "Vararuci 248 Chandravakyas (Girnah sreyah ... Bhavet sukham)",
+  "schemaVersion": "1.0.0",
+  "expectedEntryCount": 248,
+  "symmetryChecksumRule": "V[n] + V[248 - n] == V[248] (mod 360 deg) for 1 <= n <= 247",
+  "provenance": {
+    "sourceReference": "Vararuci Candravakyani in Vakyakarana (c. 1282 CE)",
+    "edition": "T. S. Kuppanna Sastry & K. V. Sarma (Eds.), Kuppuswami Sastri Research Institute, Madras, 1962",
+    "pageNumber": "Appendices I-II (pending verified transcription from source scan/book)",
+    "verificationStatus": "PENDING_VERIFICATION",
+    "independentTranscriptionConfirmation": {
+      "confirmed": false,
+      "primaryTranscriber": null,
+      "independentVerifier": null,
+      "verifiedAtUtc": null,
+      "checksumPassed": false,
+      "notes": "Phase A placeholder only. Zero entries invented; awaiting verified transcription from KSRI 1962."
+    }
+  },
+  "epochConstants": {
+    "shodhyadina": null,
+    "cycle12372Days": null,
+    "cycle3031Days": null,
+    "cycle248Days": null,
+    "dhruvaArc": null,
+    "cycle12372Arc": null,
+    "cycle3031Arc": null,
+    "cycle248Arc": null,
+    "provenance": {
+      "sourceReference": "Vakyakarana Chapter 1 (Candra-anayana / Khanda Reduction)",
+      "edition": "T. S. Kuppanna Sastry & K. V. Sarma (Eds.), Kuppuswami Sastri Research Institute, Madras, 1962",
+      "pageNumber": "Chapter 1 (pending verbatim verse confirmation)",
+      "verificationStatus": "PENDING_VERIFICATION",
+      "independentTranscriptionConfirmation": {
+        "confirmed": false,
+        "primaryTranscriber": null,
+        "independentVerifier": null,
+        "verifiedAtUtc": null,
+        "checksumPassed": false,
+        "notes": "Constants withheld in Phase A until verbatim KSRI 1962 verse verification."
+      }
+    }
+  },
+  "entries": []
+}

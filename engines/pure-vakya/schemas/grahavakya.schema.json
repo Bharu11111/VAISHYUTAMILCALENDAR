@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vaishyutamilcalendar.in/schemas/pure-vakya/grahavakya.schema.json",
+  "title": "Vakyakarana Nine-Planet Grahavakya Tables Schema",
+  "description": "Schema for Vakyakarana Appendix III five-planet Mahavakyas (Kuja 570, Budha 528, Guru 231, Sukra 195, Sani 551 = 2,075 entries) plus Ch. 1 Mean Rahu/Ketu parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tableId",
+    "tableName",
+    "schemaVersion",
+    "provenance",
+    "starPlanets",
+    "lunarNodes"
+  ],
+  "properties": {
+    "tableId": { "const": "vakyakarana_grahavakya_nine_planets" },
+    "tableName": { "type": "string" },
+    "schemaVersion": { "type": "string" },
+    "provenance": { "$ref": "common-provenance.schema.json#/$defs/provenanceRecord" },
+    "starPlanets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["MA", "ME", "JU", "VE", "SA"],
+      "properties": {
+        "MA": { "$ref": "#/$defs/starPlanetTable" },
+        "ME": { "$ref": "#/$defs/starPlanetTable" },
+        "JU": { "$ref": "#/$defs/starPlanetTable" },
+        "VE": { "$ref": "#/$defs/starPlanetTable" },
+        "SA": { "$ref": "#/$defs/starPlanetTable" }
+      }
+    },
+    "lunarNodes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rahuDailyRetrogradeArcsec", "rahuEpochLongitudeDeg", "ketuOffsetDeg", "provenance"],
+      "properties": {
+        "rahuDailyRetrogradeArcsec": { "type": ["number", "null"] },
+        "rahuEpochLongitudeDeg": { "type": ["number", "null"] },
+        "ketuOffsetDeg": { "const": 180.0 },
+        "provenance": { "$ref": "common-provenance.schema.json#/$defs/provenanceRecord" }
+      }
+    }
+  },
+  "$defs": {
+    "starPlanetTable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "planetCode",
+        "sanskritName",
+        "tamilName",
+        "expectedVakyaCount",
+        "synodicCycleDays",
+        "provenance",
+        "entries"
+      ],
+      "properties": {
+        "planetCode": { "enum": ["MA", "ME", "JU", "VE", "SA"] },
+        "sanskritName": { "type": "string" },
+        "tamilName": { "type": "string" },
+        "expectedVakyaCount": { "enum": [570, 528, 231, 195, 551] },
+        "synodicCycleDays": { "type": ["number", "null"] },
+        "provenance": { "$ref": "common-provenance.schema.json#/$defs/provenanceRecord" },
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["index", "katapayadiPhraseIast", "elapsedDays", "longitude", "provenance"],
+            "properties": {
+              "index": { "type": "integer", "minimum": 1 },
+              "katapayadiPhraseIast": { "type": "string", "minLength": 2 },
+              "elapsedDays": { "type": "number", "minimum": 0 },
+              "longitude": { "$ref": "common-provenance.schema.json#/$defs/rasiDms" },
+              "provenance": { "$ref": "common-provenance.schema.json#/$defs/provenanceRecord" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

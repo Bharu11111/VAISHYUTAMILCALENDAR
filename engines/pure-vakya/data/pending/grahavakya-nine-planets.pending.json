@@ -1,0 +1,150 @@
+{
+  "tableId": "vakyakarana_grahavakya_nine_planets",
+  "tableName": "Vakyakarana Nine-Planet Grahavakya Tables (Kuja, Budha, Guru, Sukra, Sani + Rahu/Ketu)",
+  "schemaVersion": "1.0.0",
+  "provenance": {
+    "sourceReference": "Vakyakarana Appendix III (Kujadi-pancagraha-mahavakyani) & Chapter 1 (Rahu)",
+    "edition": "T. S. Kuppanna Sastry & K. V. Sarma (Eds.), Kuppuswami Sastri Research Institute, Madras, 1962",
+    "pageNumber": "Appendix III, pp. 135-249; Chapter 1",
+    "verificationStatus": "PENDING_VERIFICATION",
+    "independentTranscriptionConfirmation": {
+      "confirmed": false,
+      "primaryTranscriber": null,
+      "independentVerifier": null,
+      "verifiedAtUtc": null,
+      "checksumPassed": false,
+      "notes": "Phase A placeholder only. Zero of the 2,075 planetary sentences invented."
+    }
+  },
+  "starPlanets": {
+    "MA": {
+      "planetCode": "MA",
+      "sanskritName": "Kuja (Mangala)",
+      "tamilName": "செவ்வாய்",
+      "expectedVakyaCount": 570,
+      "synodicCycleDays": null,
+      "provenance": {
+        "sourceReference": "Vakyakarana Appendix III (Kuja Mahavakyas)",
+        "edition": "KSRI Madras, 1962",
+        "pageNumber": "Appendix III (pp. 135-249, exact sub-pages pending verification)",
+        "verificationStatus": "PENDING_VERIFICATION",
+        "independentTranscriptionConfirmation": {
+          "confirmed": false,
+          "primaryTranscriber": null,
+          "independentVerifier": null,
+          "verifiedAtUtc": null,
+          "checksumPassed": false,
+          "notes": "Awaiting verified transcription of all 570 Kuja sentences."
+        }
+      },
+      "entries": []
+    },
+    "ME": {
+      "planetCode": "ME",
+      "sanskritName": "Budha",
+      "tamilName": "புதன்",
+      "expectedVakyaCount": 528,
+      "synodicCycleDays": null,
+      "provenance": {
+        "sourceReference": "Vakyakarana Appendix III (Budha Mahavakyas)",
+        "edition": "KSRI Madras, 1962",
+        "pageNumber": "Appendix III (pp. 135-249, exact sub-pages pending verification)",
+        "verificationStatus": "PENDING_VERIFICATION",
+        "independentTranscriptionConfirmation": {
+          "confirmed": false,
+          "primaryTranscriber": null,
+          "independentVerifier": null,
+          "verifiedAtUtc": null,
+          "checksumPassed": false,
+          "notes": "Awaiting verified transcription of all 528 Budha sentences."
+        }
+      },
+      "entries": []
+    },
+    "JU": {
+      "planetCode": "JU",
+      "sanskritName": "Guru (Brihaspati)",
+      "tamilName": "குரு",
+      "expectedVakyaCount": 231,
+      "synodicCycleDays": null,
+      "provenance": {
+        "sourceReference": "Vakyakarana Appendix III (Guru Mahavakyas)",
+        "edition": "KSRI Madras, 1962",
+        "pageNumber": "Appendix III (pp. 135-249, exact sub-pages pending verification)",
+        "verificationStatus": "PENDING_VERIFICATION",
+        "independentTranscriptionConfirmation": {
+          "confirmed": false,
+          "primaryTranscriber": null,
+          "independentVerifier": null,
+          "verifiedAtUtc": null,
+          "checksumPassed": false,
+          "notes": "Awaiting verified transcription of all 231 Guru sentences."
+        }
+      },
+      "entries": []
+    },
+    "VE": {
+      "planetCode": "VE",
+      "sanskritName": "Sukra",
+      "tamilName": "சுக்கிரன்",
+      "expectedVakyaCount": 195,
+      "synodicCycleDays": null,
+      "provenance": {
+        "sourceReference": "Vakyakarana Appendix III (Sukra Mahavakyas)",
+        "edition": "KSRI Madras, 1962",
+        "pageNumber": "Appendix III (pp. 135-249, exact sub-pages pending verification)",
+        "verificationStatus": "PENDING_VERIFICATION",
+        "independentTranscriptionConfirmation": {
+          "confirmed": false,
+          "primaryTranscriber": null,
+          "independentVerifier": null,
+          "verifiedAtUtc": null,
+          "checksumPassed": false,
+          "notes": "Awaiting verified transcription of all 195 Sukra sentences."
+        }
+      },
+      "entries": []
+    },
+    "SA": {
+      "planetCode": "SA",
+      "sanskritName": "Sani",
+      "tamilName": "சனி",
+      "expectedVakyaCount": 551,
+      "synodicCycleDays": null,
+      "provenance": {
+        "sourceReference": "Vakyakarana Appendix III (Sani Mahavakyas)",
+        "edition": "KSRI Madras, 1962",
+        "pageNumber": "Appendix III (pp. 135-249, exact sub-pages pending verification)",
+        "verificationStatus": "PENDING_VERIFICATION",
+        "independentTranscriptionConfirmation": {
+          "confirmed": false,
+          "primaryTranscriber": null,
+          "independentVerifier": null,
+          "verifiedAtUtc": null,
+          "checksumPassed": false,
+          "notes": "Awaiting verified transcription of all 551 Sani sentences."
+        }
+      },
+      "entries": []
+    }
+  },
+  "lunarNodes": {
+    "rahuDailyRetrogradeArcsec": null,
+    "rahuEpochLongitudeDeg": null,
+    "ketuOffsetDeg": 180.0,
+    "provenance": {
+      "sourceReference": "Vakyakarana Chapter 1 (Rahu-anayana)",
+      "edition": "KSRI Madras, 1962",
+      "pageNumber": "Chapter 1 (pending verbatim verse verification)",
+      "verificationStatus": "PENDING_VERIFICATION",
+      "independentTranscriptionConfirmation": {
+        "confirmed": false,
+        "primaryTranscriber": null,
+        "independentVerifier": null,
+        "verifiedAtUtc": null,
+        "checksumPassed": false,
+        "notes": "Awaiting verified Rahu daily retrograde rate & epoch constant from KSRI 1962."
+      }
+    }
+  }
+}

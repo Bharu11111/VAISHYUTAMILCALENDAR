@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vaishyutamilcalendar.in/schemas/pure-vakya/chandravakya-248.schema.json",
+  "title": "Vararuci 248 Chandravakyas Table Schema",
+  "description": "Machine-readable schema for Vararuci's 248 traditional Tamil Chandravakyas (Girnah sreyah ... Bhavet sukham). Every entry requires full provenance and must satisfy the V[n] + V[248-n] = V[248] symmetry checksum once populated.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tableId",
+    "tableName",
+    "schemaVersion",
+    "expectedEntryCount",
+    "symmetryChecksumRule",
+    "provenance",
+    "epochConstants",
+    "entries"
+  ],
+  "properties": {
+    "tableId": { "const": "vararuci_chandravakya_248" },
+    "tableName": { "type": "string" },
+    "schemaVersion": { "type": "string" },
+    "expectedEntryCount": { "const": 248 },
+    "symmetryChecksumRule": { "type": "string" },
+    "provenance": { "$ref": "common-provenance.schema.json#/$defs/provenanceRecord" },
+    "epochConstants": {
+      "type": "object",
+      "required": [
+        "shodhyadina",
+        "cycle12372Days",
+        "cycle3031Days",
+        "cycle248Days",
+        "dhruvaArc",
+        "cycle12372Arc",
+        "cycle3031Arc",
+        "cycle248Arc",
+        "provenance"
+      ],
+      "properties": {
+        "shodhyadina": { "type": ["integer", "null"] },
+        "cycle12372Days": { "type": ["integer", "null"] },
+        "cycle3031Days": { "type": ["integer", "null"] },
+        "cycle248Days": { "type": ["integer", "null"] },
+        "dhruvaArc": { "oneOf": [{ "$ref": "common-provenance.schema.json#/$defs/rasiDms" }, { "type": "null" }] },
+        "cycle12372Arc": { "oneOf": [{ "$ref": "common-provenance.schema.json#/$defs/rasiDms" }, { "type": "null" }] },
+        "cycle3031Arc": { "oneOf": [{ "$ref": "common-provenance.schema.json#/$defs/rasiDms" }, { "type": "null" }] },
+        "cycle248Arc": { "oneOf": [{ "$ref": "common-provenance.schema.json#/$defs/rasiDms" }, { "type": "null" }] },
+        "provenance": { "$ref": "common-provenance.schema.json#/$defs/provenanceRecord" }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "maxItems": 248,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "index",
+          "katapayadiPhraseIast",
+          "value",
+          "decimalDegrees",
+          "provenance"
+        ],
+        "properties": {
+          "index": { "type": "integer", "minimum": 1, "maximum": 248 },
+          "katapayadiPhraseIast": { "type": "string", "minLength": 2 },
+          "katapayadiPhraseDevanagari": { "type": ["string", "null"] },
+          "value": { "$ref": "common-provenance.schema.json#/$defs/rasiDms" },
+          "decimalDegrees": { "type": "number", "minimum": 0, "exclusiveMaximum": 360 },
+          "provenance": { "$ref": "common-provenance.schema.json#/$defs/provenanceRecord" }
+        }
+      }
+    }
+  }
+}

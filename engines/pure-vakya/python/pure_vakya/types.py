@@ -1,0 +1,221 @@
+"""Canonical domain types, provenance records, and strict verification exceptions
+for Vaishu's Pure Vakya Panchangam Engine (Phase A — Interfaces & Schemas only).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import date, datetime
+from enum import Enum
+from typing import Dict, List, Literal, Optional
+
+
+class VerificationStatus(str, Enum):
+    PENDING_VERIFICATION = "PENDING_VERIFICATION"
+    TRANSCRIBED_UNVERIFIED = "TRANSCRIBED_UNVERIFIED"
+    CHECKSUM_VERIFIED = "CHECKSUM_VERIFIED"
+    INDEPENDENTLY_CONFIRMED = "INDEPENDENTLY_CONFIRMED"
+
+
+class PendingVerificationError(RuntimeError):
+    """Raised whenever a calculation requires traditional Vakya tables or formulas
+    that have not yet been independently transcribed, checksummed, and approved.
+    """
+
+    def __init__(self, component: str, reason: str) -> None:
+        self.component = component
+        self.reason = reason
+        super().__init__(f"[{component}] PENDING_VERIFICATION: {reason}")
+
+
+@dataclass(frozen=True)
+class IndependentTranscriptionConfirmation:
+    confirmed: bool
+    primary_transcriber: Optional[str]
+    independent_verifier: Optional[str]
+    verified_at_utc: Optional[str]
+    checksum_passed: bool
+    notes: str = ""
+
+
+@dataclass(frozen=True)
+class ProvenanceRecord:
+    source_reference: str
+    edition: str
+    page_number: str
+    verification_status: VerificationStatus
+    independent_transcription_confirmation: IndependentTranscriptionConfirmation
+
+
+@dataclass(frozen=True)
+class ObserverLocation:
+    location_id: str
+    name_en: str
+    name_ta: str
+    latitude: float
+    longitude: float
+    elevation_m: float = 0.0
+    timezone: str = "Asia/Kolkata"
+
+
+@dataclass(frozen=True)
+class BilingualText:
+    ta: str
+    en: str
+
+
+@dataclass(frozen=True)
+class AharganaSnapshot:
+    civil_date: date
+    local_time_iso: str
+    kali_ahargana_days: float
+    khanda_remainder_days: float
+    q1_12372: int
+    q2_3031: int
+    q3_248: int
+    chandravakya_index: int
+    desantara_minutes: float
+
+
+@dataclass(frozen=True)
+class SolarState:
+    sidereal_longitude_deg: float
+    daily_motion_deg: float
+    rasi_code: int
+    bhujantara_minutes: float
+
+
+@dataclass(frozen=True)
+class LunarState:
+    sidereal_longitude_deg: float
+    daily_motion_deg: float
+    rasi_code: int
+    nakshatra_code: int
+    chandravakya_index: int
+
+
+@dataclass(frozen=True)
+class LimbSegment:
+    code: int
+    name: BilingualText
+    starts_at_ist: Optional[datetime]
+    ends_at_ist: Optional[datetime]
+
+
+@dataclass(frozen=True)
+class TithiDayResult:
+    sunrise_tithi_code: int
+    paksha: Literal["SHUKLA", "KRISHNA"]
+    segments: List[LimbSegment]
+
+
+@dataclass(frozen=True)
+class NakshatraDayResult:
+    sunrise_nakshatra_code: int
+    segments: List[LimbSegment]
+    chandrashtamam_nakshatra_segments: List[LimbSegment]
+    chandrashtamam_rasi_code: int
+
+
+@dataclass(frozen=True)
+class YogaDayResult:
+    sunrise_yoga_code: int
+    segments: List[LimbSegment]
+
+
+@dataclass(frozen=True)
+class KaranaDayResult:
+    sunrise_karana_code: int
+    segments: List[LimbSegment]
+
+
+PlanetCode = Literal["SU", "MO", "MA", "ME", "JU", "VE", "SA", "RA", "KE"]
+
+
+@dataclass(frozen=True)
+class PlanetPosition:
+    planet_code: PlanetCode
+    sidereal_longitude_deg: float
+    rasi_code: int
+    nakshatra_code: int
+    nakshatra_pada: int
+    is_retrograde: bool
+    source_table_id: str
+
+
+@dataclass(frozen=True)
+class NinePlanetDayResult:
+    reference_time_ist: datetime
+    positions: Dict[PlanetCode, PlanetPosition]
+
+
+@dataclass(frozen=True)
+class SunriseSunsetResult:
+    sunrise_ist: datetime
+    sunset_ist: datetime
+    dinardha_nazhigai: float
+    carantara_minutes: float
+    bhujantara_minutes: float
+    desantara_minutes: float
+
+
+@dataclass(frozen=True)
+class TamilCalendarDateResult:
+    gregorian_date: date
+    tamil_year_index: int
+    tamil_year: BilingualText
+    tamil_month_id: int
+    tamil_month: BilingualText
+    tamil_day: int
+    sankranti_ist: datetime
+    is_month_start: bool
+
+
+@dataclass(frozen=True)
+class DailyTimingsResult:
+    rahu_kalam: str
+    yamagandam_day: str
+    yamagandam_night: str
+    kuligai: str
+    nalla_neram_morning: str
+    nalla_neram_evening: str
+    gowri_nalla_neram_morning: str
+    gowri_nalla_neram_evening: str
+    amirtha_kalam: Optional[str]
+    durmuhurtham: Optional[str]
+    amritadi_yoga_segments: List[LimbSegment]
+    nethiram: BilingualText
+    jeevan: BilingualText
+    soolam: BilingualText
+    parigaram: BilingualText
+    nokku_naal: BilingualText
+
+
+@dataclass(frozen=True)
+class ValidationIssue:
+    severity: Literal["ERROR", "WARNING", "INFO"]
+    component: str
+    code: str
+    message: str
+
+
+@dataclass(frozen=True)
+class ValidationReport:
+    passed: bool
+    checked_at_utc: str
+    issues: List[ValidationIssue] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class DailyVakyaPanchangamBundle:
+    date_ist: date
+    location: ObserverLocation
+    engine_version: str
+    tamil_calendar: TamilCalendarDateResult
+    sunrise_sunset: SunriseSunsetResult
+    tithi: TithiDayResult
+    nakshatra: NakshatraDayResult
+    yoga: YogaDayResult
+    karana: KaranaDayResult
+    nine_planets: NinePlanetDayResult
+    daily_timings: DailyTimingsResult

@@ -1,0 +1,196 @@
+/**
+ * Canonical TypeScript domain types, provenance records, and strict verification
+ * exceptions mirroring `engines/pure-vakya/python/pure_vakya/types.py`.
+ *
+ * Phase A — Interfaces & Schemas ONLY. Zero astronomical formulas implemented.
+ */
+
+export type VerificationStatus =
+  | 'PENDING_VERIFICATION'
+  | 'TRANSCRIBED_UNVERIFIED'
+  | 'CHECKSUM_VERIFIED'
+  | 'INDEPENDENTLY_CONFIRMED';
+
+export class PendingVerificationError extends Error {
+  public readonly component: string;
+  public readonly reason: string;
+
+  constructor(component: string, reason: string) {
+    super(`[${component}] PENDING_VERIFICATION: ${reason}`);
+    this.name = 'PendingVerificationError';
+    this.component = component;
+    this.reason = reason;
+  }
+}
+
+export interface IndependentTranscriptionConfirmation {
+  confirmed: boolean;
+  primaryTranscriber: string | null;
+  independentVerifier: string | null;
+  verifiedAtUtc: string | null;
+  checksumPassed: boolean;
+  notes: string;
+}
+
+export interface ProvenanceRecord {
+  sourceReference: string;
+  edition: string;
+  pageNumber: string;
+  verificationStatus: VerificationStatus;
+  independentTranscriptionConfirmation: IndependentTranscriptionConfirmation;
+}
+
+export interface ObserverLocation {
+  locationId: string;
+  nameEn: string;
+  nameTa: string;
+  latitude: number;
+  longitude: number;
+  elevationM?: number;
+  timezone?: string;
+}
+
+export interface BilingualText {
+  ta: string;
+  en: string;
+}
+
+export interface AharganaSnapshot {
+  civilDateIso: string;
+  localTimeIso: string;
+  kaliAharganaDays: number;
+  khandaRemainderDays: number;
+  q1_12372: number;
+  q2_3031: number;
+  q3_248: number;
+  chandravakyaIndex: number;
+  desantaraMinutes: number;
+}
+
+export interface SolarState {
+  siderealLongitudeDeg: number;
+  dailyMotionDeg: number;
+  rasiCode: number;
+  bhujantaraMinutes: number;
+}
+
+export interface LunarState {
+  siderealLongitudeDeg: number;
+  dailyMotionDeg: number;
+  rasiCode: number;
+  nakshatraCode: number;
+  chandravakyaIndex: number;
+}
+
+export interface LimbSegment {
+  code: number;
+  name: BilingualText;
+  startsAtIst: string | null;
+  endsAtIst: string | null;
+}
+
+export interface TithiDayResult {
+  sunriseTithiCode: number;
+  paksha: 'SHUKLA' | 'KRISHNA';
+  segments: LimbSegment[];
+}
+
+export interface NakshatraDayResult {
+  sunriseNakshatraCode: number;
+  segments: LimbSegment[];
+  chandrashtamamNakshatraSegments: LimbSegment[];
+  chandrashtamamRasiCode: number;
+}
+
+export interface YogaDayResult {
+  sunriseYogaCode: number;
+  segments: LimbSegment[];
+}
+
+export interface KaranaDayResult {
+  sunriseKaranaCode: number;
+  segments: LimbSegment[];
+}
+
+export type PlanetCode = 'SU' | 'MO' | 'MA' | 'ME' | 'JU' | 'VE' | 'SA' | 'RA' | 'KE';
+
+export interface PlanetPosition {
+  planetCode: PlanetCode;
+  siderealLongitudeDeg: number;
+  rasiCode: number;
+  nakshatraCode: number;
+  nakshatraPada: number;
+  isRetrograde: boolean;
+  sourceTableId: string;
+}
+
+export interface NinePlanetDayResult {
+  referenceTimeIst: string;
+  positions: Record<PlanetCode, PlanetPosition>;
+}
+
+export interface SunriseSunsetResult {
+  sunriseIst: string;
+  sunsetIst: string;
+  dinardhaNazhigai: number;
+  carantaraMinutes: number;
+  bhujantaraMinutes: number;
+  desantaraMinutes: number;
+}
+
+export interface TamilCalendarDateResult {
+  gregorianDateIso: string;
+  tamilYearIndex: number;
+  tamilYear: BilingualText;
+  tamilMonthId: number;
+  tamilMonth: BilingualText;
+  tamilDay: number;
+  sankrantiIst: string;
+  isMonthStart: boolean;
+}
+
+export interface DailyTimingsResult {
+  rahuKalam: string;
+  yamagandamDay: string;
+  yamagandamNight: string;
+  kuligai: string;
+  nallaNeramMorning: string;
+  nallaNeramEvening: string;
+  gowriNallaNeramMorning: string;
+  gowriNallaNeramEvening: string;
+  amirthaKalam: string | null;
+  durmuhurtham: string | null;
+  amritadiYogaSegments: LimbSegment[];
+  nethiram: BilingualText;
+  jeevan: BilingualText;
+  soolam: BilingualText;
+  parigaram: BilingualText;
+  nokkuNaal: BilingualText;
+}
+
+export interface ValidationIssue {
+  severity: 'ERROR' | 'WARNING' | 'INFO';
+  component: string;
+  code: string;
+  message: string;
+}
+
+export interface ValidationReport {
+  passed: boolean;
+  checkedAtUtc: string;
+  issues: ValidationIssue[];
+}
+
+export interface DailyVakyaPanchangamBundle {
+  dateIst: string;
+  location: ObserverLocation;
+  engineVersion: string;
+  tamilCalendar: TamilCalendarDateResult;
+  sunriseSunset: SunriseSunsetResult;
+  tithi: TithiDayResult;
+  nakshatra: NakshatraDayResult;
+  yoga: YogaDayResult;
+  karana: KaranaDayResult;
+  ninePlanets: NinePlanetDayResult;
+  dailyTimings: DailyTimingsResult;
+}

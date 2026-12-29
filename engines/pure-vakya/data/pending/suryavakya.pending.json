@@ -1,0 +1,24 @@
+{
+  "tableId": "vakyakarana_suryavakya_ch1",
+  "tableName": "Vakyakarana Chapter 1 Suryavakya, 12 Saura Masas & Bhujantara Table",
+  "schemaVersion": "1.0.0",
+  "expectedRasiCount": 12,
+  "provenance": {
+    "sourceReference": "Vakyakarana Chapter 1 (Surya-anayana, Saura-masa durations & Bhujantara)",
+    "edition": "T. S. Kuppanna Sastry & K. V. Sarma (Eds.), Kuppuswami Sastri Research Institute, Madras, 1962",
+    "pageNumber": "Chapter 1 (pending verbatim transcription from source scan/book)",
+    "verificationStatus": "PENDING_VERIFICATION",
+    "independentTranscriptionConfirmation": {
+      "confirmed": false,
+      "primaryTranscriber": null,
+      "independentVerifier": null,
+      "verifiedAtUtc": null,
+      "checksumPassed": false,
+      "notes": "Phase A placeholder only. Zero synthetic Suryavakya entries created."
+    }
+  },
+  "siderealYearDuration": null,
+  "rasiDurations": [],
+  "bhujantaraShifts": [],
+  "mandaTable": []
+}

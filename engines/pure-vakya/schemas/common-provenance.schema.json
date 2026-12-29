@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vaishyutamilcalendar.in/schemas/pure-vakya/common-provenance.schema.json",
+  "title": "Pure Vakya Mandatory Provenance & Verification Metadata Schema",
+  "type": "object",
+  "$defs": {
+    "verificationStatus": {
+      "type": "string",
+      "enum": [
+        "PENDING_VERIFICATION",
+        "TRANSCRIBED_UNVERIFIED",
+        "CHECKSUM_VERIFIED",
+        "INDEPENDENTLY_CONFIRMED"
+      ]
+    },
+    "independentTranscriptionConfirmation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "confirmed",
+        "primaryTranscriber",
+        "independentVerifier",
+        "verifiedAtUtc",
+        "checksumPassed",
+        "notes"
+      ],
+      "properties": {
+        "confirmed": { "type": "boolean" },
+        "primaryTranscriber": { "type": ["string", "null"] },
+        "independentVerifier": { "type": ["string", "null"] },
+        "verifiedAtUtc": { "type": ["string", "null"], "format": "date-time" },
+        "checksumPassed": { "type": "boolean" },
+        "notes": { "type": "string" }
+      }
+    },
+    "provenanceRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceReference",
+        "edition",
+        "pageNumber",
+        "verificationStatus",
+        "independentTranscriptionConfirmation"
+      ],
+      "properties": {
+        "sourceReference": { "type": "string", "minLength": 3 },
+        "edition": { "type": "string", "minLength": 3 },
+        "pageNumber": { "type": "string", "minLength": 1 },
+        "verificationStatus": { "$ref": "#/$defs/verificationStatus" },
+        "independentTranscriptionConfirmation": {
+          "$ref": "#/$defs/independentTranscriptionConfirmation"
+        }
+      }
+    },
+    "rasiDms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rasi", "degrees", "minutes"],
+      "properties": {
+        "rasi": { "type": "integer", "minimum": 0, "maximum": 11 },
+        "degrees": { "type": "integer", "minimum": 0, "maximum": 29 },
+        "minutes": { "type": "integer", "minimum": 0, "maximum": 59 },
+        "seconds": { "type": "integer", "minimum": 0, "maximum": 59 }
+      }
+    },
+    "dayNazhigai": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["days", "nazhigai", "vinazhigai"],
+      "properties": {
+        "days": { "type": "integer", "minimum": 0 },
+        "nazhigai": { "type": "integer", "minimum": 0, "maximum": 59 },
+        "vinazhigai": { "type": "integer", "minimum": 0, "maximum": 59 },
+        "paravina": { "type": "integer", "minimum": 0, "maximum": 59 }
+      }
+    }
+  }
+}

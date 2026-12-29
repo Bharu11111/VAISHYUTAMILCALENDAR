@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vaishyutamilcalendar.in/schemas/pure-vakya/suryavakya.schema.json",
+  "title": "Vakyakarana Chapter 1 Suryavakya & Solar Motion Schema",
+  "description": "Schema for traditional Vakyakarana Chapter 1 solar Rasi durations (12 Saura Masas), solar Manda table, Sankranti constants, and Bhujantara shifts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tableId",
+    "tableName",
+    "schemaVersion",
+    "expectedRasiCount",
+    "provenance",
+    "siderealYearDuration",
+    "rasiDurations",
+    "bhujantaraShifts",
+    "mandaTable"
+  ],
+  "properties": {
+    "tableId": { "const": "vakyakarana_suryavakya_ch1" },
+    "tableName": { "type": "string" },
+    "schemaVersion": { "type": "string" },
+    "expectedRasiCount": { "const": 12 },
+    "provenance": { "$ref": "common-provenance.schema.json#/$defs/provenanceRecord" },
+    "siderealYearDuration": {
+      "oneOf": [
+        { "$ref": "common-provenance.schema.json#/$defs/dayNazhigai" },
+        { "type": "null" }
+      ]
+    },
+    "rasiDurations": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rasiCode", "tamilMonthEn", "tamilMonthTa", "duration", "provenance"],
+        "properties": {
+          "rasiCode": { "type": "integer", "minimum": 1, "maximum": 12 },
+          "tamilMonthEn": { "type": "string" },
+          "tamilMonthTa": { "type": "string" },
+          "duration": { "$ref": "common-provenance.schema.json#/$defs/dayNazhigai" },
+          "katapayadiPhraseIast": { "type": ["string", "null"] },
+          "provenance": { "$ref": "common-provenance.schema.json#/$defs/provenanceRecord" }
+        }
+      }
+    },
+    "bhujantaraShifts": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rasiCode", "shiftVinazhigai", "provenance"],
+        "properties": {
+          "rasiCode": { "type": "integer", "minimum": 1, "maximum": 12 },
+          "shiftVinazhigai": { "type": "number" },
+          "provenance": { "$ref": "common-provenance.schema.json#/$defs/provenanceRecord" }
+        }
+      }
+    },
+    "mandaTable": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["anomalyDeg", "equationArcmin", "provenance"],
+        "properties": {
+          "anomalyDeg": { "type": "number", "minimum": 0, "maximum": 360 },
+          "equationArcmin": { "type": "number" },
+          "provenance": { "$ref": "common-provenance.schema.json#/$defs/provenanceRecord" }
+        }
+      }
+    }
+  }
+}
