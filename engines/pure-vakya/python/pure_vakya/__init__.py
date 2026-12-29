@@ -1,4 +1,4 @@
-"""Vaishu Pure Vakya Panchangam Engine — Python Package (Phase B2: Ahargana & Solar Verified)."""
+"""Vaishu Pure Vakya Panchangam Engine — Python Package (Phase B3: Ahargana, Solar, Lunar & Limbs)."""
 
 from .ahargana import (
     CYCLE_248_DAYS,
@@ -31,10 +31,55 @@ from .ahargana import (
 )
 from .daily_timings import DailyTimingsEngine, PendingDailyTimingsEngine
 from .data_core import FileSystemVakyaDataCore, VakyaDataCore, parse_provenance
-from .karana import KaranaEngine, PendingKaranaEngine
-from .lunar import LunarEngine, PendingLunarEngine
-from .nakshatra import NakshatraEngine, PendingNakshatraEngine
-from .orchestrator import ENGINE_VERSION, PHASE_B1_ENGINE_VERSION, PHASE_B2_ENGINE_VERSION, PureVakyaEngine
+from .karana import (
+    KARANA_NAMES,
+    KARANA_SPAN_DEG,
+    KaranaEngine,
+    PendingKaranaEngine,
+    VakyakaranaKaranaEngine,
+    evaluate_karana_from_longitudes,
+    karana_bilingual_name,
+    karana_code_from_slot,
+)
+from .lunar import (
+    CIRCLE_ARCSEC,
+    MOON_DHRUVA_ARCSEC,
+    MOON_DHRUVA_DEG,
+    NAKSHATRA_SPAN_DEG,
+    PADA_SPAN_DEG,
+    Q1_ARC_12372_ARCSEC,
+    Q1_ARC_12372_DEG,
+    Q2_ARC_3031_ARCSEC,
+    Q2_ARC_3031_DEG,
+    Q3_ARC_248_ARCSEC,
+    Q3_ARC_248_DEG,
+    ChandravakyaTable,
+    LunarEngine,
+    PendingLunarEngine,
+    VakyakaranaLunarEngine,
+    compute_lunar_dhruva_base_arcsec,
+    compute_lunar_dhruva_base_deg,
+    decode_katapayadi_digits,
+    decode_katapayadi_rdm,
+    validate_chandravakya_entries,
+)
+from .nakshatra import (
+    NAKSHATRA_NAMES,
+    NakshatraEngine,
+    PendingNakshatraEngine,
+    VakyakaranaNakshatraEngine,
+    chandrashtamam_nakshatra_code,
+    evaluate_nakshatra_from_longitude,
+    nakshatra_bilingual_name,
+)
+from .orchestrator import (
+    ENGINE_VERSION,
+    PHASE_B1_ENGINE_VERSION,
+    PHASE_B2_ENGINE_VERSION,
+    PHASE_B3_ENGINE_VERSION,
+    PureVakyaEngine,
+    evaluate_instant_limbs,
+)
 from .planets import NinePlanetEngine, PendingNinePlanetEngine
 from .solar import (
     BHUJANTARA_MIN_PER_DEG,
@@ -58,15 +103,26 @@ from .solar import (
 )
 from .sunrise_sunset import PendingSunriseSunsetEngine, SunriseSunsetEngine
 from .tamil_calendar import PendingTamilCalendarEngine, TamilCalendarEngine
-from .tithi import PendingTithiEngine, TithiEngine
+from .tithi import (
+    TITHI_NAMES,
+    TITHI_SPAN_DEG,
+    PendingTithiEngine,
+    TithiEngine,
+    VakyakaranaTithiEngine,
+    evaluate_tithi_from_longitudes,
+    scan_civil_day_limb_segments,
+    tithi_bilingual_name,
+)
 from .types import (
     AharganaSnapshot,
     BilingualText,
     CalendarSystem,
+    ChandravakyaEntry,
     DailyTimingsResult,
     DailyVakyaPanchangamBundle,
     EpochConvention,
     IndependentTranscriptionConfirmation,
+    InstantLimbSnapshot,
     KaranaDayResult,
     LimbSegment,
     LunarState,
@@ -89,13 +145,23 @@ from .types import (
     YogaDayResult,
 )
 from .validation import StructuralValidationEngine, ValidationEngine
-from .yoga import PendingYogaEngine, YogaEngine
+from .yoga import (
+    YOGA_NAMES,
+    YOGA_SPAN_DEG,
+    PendingYogaEngine,
+    VakyakaranaYogaEngine,
+    YogaEngine,
+    evaluate_yoga_from_longitudes,
+    yoga_bilingual_name,
+)
 
 __all__ = [
     "ENGINE_VERSION",
     "PHASE_B1_ENGINE_VERSION",
     "PHASE_B2_ENGINE_VERSION",
+    "PHASE_B3_ENGINE_VERSION",
     "PureVakyaEngine",
+    "evaluate_instant_limbs",
     "VakyaDataCore",
     "FileSystemVakyaDataCore",
     "parse_provenance",
@@ -148,14 +214,56 @@ __all__ = [
     "SolarSankrantiResult",
     "LunarEngine",
     "PendingLunarEngine",
+    "VakyakaranaLunarEngine",
+    "ChandravakyaTable",
+    "ChandravakyaEntry",
+    "InstantLimbSnapshot",
+    "CIRCLE_ARCSEC",
+    "MOON_DHRUVA_ARCSEC",
+    "MOON_DHRUVA_DEG",
+    "Q1_ARC_12372_ARCSEC",
+    "Q1_ARC_12372_DEG",
+    "Q2_ARC_3031_ARCSEC",
+    "Q2_ARC_3031_DEG",
+    "Q3_ARC_248_ARCSEC",
+    "Q3_ARC_248_DEG",
+    "NAKSHATRA_SPAN_DEG",
+    "PADA_SPAN_DEG",
+    "decode_katapayadi_digits",
+    "decode_katapayadi_rdm",
+    "compute_lunar_dhruva_base_arcsec",
+    "compute_lunar_dhruva_base_deg",
+    "validate_chandravakya_entries",
     "TithiEngine",
     "PendingTithiEngine",
+    "VakyakaranaTithiEngine",
+    "TITHI_NAMES",
+    "TITHI_SPAN_DEG",
+    "tithi_bilingual_name",
+    "evaluate_tithi_from_longitudes",
+    "scan_civil_day_limb_segments",
     "NakshatraEngine",
     "PendingNakshatraEngine",
+    "VakyakaranaNakshatraEngine",
+    "NAKSHATRA_NAMES",
+    "nakshatra_bilingual_name",
+    "chandrashtamam_nakshatra_code",
+    "evaluate_nakshatra_from_longitude",
     "YogaEngine",
     "PendingYogaEngine",
+    "VakyakaranaYogaEngine",
+    "YOGA_NAMES",
+    "YOGA_SPAN_DEG",
+    "yoga_bilingual_name",
+    "evaluate_yoga_from_longitudes",
     "KaranaEngine",
     "PendingKaranaEngine",
+    "VakyakaranaKaranaEngine",
+    "KARANA_NAMES",
+    "KARANA_SPAN_DEG",
+    "karana_bilingual_name",
+    "karana_code_from_slot",
+    "evaluate_karana_from_longitudes",
     "NinePlanetEngine",
     "PendingNinePlanetEngine",
     "SunriseSunsetEngine",

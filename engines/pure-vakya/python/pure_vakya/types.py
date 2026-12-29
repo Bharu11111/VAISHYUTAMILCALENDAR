@@ -125,12 +125,45 @@ class SolarSankrantiResult:
 
 
 @dataclass(frozen=True)
+class ChandravakyaEntry:
+    index: int
+    rasi: int
+    degrees: int
+    minutes: int
+    decimal_degrees: float
+    katapayadi_phrase_iast: str = ""
+
+
+@dataclass(frozen=True)
 class LunarState:
     sidereal_longitude_deg: float
     daily_motion_deg: float
     rasi_code: int
     nakshatra_code: int
     chandravakya_index: int
+    nakshatra_pada: int = 1
+    dhruva_base_deg: float = 0.0
+    vakya_value_deg: float = 0.0
+    bhujantara_sunrise_shift_deg: float = 0.0
+    interpolation_fraction_days: float = 0.0
+    rasi_progress_deg: float = 0.0
+    nakshatra_progress_deg: float = 0.0
+
+
+@dataclass(frozen=True)
+class InstantLimbSnapshot:
+    tithi_code: int
+    tithi_paksha: Literal["SHUKLA", "KRISHNA"]
+    tithi_progress_deg: float
+    nakshatra_code: int
+    nakshatra_pada: int
+    nakshatra_progress_deg: float
+    chandrashtamam_nakshatra_code: int
+    yoga_code: int
+    yoga_progress_deg: float
+    karana_slot_index: int
+    karana_code: int
+    karana_progress_deg: float
 
 
 @dataclass(frozen=True)

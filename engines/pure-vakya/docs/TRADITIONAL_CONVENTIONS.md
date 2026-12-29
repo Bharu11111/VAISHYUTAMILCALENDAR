@@ -21,7 +21,7 @@
 - **Rahu Kalam, Yamagandam (Day & Night), Kuligai:** Fixed 1.5-hour `:00/:30` weekday table (verified exact match against Nithra `31-12-2026` & `02-01-2027`).
 - **Nalla Neram & Gowri Nalla Neram:** Fixed 1-hour `:30/:30` weekday table (verified exact match against Nithra `31-12-2026` & `02-01-2027`).
 - **Amritadi Yoga:** Split at **local Sunrise** (previous weekday + prevailing Nakshatra before sunrise; current weekday + prevailing Nakshatra after sunrise; transitions again at Nakshatra end time).
-- **Chandrashtamam:** 17th Nakshatra counting back from transit Moon's Nakshatra (`((nakCode + 10) % 27) + 1`), switching at the exact Nakshatra transition time.
+- **Chandrashtamam:** 17th-star rule (`((nakCode - 1 + 11) % 27) + 1` — verified against Nithra `31-12-2026` Hasta→Sathayam / Chithirai→Poorattathi and `02-01-2027` Swathi→Uthirattathi / Visakam→Revathi), switching at the exact Nakshatra transition time.
 - **Nethiram & Jeevan:** Reported as full-day Sunrise-anchored values (`இன்று முழுவதும் ...`).
 
 ## 5. Open Empirical Verification Items (Must Be Confirmed Before Locking Phase B Constants)

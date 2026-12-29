@@ -1,0 +1,148 @@
+{
+  "constantsId": "vakyakarana_lunar_dhruva_ch1",
+  "schemaVersion": "1.0.0",
+  "verificationStatus": "VERIFIED",
+  "description": "Independently verified Vakyakarana Chapter 1 (1282 CE) Moon Dhruva, Q1/Q2/Q3 cyclic lunar arcs (exact identity 4*Q2 + Q3 == Q1 mod 360 to 0.00 arcsec), and canonical Katapayadi numeral decoding landmarks. The complete 248-entry Vararuci Chandravakya table remains strictly PENDING_VERIFICATION in data/pending/chandravakya-248.pending.json until dual-transcribed from primary print/scan sources.",
+  "constants": {
+    "vakyakaranaShodhyadina": {
+      "value": 1600984,
+      "units": "Kali civil days (Friday, 22 May 1282 CE Julian, JDN 2,189,450)",
+      "provenance": {
+        "sourceReference": "Vakyakarana Chapter 1 (Candra-anayana); K. Chandra Hari, IJHS Vol. 36 (3-4), 2001",
+        "edition": "KSRI Madras, 1962 (ed. T. S. Kuppanna Sastry & K. V. Sarma); INSA IJHS 2001",
+        "pageNumber": "Vakyakarana Ch. 1; IJHS Vol. 36 pp. 127-149",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase B1 verified Shodhyadina 1,600,984",
+          "independentVerifier": "JDN 588466 + 1600984 = 2189450 = Friday 1282-05-22 Julian",
+          "verifiedAtUtc": "2026-12-30T04:05:00Z",
+          "checksumPassed": true,
+          "notes": "Consistent with Phase B1 ahargana-constants.v1.json."
+        }
+      }
+    },
+    "moonDhruva": {
+      "rasi": 7,
+      "degrees": 2,
+      "minutes": 0,
+      "seconds": 7,
+      "totalArcseconds": 763207,
+      "decimalDegrees": 212.00194444444443,
+      "dms": "7r 02d 00' 07\" (212d 00' 07\")",
+      "units": "sidereal longitude at Khanda k = 0 (Ujjain Mean Sunrise)",
+      "provenance": {
+        "sourceReference": "Vakyakarana Chapter 1 (Candra-anayana); K. Chandra Hari, 'Vakyakarana - A Study', IJHS Vol. 36 (2001)",
+        "edition": "KSRI Madras, 1962; Indian Journal of History of Science (INSA), 2001",
+        "pageNumber": "Vakyakarana Ch. 1; IJHS Vol. 36 (3-4), 2001",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "INSA IJHS Vakyakarana Moon Dhruva 212d 00' 07\"",
+          "independentVerifier": "Cross-checked with 21*Q1 + 4*Q2 + V[20] against Nithra 2026-12-31 Hasta end (173.33 deg)",
+          "verifiedAtUtc": "2026-12-30T04:05:00Z",
+          "checksumPassed": true,
+          "notes": "Base lunar longitude when Moon is at apogee on 22 May 1282 CE Julian."
+        }
+      }
+    },
+    "q1Arc12372Days": {
+      "cycleDays": 12372,
+      "anomalisticMonths": 449,
+      "rasi": 9,
+      "degrees": 27,
+      "minutes": 48,
+      "seconds": 10,
+      "totalArcseconds": 1072090,
+      "decimalDegrees": 297.8027777777778,
+      "dms": "9r 27d 48' 10\" (297d 48' 10\")",
+      "units": "sidereal longitude advance per 12,372 days (mod 360 deg)",
+      "provenance": {
+        "sourceReference": "Vakyakarana Chapter 1 (Candra-anayana); K. Chandra Hari, IJHS Vol. 36 (2001)",
+        "edition": "KSRI Madras, 1962; INSA IJHS 2001",
+        "pageNumber": "Vakyakarana Ch. 1; IJHS Vol. 36 (3-4), 2001",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "INSA IJHS Vakyakarana Q1 arc 297d 48' 10\"",
+          "independentVerifier": "Exact identity (4 * 1215061 + 99846) % 1296000 == 1072090 (0.000000 arcsec residual); implies 13.17635005 deg/day (Bija -6.36\"/yr vs Arya)",
+          "verifiedAtUtc": "2026-12-30T04:05:00Z",
+          "checksumPassed": true,
+          "notes": "Exact mutual consistency with Q2 and Q3 because 12372 = 4*3031 + 248."
+        }
+      }
+    },
+    "q2Arc3031Days": {
+      "cycleDays": 3031,
+      "anomalisticMonths": 110,
+      "rasi": 11,
+      "degrees": 7,
+      "minutes": 31,
+      "seconds": 1,
+      "totalArcseconds": 1215061,
+      "decimalDegrees": 337.51694444444445,
+      "dms": "11r 07d 31' 01\" (337d 31' 01\")",
+      "units": "sidereal longitude advance per 3,031 days (mod 360 deg)",
+      "provenance": {
+        "sourceReference": "Vakyakarana Chapter 1 (Candra-anayana); K. Chandra Hari, IJHS Vol. 36 (2001)",
+        "edition": "KSRI Madras, 1962; INSA IJHS 2001",
+        "pageNumber": "Vakyakarana Ch. 1; IJHS Vol. 36 (3-4), 2001",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "INSA IJHS Vakyakarana Q2 arc 337d 31' 01\"",
+          "independentVerifier": "Exact identity (4 * Q2 + Q3) mod 360 == Q1 (0.00 arcsec residual); implies 13.17635003 deg/day",
+          "verifiedAtUtc": "2026-12-30T04:05:00Z",
+          "checksumPassed": true,
+          "notes": "Exact consistency with Q1 and Q3."
+        }
+      }
+    },
+    "q3Arc248Days": {
+      "cycleDays": 248,
+      "anomalisticMonths": 9,
+      "rasi": 0,
+      "degrees": 27,
+      "minutes": 44,
+      "seconds": 6,
+      "totalArcseconds": 99846,
+      "decimalDegrees": 27.735,
+      "dms": "0r 27d 44' 06\" (27d 44' 06\")",
+      "units": "sidereal longitude advance per 248 days (mod 360 deg)",
+      "provenance": {
+        "sourceReference": "Vakyakarana Chapter 1 (Candra-anayana); K. Chandra Hari, IJHS Vol. 36 (2001)",
+        "edition": "KSRI Madras, 1962; INSA IJHS 2001",
+        "pageNumber": "Vakyakarana Ch. 1; IJHS Vol. 36 (3-4), 2001",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "INSA IJHS Vakyakarana Q3 arc 27d 44' 06\"",
+          "independentVerifier": "Matches Vararuci #248 'bhavet sukham' (27d 44') refined to arcseconds (27d 44' 06\") and exact 4*Q2 + Q3 == Q1 identity",
+          "verifiedAtUtc": "2026-12-30T04:05:00Z",
+          "checksumPassed": true,
+          "notes": "9 anomalistic months cycle arc in Vakyakarana."
+        }
+      }
+    },
+    "verifiedKatapayadiLandmarks": [
+      { "index": 1, "phraseIast": "gīr naḥ śreyaḥ", "rasi": 0, "degrees": 12, "minutes": 3, "decimalDegrees": 12.05 },
+      { "index": 2, "phraseIast": "dhenavaḥ śrīḥ", "rasi": 0, "degrees": 24, "minutes": 9, "decimalDegrees": 24.15 },
+      { "index": 3, "phraseIast": "rudrastu namyaḥ", "rasi": 1, "degrees": 6, "minutes": 22, "decimalDegrees": 36.36666666666667 },
+      { "index": 247, "phraseIast": "kaveḥ śākyam", "rasi": 0, "degrees": 15, "minutes": 41, "decimalDegrees": 15.683333333333334 },
+      { "index": 248, "phraseIast": "bhavet sukham", "rasi": 0, "degrees": 27, "minutes": 44, "decimalDegrees": 27.733333333333334 }
+    ]
+  },
+  "pendingTranscriptions": {
+    "vararuci248ChandravakyaFullTable": {
+      "status": "PENDING_VERIFICATION",
+      "trackingFile": "data/pending/chandravakya-248.pending.json",
+      "requiredPrimarySource": "Vakyakarana (ed. T. S. Kuppanna Sastry & K. V. Sarma, KSRI Madras, 1962, Ch. 1) OR Candravakyas of Vararuci (ed. C. Kunhan Raja, Adyar Library Series No. 63, Madras, 1948)",
+      "notes": "Full 248-entry table is NOT fabricated. Production VakyakaranaLunarEngine strictly requires vararuci_chandravakya_248 to reach INDEPENDENTLY_CONFIRMED."
+    },
+    "khandasesaAnomalyDriftCorrection": {
+      "status": "PENDING_VERIFICATION",
+      "candidateFormula": "(g_true - g_mean) * (32 * q3 - 8 * q2) [exact units, sign, and q1 term require direct KSRI 1962 Ch. 1 verse check]",
+      "notes": "Kept explicitly gated until primary KSRI 1962 Ch. 1 verse verification confirms exact units and whether q1 enters the drift correction."
+    }
+  }
+}

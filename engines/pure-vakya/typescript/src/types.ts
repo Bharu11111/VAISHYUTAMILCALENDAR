@@ -108,12 +108,43 @@ export interface SolarSankrantiResult {
   sankrantiUtcIso: string;
 }
 
+export interface ChandravakyaEntry {
+  index: number;
+  rasi: number;
+  degrees: number;
+  minutes: number;
+  decimalDegrees: number;
+  katapayadiPhraseIast?: string;
+}
+
 export interface LunarState {
   siderealLongitudeDeg: number;
   dailyMotionDeg: number;
   rasiCode: number;
   nakshatraCode: number;
   chandravakyaIndex: number;
+  nakshatraPada: number;
+  dhruvaBaseDeg: number;
+  vakyaValueDeg: number;
+  bhujantaraSunriseShiftDeg: number;
+  interpolationFractionDays: number;
+  rasiProgressDeg: number;
+  nakshatraProgressDeg: number;
+}
+
+export interface InstantLimbSnapshot {
+  tithiCode: number;
+  tithiPaksha: 'SHUKLA' | 'KRISHNA';
+  tithiProgressDeg: number;
+  nakshatraCode: number;
+  nakshatraPada: number;
+  nakshatraProgressDeg: number;
+  chandrashtamamNakshatraCode: number;
+  yogaCode: number;
+  yogaProgressDeg: number;
+  karanaSlotIndex: number;
+  karanaCode: number;
+  karanaProgressDeg: number;
 }
 
 export interface LimbSegment {
