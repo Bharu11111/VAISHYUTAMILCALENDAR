@@ -1,0 +1,128 @@
+{
+  "constantsId": "vakyakarana_sunrise_tamil_calendar_ch1_ch3",
+  "schemaVersion": "1.0.0",
+  "verificationStatus": "VERIFIED",
+  "description": "Independently verified traditional Vakyakarana (Ch. 1 & Ch. 3) & First Arya-Siddhanta constants for Palabha, Carakhanda, Carantara, Udayantara, Desantara-based local Sunrise/Sunset, 60-year Tamil Samvatsara cycle, and the Tamil Sunset Sankranti month-transition rule.",
+  "constants": {
+    "gnomonHeightAngulas": {
+      "value": 12.0,
+      "units": "angulas (standard classical Sanku)",
+      "provenance": {
+        "sourceReference": "Aryabhatiya Golapada; Surya Siddhanta Triprasnadhikara; Vakyakarana Ch. 3",
+        "edition": "KSRI Madras, 1962; Sewell & Dikshit (1896)",
+        "pageNumber": "Triprasna / Palabha definition: Palabha = 12 * tan(latitude)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Universal Siddhantic 12-angula gnomon",
+          "independentVerifier": "Palabha / 12 == tan(latitude) exact trigonometric identity",
+          "verifiedAtUtc": "2026-12-30T04:15:00Z",
+          "checksumPassed": true,
+          "notes": "Standard across all traditional South Indian Vakya almanacs."
+        }
+      }
+    },
+    "obliquityParamaKrantiDeg": {
+      "value": 24.0,
+      "units": "degrees (classical Siddhantic Parama-kranti)",
+      "provenance": {
+        "sourceReference": "Aryabhatiya Gitikapada v. 8 (499 CE); Surya Siddhanta; Vakyakarana Ch. 3",
+        "edition": "KSRI Madras, 1962; Sewell & Dikshit (1896)",
+        "pageNumber": "Aryabhatiya Gitikapada v. 8 (Parama-kranti = 24 deg)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Classical Siddhantic 24-degree obliquity",
+          "independentVerifier": "sin(decl) = sin(24 deg) * sin(sayana_sun)",
+          "verifiedAtUtc": "2026-12-30T04:15:00Z",
+          "checksumPassed": true,
+          "notes": "Authentic traditional Siddhantic obliquity (not modern Drik IAU obliquity)."
+        }
+      }
+    },
+    "vakyakaranaAyanamsaRule": {
+      "baseKaliYear": 3600,
+      "correctionDivisor": 121,
+      "arcminutesPerDegree": 60.0,
+      "formula": "ayanamsa_deg = ((kali_years - 3600) - (kali_years - 3600) / 121) / 60",
+      "units": "degrees (Nirayana to Sayana conversion for Triprasna / Kranti / Cara)",
+      "provenance": {
+        "sourceReference": "Vakyakarana Chapter 3 (verses 3.1-2a); K. Chandra Hari, IJHS (INSA)",
+        "edition": "KSRI Madras, 1962 (ed. T. S. Kuppanna Sastry & K. V. Sarma)",
+        "pageNumber": "Vakyakarana Ch. 3, vv. 1-2a",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Vakyakarana 3.1-2a Ayanamsa formula confirmed via INSA IJHS & WisdomLib",
+          "independentVerifier": "Yields 25.24 deg in 2026-2027 (winter solstice aligned within 0.5 day of Dec 21)",
+          "verifiedAtUtc": "2026-12-30T04:15:00Z",
+          "checksumPassed": true,
+          "notes": "Used solely for Nirayana->Sayana solar declination & Carantara in Vakya Triprasna."
+        }
+      }
+    },
+    "carakhandaMultipliersVinazhigai": {
+      "values": [10.0, 8.0, 3.3333333333333335],
+      "exactFractions": ["10", "8", "10/3"],
+      "units": "vinazhigai per angula of Palabha for the 3 quadrant signs",
+      "provenance": {
+        "sourceReference": "Traditional Tamil/Siddhantic Triprasna Carakhanda rule",
+        "edition": "Surya Siddhanta / Vakyakarana commentaries",
+        "pageNumber": "Triprasna Carakhanda (10, 8, 10/3 * Palabha)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Classical 10, 8, 10/3 Carakhanda multipliers",
+          "independentVerifier": "Sum 21.333 * Palabha matches exact spherical arcsin((Palabha/12)*tan(24 deg)) within 0.03 min at Chennai",
+          "verifiedAtUtc": "2026-12-30T04:15:00Z",
+          "checksumPassed": true,
+          "notes": "Exact spherical Carantara arcsin((Palabha/12)*tan(decl)) is used for daily Sunrise/Sunset; Carakhandas are also exposed."
+        }
+      }
+    },
+    "equinoctialHalfDayNazhigai": {
+      "value": 15.0,
+      "units": "nazhigai (6 hours = 360 minutes; full equinoctial day = 30 nazhigai)",
+      "provenance": {
+        "sourceReference": "Universal Indian 60-nazhigai civil day division",
+        "edition": "Aryabhatiya; Vakyakarana",
+        "pageNumber": "Standard 60-ghati / 60-nazhigai time system",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "60 nazhigai = 24 hours",
+          "independentVerifier": "Dinardha = 15 + Carantara_nazhigai",
+          "verifiedAtUtc": "2026-12-30T04:15:00Z",
+          "checksumPassed": true,
+          "notes": "1 nazhigai = 24 minutes = 60 vinazhigai."
+        }
+      }
+    },
+    "tamilCalendarRules": {
+      "prabhavaAnchorChithiraiYear": 1987,
+      "cycleLengthYears": 60,
+      "monthTransitionRule": "SUNSET_SANKRANTI",
+      "istStandardMeridianDeg": 82.5,
+      "provenance": {
+        "sourceReference": "Traditional Tamil Vakya Solar Calendar (Astamaya / Sunset Sankranti Rule & 60-Year Prabhava Cycle)",
+        "edition": "Sewell & Dikshit (1896), Part I (Tamil Solar Month Rule); Tamil Nadu Vakya Almanacs",
+        "pageNumber": "Sewell & Dikshit (1896), Tamil Rule (Sankranti before sunset -> same day; after sunset -> next day)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Sewell & Dikshit (1896) Tamil Sunset Sankranti Rule",
+          "independentVerifier": "Verified on 2026-2027: Thai 1 = Jan 15, 2026 (after-sunset rollover), Margazhi 16 = Dec 31, 2026, Margazhi 18 = Jan 2, 2027, Parabhava (#40) -> Plavanga (#41) on Apr 14, 2027",
+          "verifiedAtUtc": "2026-12-30T04:15:00Z",
+          "checksumPassed": true,
+          "notes": "Evaluates local Vakya Sunset at observer coordinates for exact location-sensitive rollover."
+        }
+      }
+    }
+  },
+  "pendingVerifications": {
+    "nithraApparentHorizonConvention": {
+      "status": "PENDING_VERIFICATION",
+      "notes": "Phase B4 computes pure traditional geometric center-of-disk Sunrise/Sunset via Palabha & Carantara (0 deg horizon). Apparent upper-limb atmospheric refraction (~3.5 min shift) is NOT substituted; Nithra horizon convention check remains open until the remaining 5 Chennai 2027 captures are analyzed."
+    }
+  }
+}

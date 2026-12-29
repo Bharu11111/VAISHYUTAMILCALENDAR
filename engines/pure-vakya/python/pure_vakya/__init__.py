@@ -1,4 +1,4 @@
-"""Vaishu Pure Vakya Panchangam Engine — Python Package (Phase B3: Ahargana, Solar, Lunar & Limbs)."""
+"""Vaishu Pure Vakya Panchangam Engine — Python Package (Phase B4: Sunrise, Sunset & Tamil Calendar)."""
 
 from .ahargana import (
     CYCLE_248_DAYS,
@@ -77,6 +77,7 @@ from .orchestrator import (
     PHASE_B1_ENGINE_VERSION,
     PHASE_B2_ENGINE_VERSION,
     PHASE_B3_ENGINE_VERSION,
+    PHASE_B4_ENGINE_VERSION,
     PureVakyaEngine,
     evaluate_instant_limbs,
 )
@@ -101,8 +102,32 @@ from .solar import (
     normalize_deg,
     signed_angle_diff_deg,
 )
-from .sunrise_sunset import PendingSunriseSunsetEngine, SunriseSunsetEngine
-from .tamil_calendar import PendingTamilCalendarEngine, TamilCalendarEngine
+from .sunrise_sunset import (
+    AYANAMSA_BASE_KALI_YEAR,
+    AYANAMSA_CORRECTION_DIVISOR,
+    EQUINOCTIAL_HALF_DAY_NAZHIGAI,
+    GNOMON_HEIGHT_ANGULAS,
+    IST_STANDARD_MERIDIAN_DEG,
+    PARAMA_KRANTI_OBLIQUITY_DEG,
+    PendingSunriseSunsetEngine,
+    SunriseSunsetEngine,
+    VakyakaranaSunriseSunsetEngine,
+    compute_carakhandas_vinazhigai,
+    compute_carantara,
+    compute_palabha,
+    compute_solar_declination_deg,
+    compute_udayantara_minutes,
+    compute_vakyakarana_ayanamsa_deg,
+)
+from .tamil_calendar import (
+    TAMIL_SAMVATSARA_PRABHAVA_ANCHOR_YEAR,
+    TAMIL_SAMVATSARAS_60,
+    PendingTamilCalendarEngine,
+    TamilCalendarEngine,
+    VakyakaranaTamilCalendarEngine,
+    get_tamil_month_bilingual,
+    get_tamil_samvatsara,
+)
 from .tithi import (
     TITHI_NAMES,
     TITHI_SPAN_DEG,
@@ -160,6 +185,7 @@ __all__ = [
     "PHASE_B1_ENGINE_VERSION",
     "PHASE_B2_ENGINE_VERSION",
     "PHASE_B3_ENGINE_VERSION",
+    "PHASE_B4_ENGINE_VERSION",
     "PureVakyaEngine",
     "evaluate_instant_limbs",
     "VakyaDataCore",
@@ -268,8 +294,26 @@ __all__ = [
     "PendingNinePlanetEngine",
     "SunriseSunsetEngine",
     "PendingSunriseSunsetEngine",
+    "VakyakaranaSunriseSunsetEngine",
+    "GNOMON_HEIGHT_ANGULAS",
+    "PARAMA_KRANTI_OBLIQUITY_DEG",
+    "AYANAMSA_BASE_KALI_YEAR",
+    "AYANAMSA_CORRECTION_DIVISOR",
+    "EQUINOCTIAL_HALF_DAY_NAZHIGAI",
+    "IST_STANDARD_MERIDIAN_DEG",
+    "compute_palabha",
+    "compute_carakhandas_vinazhigai",
+    "compute_vakyakarana_ayanamsa_deg",
+    "compute_solar_declination_deg",
+    "compute_carantara",
+    "compute_udayantara_minutes",
     "TamilCalendarEngine",
     "PendingTamilCalendarEngine",
+    "VakyakaranaTamilCalendarEngine",
+    "TAMIL_SAMVATSARA_PRABHAVA_ANCHOR_YEAR",
+    "TAMIL_SAMVATSARAS_60",
+    "get_tamil_samvatsara",
+    "get_tamil_month_bilingual",
     "DailyTimingsEngine",
     "PendingDailyTimingsEngine",
     "ValidationEngine",

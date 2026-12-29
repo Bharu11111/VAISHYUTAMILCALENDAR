@@ -229,6 +229,15 @@ class SunriseSunsetResult:
     carantara_minutes: float
     bhujantara_minutes: float
     desantara_minutes: float
+    palabha_angulas: float = 0.0
+    ayanamsa_deg: float = 0.0
+    sayana_sun_deg: float = 0.0
+    solar_declination_deg: float = 0.0
+    carantara_nazhigai: float = 0.0
+    carakhandas_vinazhigai: tuple[float, float, float] = (0.0, 0.0, 0.0)
+    udayantara_minutes: float = 0.0
+    local_meridian_offset_minutes: float = 0.0
+    day_duration_nazhigai: float = 30.0
 
 
 @dataclass(frozen=True)

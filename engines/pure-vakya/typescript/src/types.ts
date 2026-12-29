@@ -201,6 +201,15 @@ export interface SunriseSunsetResult {
   carantaraMinutes: number;
   bhujantaraMinutes: number;
   desantaraMinutes: number;
+  palabhaAngulas?: number;
+  ayanamsaDeg?: number;
+  sayanaSunDeg?: number;
+  solarDeclinationDeg?: number;
+  carantaraNazhigai?: number;
+  carakhandasVinazhigai?: readonly [number, number, number];
+  udayantaraMinutes?: number;
+  localMeridianOffsetMinutes?: number;
+  dayDurationNazhigai?: number;
 }
 
 export interface TamilCalendarDateResult {
