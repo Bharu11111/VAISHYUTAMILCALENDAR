@@ -151,6 +151,24 @@ export function mapApiCalendarDay(row: Record<string, unknown>): CalendarDayReco
   };
 }
 
+function fallbackNethiramFromNak(nakCode: number): BilingualText {
+  const rem = ((((nakCode || 1) - 1) % 9) + 9) % 9 + 1;
+  if (rem <= 3) return { ta: 'இரண்டு கண்', en: '2 Eyes (Full Vision)' };
+  if (rem <= 6) return { ta: 'ஒரு கண்', en: '1 Eye (Half Vision)' };
+  return { ta: 'கண் இல்லை', en: '0 Eyes (Blind Day)' };
+}
+
+function fallbackJeevanFromTithi(tithiCode: number): BilingualText {
+  const code = tithiCode || 1;
+  if (code === 27 || code === 28 || code === 29 || code === 30) {
+    return { ta: 'உயிரற்றவை', en: 'No Life (0 Jeevan)' };
+  }
+  if ([1, 8, 9, 23, 24, 25, 26].includes(code)) {
+    return { ta: 'அரை வாழ்க்கை', en: 'Half Life (1/2 Jeevan)' };
+  }
+  return { ta: 'முழு வாழ்க்கை', en: 'Full Life (1 Jeevan)' };
+}
+
 export function mapApiPanchangam(
   row: Record<string, unknown>,
   locationId: string,
@@ -228,10 +246,18 @@ export function mapApiPanchangam(
     amirthaKalam: typeof row.amirtha_kalam === 'string' && row.amirtha_kalam ? row.amirtha_kalam : undefined,
     amritadiYoga: asBilingual(row.amritadi_yoga),
     nextAmritadiYoga: row.next_amritadi_yoga ? asBilingual(row.next_amritadi_yoga) : undefined,
-    nethiram: row.nethiram ? asBilingual(row.nethiram) : undefined,
-    nextNethiram: row.next_nethiram ? asBilingual(row.next_nethiram) : undefined,
-    jeevan: row.jeevan ? asBilingual(row.jeevan) : undefined,
-    nextJeevan: row.next_jeevan ? asBilingual(row.next_jeevan) : undefined,
+    nethiram: row.nethiram
+      ? asBilingual(row.nethiram)
+      : fallbackNethiramFromNak(Number(row.nakshatra_code ?? 1)),
+    nextNethiram: row.next_nethiram
+      ? asBilingual(row.next_nethiram)
+      : fallbackNethiramFromNak(Number(row.next_nakshatra_code ?? ((Number(row.nakshatra_code ?? 1) % 27) + 1))),
+    jeevan: row.jeevan
+      ? asBilingual(row.jeevan)
+      : fallbackJeevanFromTithi(Number(row.tithi_code ?? 1)),
+    nextJeevan: row.next_jeevan
+      ? asBilingual(row.next_jeevan)
+      : fallbackJeevanFromTithi(Number(row.next_tithi_code ?? ((Number(row.tithi_code ?? 1) % 30) + 1))),
     soolam: row.soolam ? asBilingual(row.soolam) : undefined,
     parigaram: row.parigaram ? asBilingual(row.parigaram) : undefined,
     nokkuNaal: row.nokku_naal ? asBilingual(row.nokku_naal) : undefined,

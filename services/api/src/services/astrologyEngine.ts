@@ -24,6 +24,7 @@ export interface AstrologyEngineClient {
     timezone?: string;
     ayanamsaType?: 'LAHIRI_CHITRAPAKSHA' | 'TRUE_CHITRA' | 'KP' | 'RAMAN';
     lunarNodeMode?: 'TRUE_NODE' | 'MEAN_NODE';
+    calculationMethod?: 'VAKYA' | 'THIRUKANITHAM';
   }): Promise<Record<string, unknown>>;
   calculateDailyGochara(payload: {
     dateIst: string;

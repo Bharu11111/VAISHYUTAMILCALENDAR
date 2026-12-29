@@ -464,6 +464,7 @@ export function registerPublicCalendarRoutes(
             longitude: resolvedLoc.longitude,
             elevationM: resolvedLoc.elevationM,
             timezone: resolvedLoc.timezone,
+            calculationMethod: 'VAKYA',
           });
           const mapped = enginePanchangamToApiRow(computed, resolvedLoc.id);
           cacheSet(livePanchangamCache, cacheKey, mapped, 1500);
