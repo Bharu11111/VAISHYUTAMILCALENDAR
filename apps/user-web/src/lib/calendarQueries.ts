@@ -695,7 +695,9 @@ export function useRasiPalanQuery(
       };
     },
     staleTime: 60_000,
-    retry: 0,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+    retry: 1,
   });
 }
 
@@ -780,6 +782,8 @@ export function useNakshatraPalanQuery(
       };
     },
     staleTime: 60_000,
-    retry: 0,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+    retry: 1,
   });
 }

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { DatabaseClient } from '../db/pool.js';
 import type { AstrologyEngineClient } from '../services/astrologyEngine.js';
 import { computeIsoWeekKey } from '../services/predictionOrchestrator.js';
-import { getRollingWindowContext } from '../services/rollingScheduler.js';
+import { getRollingWindowContext, runDailyCurrentWeekJob } from '../services/rollingScheduler.js';
 import { AppError, isoDateSchema, ok, parseOrThrow, todayIstDate } from '../utils/http.js';
 
 const PERIOD_UNAVAILABLE_MESSAGE = {
@@ -173,7 +173,21 @@ export function registerPublicAstrologyRoutes(
     }
     sql += ` ORDER BY h.rasi_code ASC`;
 
-    const res = await db.query(sql, params);
+    let res = await db.query(sql, params);
+    // Zero-gap IST midnight self-healing: if today's daily predictions are missing (e.g. 12:00:01 AM on new week),
+    // run advisory-locked idempotent daily generation once and re-query (never duplicates existing records).
+    if (res.rows.length === 0 && query.period === 'daily' && engine) {
+      try {
+        await runDailyCurrentWeekJob(db, engine, {
+          referenceDateIst: effectiveKey,
+          triggerSource: 'SCHEDULER',
+          autoPublish: true,
+        });
+        res = await db.query(sql, params);
+      } catch (err) {
+        req.log.error({ err, effectiveKey }, 'Self-healing daily Rasi Palan generation failed');
+      }
+    }
     return ok({
       period: query.period,
       periodKey: effectiveKey,
@@ -229,7 +243,19 @@ export function registerPublicAstrologyRoutes(
     }
     sql += ` ORDER BY n.nakshatra_code ASC`;
 
-    const res = await db.query(sql, params);
+    let res = await db.query(sql, params);
+    if (res.rows.length === 0 && query.period === 'daily' && engine) {
+      try {
+        await runDailyCurrentWeekJob(db, engine, {
+          referenceDateIst: effectiveKey,
+          triggerSource: 'SCHEDULER',
+          autoPublish: true,
+        });
+        res = await db.query(sql, params);
+      } catch (err) {
+        req.log.error({ err, effectiveKey }, 'Self-healing daily Nakshatra Palan generation failed');
+      }
+    }
     return ok({
       period: query.period,
       periodKey: effectiveKey,

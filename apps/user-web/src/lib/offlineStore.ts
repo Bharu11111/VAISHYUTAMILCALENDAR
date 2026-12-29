@@ -17,8 +17,8 @@ import type { HoroscopePeriod, LocationInfo } from '@mithra/types';
 const POLLACHI_LON = 77.0087;
 const CACHE_PREFIX = 'vaishyu_offline_v1::';
 const MAX_CACHE_ENTRIES = 80;
-const ONLINE_READ_TIMEOUT_MS = 2800;
-const UNREACHABLE_COOLDOWN_MS = 30_000;
+const ONLINE_READ_TIMEOUT_MS = 4500;
+const UNREACHABLE_COOLDOWN_MS = 15_000;
 
 // ============================================================================
 // REACTIVE OFFLINE STATUS TRACKER + SMART CIRCUIT BREAKER

@@ -1433,12 +1433,24 @@ export async function retryRollingMaintenanceRun(
 
 // ── OPTIONAL IN-PROCESS AUTOMATIC SCHEDULER (IST-AWARE, ADVISORY-LOCKED) ────
 
+function msUntilNextMidnightIst(nowMs = Date.now()): number {
+  const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const istNow = nowMs + IST_OFFSET_MS;
+  const msSinceIstMidnight = ((istNow % DAY_MS) + DAY_MS) % DAY_MS;
+  // Trigger 5 seconds after 00:00:00 IST so the new IST calendar date is strictly active
+  return Math.max(5_000, DAY_MS - msSinceIstMidnight + 5_000);
+}
+
 export function startLocalRollingScheduler(
   db: DatabaseClient,
   engine: AstrologyEngineClient,
   log: { info: (obj: unknown, msg?: string) => void; error: (obj: unknown, msg?: string) => void }
 ): () => void {
   let lastDailyCheckedDate = '';
+  let midnightTimer: ReturnType<typeof setTimeout> | null = null;
+  let stopped = false;
+
   const tick = async () => {
     try {
       // Always run lightweight idempotent astrologer subscription & placement expiry sweep
@@ -1449,23 +1461,64 @@ export function startLocalRollingScheduler(
 
       const today = todayIstDate();
       if (today === lastDailyCheckedDate) return;
-      lastDailyCheckedDate = today;
-      await runDailyCurrentWeekJob(db, engine, { referenceDateIst: today, triggerSource: 'SCHEDULER' });
+
+      // Ensure current Mon-Sun IST daily predictions (12 Rasis + 27 Nakshatras) are published.
+      // Advisory-locked & idempotent: never creates duplicates, never overwrites existing published rows.
+      const dailyRes = await runDailyCurrentWeekJob(db, engine, {
+        referenceDateIst: today,
+        triggerSource: 'SCHEDULER',
+        autoPublish: true,
+      });
+
+      // On first day of a new year/month or week boundary, idempotently ensure current year weekly/monthly/yearly exist
+      const currentYearNum = Number(today.slice(0, 4));
+      if (today.endsWith('-01-01') || today.endsWith('-04-14')) {
+        await runYearlyRollingJob(db, engine, {
+          referenceDateIst: today,
+          triggerSource: 'SCHEDULER',
+          autoPublish: true,
+          onlyYears: [currentYearNum, currentYearNum + 1],
+        }).catch((err) => log.error({ err, today }, 'Yearly rolling check failed'));
+      }
+      if (today.endsWith('-01')) {
+        await runMonthlyRollingJob(db, engine, {
+          referenceDateIst: today,
+          triggerSource: 'SCHEDULER',
+          autoPublish: true,
+          onlyYears: [currentYearNum, currentYearNum + 1],
+        }).catch((err) => log.error({ err, today }, 'Monthly rolling check failed'));
+      }
+
       await runValidationHealthAuditJob(db, engine, { referenceDateIst: today, triggerSource: 'SCHEDULER' });
-      log.info({ today }, 'Automatic IST rolling daily check & health audit completed');
+      if (dailyRes.status === 'COMPLETED') {
+        lastDailyCheckedDate = today;
+      }
+      log.info({ today, status: dailyRes.status, generated: dailyRes.itemsGenerated }, 'Automatic IST midnight daily publishing & health audit completed');
     } catch (err) {
       log.error({ err }, 'Automatic IST rolling scheduler tick failed');
     }
   };
 
+  const scheduleNextMidnightIst = () => {
+    if (stopped) return;
+    const delayMs = msUntilNextMidnightIst();
+    midnightTimer = setTimeout(() => {
+      void tick().finally(() => scheduleNextMidnightIst());
+    }, delayMs);
+    midnightTimer.unref?.();
+  };
+
   // Run an initial idempotent IST check shortly after boot (e.g. after PM2 restart on VPS),
-  // then check every 15 minutes; advisory locks + lastDailyCheckedDate prevent duplicate work.
-  const startupTimer = setTimeout(() => void tick(), 20_000);
+  // align an exact 00:00:05 IST midnight trigger, and keep a 10-minute safety check.
+  const startupTimer = setTimeout(() => void tick(), 15_000);
   startupTimer.unref?.();
-  const timer = setInterval(() => void tick(), 15 * 60_000);
+  scheduleNextMidnightIst();
+  const timer = setInterval(() => void tick(), 10 * 60_000);
   timer.unref?.();
   return () => {
+    stopped = true;
     clearTimeout(startupTimer);
+    if (midnightTimer) clearTimeout(midnightTimer);
     clearInterval(timer);
   };
 }

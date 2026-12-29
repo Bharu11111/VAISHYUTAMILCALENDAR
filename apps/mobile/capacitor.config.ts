@@ -4,14 +4,14 @@ const config = {
   appName: 'Vaishyu Tamil Calendar',
   webDir: '../user-web/dist',
   server: {
-    // Local Wi-Fi debug testing uses 'http' so WebView (http://localhost) can call LAN HTTP API without Mixed Content block.
-    // Switch back to 'https' before building Play Store production release against https://api.vaishyutamilcalendar.in.
-    androidScheme: 'http',
-    cleartext: true,
+    // Production HTTPS origin (https://localhost) matches api.vaishyutamilcalendar.in & analytics CORS allowlist.
+    // Ensures live Rasi Palan, Festivals, Calendar & FCM token registration work identically on Website and Android App.
+    androidScheme: 'https',
+    cleartext: false,
   },
   android: {
     backgroundColor: '#0A311F',
-    allowMixedContent: true,
+    allowMixedContent: false,
   },
   plugins: {
     PushNotifications: {

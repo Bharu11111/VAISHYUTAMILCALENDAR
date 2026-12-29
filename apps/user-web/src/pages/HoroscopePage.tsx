@@ -96,11 +96,15 @@ export function HoroscopePage() {
       if (document.visibilityState === 'visible') refreshToday();
     };
     window.addEventListener('focus', refreshToday);
+    window.addEventListener('online', refreshToday);
     document.addEventListener('visibilitychange', onVisibility);
+    document.addEventListener('resume', refreshToday);
     const timer = setInterval(refreshToday, 60_000);
     return () => {
       window.removeEventListener('focus', refreshToday);
+      window.removeEventListener('online', refreshToday);
       document.removeEventListener('visibilitychange', onVisibility);
+      document.removeEventListener('resume', refreshToday);
       clearInterval(timer);
     };
   }, []);
