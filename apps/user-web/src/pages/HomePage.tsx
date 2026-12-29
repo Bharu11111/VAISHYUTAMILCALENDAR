@@ -22,6 +22,7 @@ import { useUserStore } from '../store/useUserStore';
 import { GoldenZodiacEmblem, WESTERN_RASI_NAMES } from '../components/GoldenZodiacEmblem';
 import { OtherServicesSection } from '../components/OtherServicesSection';
 import { HomeAstrologerPlacementSlot } from '../components/HomeAstrologerPlacementSlot';
+import { MithraLocalAdSlot } from '../components/ads';
 import { useCalendarDayBundle, useFestivalsQuery } from '../lib/calendarQueries';
 
 const ENGLISH_MONTHS_TA = [
@@ -757,6 +758,9 @@ export function HomePage() {
       {/* Dynamic Admin-Managed Home Page Top Astrologer Placement Slot (renders only when active) */}
       <HomeAstrologerPlacementSlot slot="HOME_TOP" />
 
+      {/* VAISHYU ADS MANAGER — Home Top Live Slot (renders only when an active ad exists) */}
+      <MithraLocalAdSlot webPlacementKey="HOME_TOP" androidPlacementKey="MOBILE_APP_HOME" />
+
       {/* ====================================================================
           SECTION 3: இதர சேவைகள் (OTHER SERVICES — Dynamic Admin-Managed 2-Col Grid)
          ==================================================================== */}
@@ -764,6 +768,9 @@ export function HomePage() {
 
       {/* Dynamic Admin-Managed Home Page Middle Astrologer Placement Slot */}
       <HomeAstrologerPlacementSlot slot="HOME_MIDDLE" />
+
+      {/* VAISHYU ADS MANAGER — Home Middle Live Slot */}
+      <MithraLocalAdSlot webPlacementKey="HOME_MIDDLE" androidPlacementKey="MOBILE_APP_CONTENT" />
 
       {/* ====================================================================
           SECTION 4: 12 ராசி பலன்கள் (12 ROYAL RASI CARDS)
@@ -860,6 +867,9 @@ export function HomePage() {
 
       {/* Dynamic Admin-Managed Home Page Bottom Astrologer Placement Slot */}
       <HomeAstrologerPlacementSlot slot="HOME_BOTTOM" />
+
+      {/* VAISHYU ADS MANAGER — Home Bottom Live Slot */}
+      <MithraLocalAdSlot webPlacementKey="HOME_BOTTOM" androidPlacementKey="MOBILE_APP_BOTTOM" />
 
       {/* ====================================================================
           SECTION 4: வரும் பண்டிகைகள் (Deep Emerald Frame + Lamp + Countdown)

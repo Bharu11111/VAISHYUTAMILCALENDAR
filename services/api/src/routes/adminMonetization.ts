@@ -265,7 +265,21 @@ export function registerAdminMonetizationRoutes(
     return ok(updated);
   });
 
-  // 3. First-Party Mithra Ads Manager (Full CRUD with Granular RBAC)
+  // 3. First-Party VAISHYU ADS MANAGER (Full PostgreSQL CRUD, Binary Image Upload, Responsive Formats & 7 Statuses)
+  const DEFAULT_DIRECT_ADVERTISER_ID = '00000000-0000-4000-a000-000000000001';
+  const AD_FORMATS = ['SQUARE', 'DESKTOP_BANNER', 'MOBILE_BANNER', 'MEDIUM_RECTANGLE', 'AUTO_RESPONSIVE'] as const;
+  const AD_STATUSES = ['DRAFT', 'PENDING', 'PENDING_APPROVAL', 'PUBLISHED', 'ACTIVE', 'PAUSED', 'EXPIRED', 'COMPLETED', 'REJECTED'] as const;
+
+  const detectRecommendedAdFormat = (w: number, h: number): (typeof AD_FORMATS)[number] => {
+    if (w <= 0 || h <= 0) return 'SQUARE';
+    const ratio = w / h;
+    if (ratio >= 0.85 && ratio <= 1.18) return 'SQUARE';
+    if (ratio >= 1.1 && ratio <= 1.4 && w <= 600) return 'MEDIUM_RECTANGLE';
+    if (w >= 700 && ratio >= 4.0) return 'DESKTOP_BANNER';
+    if (w <= 640 && ratio >= 2.4) return 'MOBILE_BANNER';
+    return 'AUTO_RESPONSIVE';
+  };
+
   app.get('/api/v1/admin/mithra-ads/overview', { preHandler: guards.requireMithraAdsPermission('view_ad_reports') }, async () => {
     const today = todayIstDate();
     const [counts, todayEvents] = await Promise.all([
@@ -273,10 +287,10 @@ export function registerAdminMonetizationRoutes(
         `SELECT
            (SELECT COUNT(*)::int FROM mithra_advertisers) AS total_advertisers,
            COUNT(*)::int AS total_campaigns,
-           COUNT(*) FILTER (WHERE status = 'ACTIVE')::int AS active_campaigns,
-           COUNT(*) FILTER (WHERE status = 'PENDING_APPROVAL')::int AS pending_approval,
+           COUNT(*) FILTER (WHERE status IN ('ACTIVE', 'PUBLISHED') AND start_date_ist <= $1::date AND end_date_ist >= $1::date)::int AS active_campaigns,
+           COUNT(*) FILTER (WHERE status IN ('PENDING', 'PENDING_APPROVAL'))::int AS pending_approval,
            COUNT(*) FILTER (WHERE status = 'PAUSED')::int AS paused_campaigns,
-           COUNT(*) FILTER (WHERE status = 'COMPLETED' OR end_date_ist < $1::date)::int AS expired_campaigns
+           COUNT(*) FILTER (WHERE status IN ('EXPIRED', 'COMPLETED') OR end_date_ist < $1::date)::int AS expired_campaigns
          FROM mithra_ad_campaigns`,
         [today]
       ),
@@ -291,6 +305,103 @@ export function registerAdminMonetizationRoutes(
       ),
     ]);
     return ok({ dateIst: today, summary: counts.rows[0], todayPerformance: todayEvents.rows[0] });
+  });
+
+  app.get('/api/v1/admin/mithra-ads/placements', { preHandler: guards.requireMithraAdsPermission('view_ad_reports') }, async () => {
+    const res = await db.query(`SELECT * FROM mithra_ad_placements ORDER BY placement_key ASC`);
+    return ok(res.rows);
+  });
+
+  app.get('/api/v1/admin/mithra-ads/creatives', { preHandler: guards.requireMithraAdsPermission('view_ad_reports') }, async () => {
+    const res = await db.query(
+      `SELECT id, title, file_name, public_url, mime_type, file_size_bytes, width_px, height_px, variant, ad_format, created_at
+       FROM mithra_ad_creatives
+       ORDER BY created_at DESC
+       LIMIT 200`
+    );
+    return ok(res.rows);
+  });
+
+  app.post(
+    '/api/v1/admin/mithra-ads/creatives/upload',
+    { preHandler: guards.requireMithraAdsPermission('create_ads'), bodyLimit: 8 * 1024 * 1024 },
+    async (req, reply) => {
+    const body = parseOrThrow(
+      z.object({
+        title: z.string().trim().min(1).max(160),
+        fileName: z.string().trim().min(1).max(180).default('banner.png'),
+        mimeType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
+        base64Data: z.string().min(20),
+        widthPx: z.coerce.number().int().min(32).max(6000).default(1080),
+        heightPx: z.coerce.number().int().min(32).max(6000).default(1080),
+        adFormat: z.enum(AD_FORMATS).optional(),
+        variant: z.enum(['DESKTOP', 'MOBILE', 'UNIVERSAL']).default('UNIVERSAL'),
+      }),
+      req.body
+    );
+
+    const cleanB64 = body.base64Data.includes(',') ? body.base64Data.split(',')[1] : body.base64Data;
+    const buffer = Buffer.from(cleanB64, 'base64');
+    if (buffer.length === 0 || buffer.length > 5 * 1024 * 1024) {
+      throw new AppError(400, 'INVALID_IMAGE_SIZE', 'Image must be between 1 byte and 5 MB.');
+    }
+    const cryptoMod = await import('node:crypto');
+    const sha256 = cryptoMod.createHash('sha256').update(buffer).digest('hex');
+    const newId = cryptoMod.randomUUID();
+    const detectedFormat = body.adFormat ?? detectRecommendedAdFormat(body.widthPx, body.heightPx);
+    const gcsPath = `vaishyu-ads/${newId}-${body.fileName.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+    const publicUrl = `/api/v1/ads/mithra/media/${newId}`;
+
+    const res = await db.query<{
+      id: string;
+      title: string;
+      file_name: string;
+      public_url: string;
+      mime_type: string;
+      file_size_bytes: number;
+      width_px: number;
+      height_px: number;
+      variant: string;
+      ad_format: string;
+      created_at: string;
+    }>(
+      `INSERT INTO mithra_ad_creatives
+         (id, title, file_name, gcs_object_path, public_url, mime_type, file_size_bytes,
+          width_px, height_px, variant, ad_format, content_hash_sha256, media_data, uploaded_by_staff_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)
+       ON CONFLICT (content_hash_sha256) DO UPDATE SET
+         title = EXCLUDED.title,
+         ad_format = EXCLUDED.ad_format,
+         media_data = EXCLUDED.media_data,
+         width_px = EXCLUDED.width_px,
+         height_px = EXCLUDED.height_px
+       RETURNING id, title, file_name, public_url, mime_type, file_size_bytes, width_px, height_px, variant, ad_format, created_at`,
+      [
+        newId,
+        body.title,
+        body.fileName,
+        gcsPath,
+        publicUrl,
+        body.mimeType,
+        buffer.length,
+        body.widthPx,
+        body.heightPx,
+        body.variant,
+        detectedFormat,
+        sha256,
+        buffer,
+        req.staffAuth!.staffId,
+      ]
+    );
+    const row = res.rows[0];
+    // Ensure public_url always matches the persisted row's actual UUID (even on SHA-256 dedup hit)
+    const canonicalUrl = `/api/v1/ads/mithra/media/${row.id}`;
+    if (row.public_url !== canonicalUrl) {
+      await db.query(`UPDATE mithra_ad_creatives SET public_url = $2 WHERE id = $1`, [row.id, canonicalUrl]);
+      row.public_url = canonicalUrl;
+    }
+    await writeAdminAuditLog(db, req.staffAuth!, 'mithra_ads', 'UPLOAD_CREATIVE', `Uploaded ad creative "${body.title}" (${body.widthPx}x${body.heightPx}, ${detectedFormat})`);
+    return reply.code(201).send(ok(row));
   });
 
   app.get('/api/v1/admin/mithra-ads/advertisers', { preHandler: guards.requireMithraAdsPermission('view_ad_reports') }, async () => {
@@ -332,7 +443,14 @@ export function registerAdminMonetizationRoutes(
 
   app.get('/api/v1/admin/mithra-ads/campaigns', { preHandler: guards.requireMithraAdsPermission('view_ad_reports') }, async () => {
     const res = await db.query(
-      `SELECT c.*, a.business_name FROM mithra_ad_campaigns c JOIN mithra_advertisers a ON a.id = c.advertiser_id ORDER BY c.created_at DESC`
+      `SELECT c.*, a.business_name,
+              cr.public_url AS banner_url, cr.width_px, cr.height_px, cr.ad_format AS creative_format,
+              (SELECT COUNT(*)::int FROM mithra_ad_events e WHERE e.campaign_id = c.id AND e.event_type = 'IMPRESSION') AS total_impressions,
+              (SELECT COUNT(*)::int FROM mithra_ad_events e WHERE e.campaign_id = c.id AND e.event_type IN ('CLICK','WHATSAPP_CLICK','CALL_CLICK')) AS total_clicks
+       FROM mithra_ad_campaigns c
+       JOIN mithra_advertisers a ON a.id = c.advertiser_id
+       JOIN mithra_ad_creatives cr ON cr.id = c.banner_creative_id
+       ORDER BY c.created_at DESC`
     );
     return ok(res.rows);
   });
@@ -341,59 +459,177 @@ export function registerAdminMonetizationRoutes(
     const body = parseOrThrow(
       z.object({
         campaignName: z.string().trim().min(2).max(120),
-        advertiserId: z.string().uuid(),
+        advertiserId: z.string().uuid().optional(),
         description: z.string().max(500).default(''),
         bannerCreativeId: z.string().uuid(),
+        adFormat: z.enum(AD_FORMATS).default('SQUARE'),
         startDateIst: isoDateSchema,
         endDateIst: isoDateSchema,
         displayPlatform: z.enum(['WEBSITE', 'ANDROID_APP', 'BOTH']).default('BOTH'),
         selectedPlacements: z.array(z.string()).min(1),
         targetingJson: z.record(z.string(), z.unknown()).default({}),
-        ctaType: z.enum(['WHATSAPP_ENQUIRY', 'CALL_NOW', 'VISIT_WEBSITE', 'GET_DIRECTIONS', 'CUSTOM_URL']),
+        ctaType: z.enum(['WHATSAPP_ENQUIRY', 'CALL_NOW', 'VISIT_WEBSITE', 'GET_DIRECTIONS', 'CUSTOM_URL']).default('VISIT_WEBSITE'),
         ctaDestination: z.string().min(3).max(300),
         priority: z.coerce.number().int().min(1).max(100).default(50),
+        status: z.enum(AD_STATUSES).default('ACTIVE'),
       }),
       req.body
     );
     if (body.endDateIst < body.startDateIst) {
       throw new AppError(400, 'INVALID_DATE_RANGE', 'Campaign endDateIst cannot precede startDateIst.');
     }
+
+    const effAdvertiserId = body.advertiserId ?? DEFAULT_DIRECT_ADVERTISER_ID;
+    const isPublishingNow = body.status === 'ACTIVE' || body.status === 'PUBLISHED';
+
     const created = await db.withTransaction(async (tx) => {
+      // Ensure default direct advertiser exists if omitted
+      if (!body.advertiserId) {
+        await tx.query(
+          `INSERT INTO mithra_advertisers (id, business_name, contact_person, business_category, mobile_number, status)
+           VALUES ($1, 'Vaishyu Ads Direct', 'Vaishyu Admin', 'Local Business', '9000000000', 'ACTIVE')
+           ON CONFLICT (id) DO NOTHING`,
+          [DEFAULT_DIRECT_ADVERTISER_ID]
+        );
+      }
       const res = await tx.query(
         `INSERT INTO mithra_ad_campaigns
-           (campaign_name, advertiser_id, description, banner_creative_id, start_date_ist, end_date_ist,
-            display_platform, selected_placements, targeting_json, cta_type, cta_destination, priority, status, created_by_staff_id)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10,$11,$12,'PENDING_APPROVAL',$13) RETURNING *`,
-        [body.campaignName, body.advertiserId, body.description, body.bannerCreativeId, body.startDateIst, body.endDateIst, body.displayPlatform, body.selectedPlacements, JSON.stringify(body.targetingJson), body.ctaType, body.ctaDestination, body.priority, req.staffAuth!.staffId]
+           (campaign_name, advertiser_id, description, banner_creative_id, ad_format, start_date_ist, end_date_ist,
+            display_platform, selected_placements, targeting_json, cta_type, cta_destination, priority, status,
+            created_by_staff_id, approved_by_staff_id, approved_at)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11,$12,$13,$14,$15,$16,$17) RETURNING *`,
+        [
+          body.campaignName,
+          effAdvertiserId,
+          body.description,
+          body.bannerCreativeId,
+          body.adFormat,
+          body.startDateIst,
+          body.endDateIst,
+          body.displayPlatform,
+          body.selectedPlacements,
+          JSON.stringify(body.targetingJson),
+          body.ctaType,
+          body.ctaDestination,
+          body.priority,
+          body.status,
+          req.staffAuth!.staffId,
+          isPublishingNow ? req.staffAuth!.staffId : null,
+          isPublishingNow ? new Date().toISOString() : null,
+        ]
       );
-      await writeAdminAuditLog(tx, req.staffAuth!, 'mithra_ads', 'CREATE_CAMPAIGN', `Created campaign ${body.campaignName}`);
+      if (isPublishingNow) {
+        await bumpContentVersion(tx, req.staffAuth!.staffId);
+      }
+      await writeAdminAuditLog(tx, req.staffAuth!, 'mithra_ads', 'CREATE_CAMPAIGN', `Created Vaishyu Ad "${body.campaignName}" (${body.status}, ${body.adFormat})`);
       return res.rows[0];
     });
     return reply.code(201).send(ok(created));
   });
 
-  app.post('/api/v1/admin/mithra-ads/campaigns/:id/:action', { preHandler: guards.requireMithraAdsPermission('approve_ads') }, async (req) => {
-    const { id, action } = parseOrThrow(
-      z.object({ id: z.string().uuid(), action: z.enum(['approve', 'reject', 'pause']) }),
-      req.params
+  app.put('/api/v1/admin/mithra-ads/campaigns/:id', { preHandler: guards.requireMithraAdsPermission('edit_ads') }, async (req) => {
+    const { id } = parseOrThrow(z.object({ id: z.string().uuid() }), req.params);
+    const body = parseOrThrow(
+      z.object({
+        campaignName: z.string().trim().min(2).max(120).optional(),
+        description: z.string().max(500).optional(),
+        bannerCreativeId: z.string().uuid().optional(),
+        adFormat: z.enum(AD_FORMATS).optional(),
+        startDateIst: isoDateSchema.optional(),
+        endDateIst: isoDateSchema.optional(),
+        displayPlatform: z.enum(['WEBSITE', 'ANDROID_APP', 'BOTH']).optional(),
+        selectedPlacements: z.array(z.string()).min(1).optional(),
+        ctaType: z.enum(['WHATSAPP_ENQUIRY', 'CALL_NOW', 'VISIT_WEBSITE', 'GET_DIRECTIONS', 'CUSTOM_URL']).optional(),
+        ctaDestination: z.string().min(3).max(300).optional(),
+        priority: z.coerce.number().int().min(1).max(100).optional(),
+        status: z.enum(AD_STATUSES).optional(),
+      }),
+      req.body
     );
-    const body = parseOrThrow(z.object({ reason: z.string().max(300).optional() }), req.body ?? {});
-    const statusMap = { approve: 'ACTIVE', reject: 'REJECTED', pause: 'PAUSED' } as const;
     const updated = await db.withTransaction(async (tx) => {
       const res = await tx.query(
         `UPDATE mithra_ad_campaigns
-         SET status = $2, approved_by_staff_id = CASE WHEN $2 = 'ACTIVE' THEN $3 ELSE approved_by_staff_id END,
-             approved_at = CASE WHEN $2 = 'ACTIVE' THEN NOW() ELSE approved_at END,
-             rejection_reason = COALESCE($4, rejection_reason)
-         WHERE id = $1 RETURNING *`,
-        [id, statusMap[action], req.staffAuth!.staffId, body.reason ?? null]
+         SET campaign_name = COALESCE($2, campaign_name),
+             description = COALESCE($3, description),
+             banner_creative_id = COALESCE($4, banner_creative_id),
+             ad_format = COALESCE($5, ad_format),
+             start_date_ist = COALESCE($6::date, start_date_ist),
+             end_date_ist = COALESCE($7::date, end_date_ist),
+             display_platform = COALESCE($8, display_platform),
+             selected_placements = COALESCE($9, selected_placements),
+             cta_type = COALESCE($10, cta_type),
+             cta_destination = COALESCE($11, cta_destination),
+             priority = COALESCE($12, priority),
+             status = COALESCE($13, status),
+             updated_at = NOW()
+         WHERE id = $1
+         RETURNING *`,
+        [
+          id,
+          body.campaignName ?? null,
+          body.description ?? null,
+          body.bannerCreativeId ?? null,
+          body.adFormat ?? null,
+          body.startDateIst ?? null,
+          body.endDateIst ?? null,
+          body.displayPlatform ?? null,
+          body.selectedPlacements ?? null,
+          body.ctaType ?? null,
+          body.ctaDestination ?? null,
+          body.priority ?? null,
+          body.status ?? null,
+        ]
       );
-      if (!res.rows[0]) throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Mithra Ads campaign not found');
+      if (!res.rows[0]) throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Vaishyu Ads campaign not found');
       await bumpContentVersion(tx, req.staffAuth!.staffId);
-      await writeAdminAuditLog(tx, req.staffAuth!, 'mithra_ads', `${action.toUpperCase()}_CAMPAIGN`, `Campaign ${id} -> ${statusMap[action]}`);
+      await writeAdminAuditLog(tx, req.staffAuth!, 'mithra_ads', 'UPDATE_CAMPAIGN', `Updated Vaishyu Ad ${id}`);
       return res.rows[0];
     });
     return ok(updated);
+  });
+
+  app.post('/api/v1/admin/mithra-ads/campaigns/:id/:action', { preHandler: guards.requireMithraAdsPermission('approve_ads') }, async (req) => {
+    const { id, action } = parseOrThrow(
+      z.object({ id: z.string().uuid(), action: z.enum(['publish', 'approve', 'activate', 'reject', 'pause', 'expire', 'draft']) }),
+      req.params
+    );
+    const body = parseOrThrow(z.object({ reason: z.string().max(300).optional() }), req.body ?? {});
+    const statusMap = {
+      publish: 'PUBLISHED',
+      approve: 'ACTIVE',
+      activate: 'ACTIVE',
+      reject: 'REJECTED',
+      pause: 'PAUSED',
+      expire: 'EXPIRED',
+      draft: 'DRAFT',
+    } as const;
+    const nextStatus = statusMap[action];
+    const updated = await db.withTransaction(async (tx) => {
+      const res = await tx.query(
+        `UPDATE mithra_ad_campaigns
+         SET status = $2,
+             approved_by_staff_id = CASE WHEN $2 IN ('ACTIVE','PUBLISHED') THEN $3 ELSE approved_by_staff_id END,
+             approved_at = CASE WHEN $2 IN ('ACTIVE','PUBLISHED') THEN NOW() ELSE approved_at END,
+             rejection_reason = COALESCE($4, rejection_reason),
+             updated_at = NOW()
+         WHERE id = $1 RETURNING *`,
+        [id, nextStatus, req.staffAuth!.staffId, body.reason ?? null]
+      );
+      if (!res.rows[0]) throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Vaishyu Ads campaign not found');
+      await bumpContentVersion(tx, req.staffAuth!.staffId);
+      await writeAdminAuditLog(tx, req.staffAuth!, 'mithra_ads', `${action.toUpperCase()}_CAMPAIGN`, `Vaishyu Ad ${id} -> ${nextStatus}`);
+      return res.rows[0];
+    });
+    return ok(updated);
+  });
+
+  app.delete('/api/v1/admin/mithra-ads/campaigns/:id', { preHandler: guards.requireMithraAdsPermission('delete_ads') }, async (req) => {
+    const { id } = parseOrThrow(z.object({ id: z.string().uuid() }), req.params);
+    const res = await db.query(`DELETE FROM mithra_ad_campaigns WHERE id = $1 RETURNING id, campaign_name`, [id]);
+    if (!res.rows[0]) throw new AppError(404, 'CAMPAIGN_NOT_FOUND', 'Vaishyu Ads campaign not found');
+    await bumpContentVersion(db, req.staffAuth!.staffId);
+    await writeAdminAuditLog(db, req.staffAuth!, 'mithra_ads', 'DELETE_CAMPAIGN', `Deleted Vaishyu Ad ${res.rows[0].campaign_name}`);
+    return ok({ deleted: true, id });
   });
 
   // 4. Push Notification Campaigns & Instant Test Push (Real PostgreSQL + Firebase Cloud Messaging)

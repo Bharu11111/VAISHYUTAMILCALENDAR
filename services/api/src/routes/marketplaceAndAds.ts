@@ -281,8 +281,25 @@ export function registerMarketplaceAndAdsRoutes(app: FastifyInstance, db: Databa
     return reply.code(201).send(ok(res.rows[0]));
   });
 
-  // 2. First-Party Mithra Local Business Ads Delivery & Event Tracking
-  app.get('/api/v1/ads/mithra/serve', async (req) => {
+  // 2. First-Party VAISHYU ADS MANAGER — Live Media Serving, Responsive Delivery & Event Tracking
+  app.get('/api/v1/ads/mithra/media/:id', async (req, reply) => {
+    const { id } = parseOrThrow(z.object({ id: z.string().uuid() }), req.params);
+    const res = await db.query<{ mime_type: string; media_data: Buffer | null }>(
+      `SELECT mime_type, media_data FROM mithra_ad_creatives WHERE id = $1 LIMIT 1`,
+      [id]
+    );
+    const row = res.rows[0];
+    if (!row || !row.media_data) {
+      throw new AppError(404, 'AD_MEDIA_NOT_FOUND', 'Advertisement creative image not found');
+    }
+    reply
+      .header('Content-Type', row.mime_type)
+      .header('Cache-Control', 'public, max-age=86400')
+      .header('Cross-Origin-Resource-Policy', 'cross-origin');
+    return reply.send(row.media_data);
+  });
+
+  app.get('/api/v1/ads/mithra/serve', async (req, reply) => {
     const query = parseOrThrow(
       z.object({
         platform: z.enum(['WEBSITE', 'ANDROID_APP']).default('WEBSITE'),
@@ -292,30 +309,69 @@ export function registerMarketplaceAndAdsRoutes(app: FastifyInstance, db: Databa
       req.query
     );
 
+    // Map legacy & canonical placement aliases cleanly so existing slots & new slots stay unified
+    const PLACEMENT_ALIASES: Record<string, string[]> = {
+      HOME_TOP: ['HOME_TOP', 'WEB_HOME_TOP', 'APP_HOME_TOP', 'MOBILE_APP_HOME', 'WEBSITE_HEADER', 'mithra_web_home_banner', 'mithra_app_home_banner'],
+      HOME_MIDDLE: ['HOME_MIDDLE', 'WEB_HOME_MIDDLE', 'APP_HOME_MIDDLE', 'MOBILE_APP_CONTENT'],
+      HOME_BOTTOM: ['HOME_BOTTOM', 'WEB_HOME_BOTTOM', 'APP_HOME_BOTTOM', 'MOBILE_APP_BOTTOM', 'mithra_web_footer_banner'],
+      RASI_PALAN_PAGE: ['RASI_PALAN_PAGE', 'WEB_HOROSCOPE_TOP', 'APP_HOROSCOPE_TOP', 'MOBILE_APP_CONTENT', 'mithra_web_rasi_palan_bottom', 'mithra_app_rasi_palan_bottom'],
+      WEB_HOROSCOPE_TOP: ['RASI_PALAN_PAGE', 'WEB_HOROSCOPE_TOP', 'WEBSITE_SIDEBAR', 'mithra_web_rasi_palan_bottom'],
+      APP_HOROSCOPE_TOP: ['RASI_PALAN_PAGE', 'APP_HOROSCOPE_TOP', 'MOBILE_APP_CONTENT', 'mithra_app_rasi_palan_bottom'],
+      mithra_web_rasi_palan_bottom: ['RASI_PALAN_PAGE', 'WEBSITE_SIDEBAR', 'mithra_web_rasi_palan_bottom'],
+      mithra_app_rasi_palan_bottom: ['RASI_PALAN_PAGE', 'MOBILE_APP_CONTENT', 'mithra_app_rasi_palan_bottom'],
+      CALENDAR_PAGE: ['CALENDAR_PAGE', 'WEB_CALENDAR_MIDDLE', 'APP_CALENDAR_BOTTOM', 'MOBILE_APP_CONTENT', 'mithra_web_monthly_bottom', 'mithra_app_monthly_bottom', 'mithra_web_daily_bottom', 'mithra_app_daily_bottom'],
+      WEB_CALENDAR_MIDDLE: ['CALENDAR_PAGE', 'WEB_CALENDAR_MIDDLE', 'WEBSITE_SIDEBAR'],
+      APP_CALENDAR_BOTTOM: ['CALENDAR_PAGE', 'APP_CALENDAR_BOTTOM', 'MOBILE_APP_BOTTOM'],
+      mithra_web_monthly_bottom: ['CALENDAR_PAGE', 'WEBSITE_SIDEBAR', 'mithra_web_monthly_bottom'],
+      mithra_app_monthly_bottom: ['CALENDAR_PAGE', 'MOBILE_APP_CONTENT', 'MOBILE_APP_BOTTOM', 'mithra_app_monthly_bottom'],
+      mithra_web_daily_bottom: ['CALENDAR_PAGE', 'HOME_MIDDLE', 'mithra_web_daily_bottom'],
+      mithra_app_daily_bottom: ['CALENDAR_PAGE', 'MOBILE_APP_CONTENT', 'mithra_app_daily_bottom'],
+      PANCHANGAM_PAGE: ['PANCHANGAM_PAGE', 'WEB_PANCHANGAM_MID', 'APP_PANCHANGAM_MID', 'MOBILE_APP_CONTENT', 'mithra_web_panchangam_bottom', 'mithra_app_panchangam_bottom'],
+      WEB_PANCHANGAM_MID: ['PANCHANGAM_PAGE', 'WEB_PANCHANGAM_MID', 'WEBSITE_SIDEBAR'],
+      APP_PANCHANGAM_MID: ['PANCHANGAM_PAGE', 'APP_PANCHANGAM_MID', 'MOBILE_APP_CONTENT'],
+      mithra_web_panchangam_bottom: ['PANCHANGAM_PAGE', 'WEBSITE_SIDEBAR', 'mithra_web_panchangam_bottom'],
+      mithra_app_panchangam_bottom: ['PANCHANGAM_PAGE', 'MOBILE_APP_CONTENT', 'mithra_app_panchangam_bottom'],
+      mithra_web_gochara_bottom: ['RASI_PALAN_PAGE', 'HOME_MIDDLE', 'mithra_web_gochara_bottom'],
+      mithra_app_gochara_bottom: ['RASI_PALAN_PAGE', 'MOBILE_APP_CONTENT', 'mithra_app_gochara_bottom'],
+      mithra_web_footer_banner: ['HOME_BOTTOM', 'WEBSITE_HEADER', 'mithra_web_footer_banner'],
+      WEB_FESTIVAL_LIST: ['CALENDAR_PAGE', 'WEB_FESTIVAL_LIST', 'HOME_MIDDLE'],
+      APP_FESTIVAL_BANNER: ['CALENDAR_PAGE', 'APP_FESTIVAL_BANNER', 'MOBILE_APP_CONTENT'],
+      MOBILE_APP_HOME: ['MOBILE_APP_HOME', 'HOME_TOP', 'APP_HOME_TOP'],
+      MOBILE_APP_CONTENT: ['MOBILE_APP_CONTENT', 'HOME_MIDDLE', 'RASI_PALAN_PAGE', 'CALENDAR_PAGE', 'PANCHANGAM_PAGE'],
+      MOBILE_APP_BOTTOM: ['MOBILE_APP_BOTTOM', 'HOME_BOTTOM', 'APP_CALENDAR_BOTTOM'],
+      WEBSITE_HEADER: ['WEBSITE_HEADER', 'HOME_TOP'],
+      WEBSITE_SIDEBAR: ['WEBSITE_SIDEBAR', 'HOME_MIDDLE'],
+    };
+    const matchPlacements = PLACEMENT_ALIASES[query.placement] ?? PLACEMENT_ALIASES[query.placement.toUpperCase()] ?? [query.placement];
+
     const today = todayIstDate();
     const res = await db.query(
       `SELECT c.id, c.campaign_name, c.description, c.cta_type, c.cta_destination, c.priority,
-              c.frequency_cap_per_session, c.targeting_json,
+              c.status, c.ad_format, c.display_platform, c.selected_placements,
+              c.start_date_ist, c.end_date_ist, c.frequency_cap_per_session, c.targeting_json,
               adv.business_name, adv.business_category, adv.district AS advertiser_district,
               cr.public_url AS banner_url, cr.width_px, cr.height_px,
+              COALESCE(c.ad_format, cr.ad_format, 'SQUARE') AS resolved_format,
               dcr.public_url AS desktop_banner_url, mcr.public_url AS mobile_banner_url
        FROM mithra_ad_campaigns c
        JOIN mithra_advertisers adv ON adv.id = c.advertiser_id
        JOIN mithra_ad_creatives cr ON cr.id = c.banner_creative_id
        LEFT JOIN mithra_ad_creatives dcr ON dcr.id = c.desktop_banner_id
        LEFT JOIN mithra_ad_creatives mcr ON mcr.id = c.mobile_banner_id
-       WHERE c.status = 'ACTIVE'
+       WHERE c.status IN ('ACTIVE', 'PUBLISHED')
          AND adv.status = 'ACTIVE'
          AND c.start_date_ist <= $1::date
          AND c.end_date_ist >= $1::date
          AND (c.display_platform = 'BOTH' OR c.display_platform = $2)
-         AND $3 = ANY(c.selected_placements)
+         AND c.selected_placements && $3::text[]
        ORDER BY c.priority DESC, c.updated_at DESC
        LIMIT 5`,
-      [today, query.platform, query.placement]
+      [today, query.platform, matchPlacements]
     );
 
-    return ok({ placement: query.placement, dateIst: today, campaigns: res.rows });
+    // Ensure publish/pause changes in Admin Panel reflect immediately with zero stale cache
+    reply.header('Cache-Control', 'no-store, max-age=0');
+    return ok({ placement: query.placement, platform: query.platform, dateIst: today, campaigns: res.rows });
   });
 
   app.post('/api/v1/ads/mithra/event', async (req) => {

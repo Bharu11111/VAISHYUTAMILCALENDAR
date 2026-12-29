@@ -48,6 +48,12 @@ import {
 } from '@mithra/validation';
 import { MithraButton, MithraCard, PillBadge, SectionTitle } from '@mithra/ui';
 import { TableEmptyState } from '../components/AdminFilterBar';
+import {
+  VaishyuLiveAdsAdvertisers,
+  VaishyuLiveAdsCampaigns,
+  VaishyuLiveAdsOverview,
+  VaishyuLiveAdsPlacements,
+} from '../components/VaishyuLiveAdsPanel';
 import { useAdminStore } from '../store/useAdminStore';
 
 export function MithraAdsAccessDenied({ permLabel }: { permLabel: string }) {
@@ -59,7 +65,7 @@ export function MithraAdsAccessDenied({ permLabel }: { permLabel: string }) {
       </h2>
       <p className="mx-auto max-w-md text-xs text-[#5C665E]">
         Your active staff role does not have <code className="font-semibold">{permLabel}</code> in
-        Mithra Ads Manager. Use the Staff Permissions submenu (Admin only) or switch RBAC persona in
+        VAISHYU ADS MANAGER. Use the Staff Permissions submenu (Admin only) or switch RBAC persona in
         the top bar.
       </p>
     </MithraCard>
@@ -90,6 +96,14 @@ function readImageDimensions(dataUrl: string): Promise<{ width: number; height: 
 // SUBMENU 1: ADS OVERVIEW DASHBOARD
 // ============================================================================
 export function MithraAdsOverviewPage() {
+  const { hasMithraAdsPerm } = useAdminStore();
+  if (!hasMithraAdsPerm('view_dashboard')) {
+    return <MithraAdsAccessDenied permLabel="view_dashboard" />;
+  }
+  return <VaishyuLiveAdsOverview />;
+}
+
+function LegacyMithraAdsOverviewPage() {
   const { mithraAds, adConfig, hasMithraAdsPerm, refreshMithraAdsFromStorage } = useAdminStore();
   if (!hasMithraAdsPerm('view_dashboard')) {
     return <MithraAdsAccessDenied permLabel="view_dashboard" />;
@@ -118,7 +132,7 @@ export function MithraAdsOverviewPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <SectionTitle
-          title="Mithra Ads Manager — Ads Overview"
+          title="VAISHYU ADS MANAGER — Ads Overview"
           subtitle={`Own First-Party Local Business Advertising Platform · Asia/Kolkata (${todayIst} IST) · Zero fabricated statistics`}
         />
         <MithraButton variant="outline" size="sm" onClick={refreshMithraAdsFromStorage}>
@@ -129,7 +143,7 @@ export function MithraAdsOverviewPage() {
       {/* Independent Network Status Bar (Mithra Ads vs Google AdSense vs Google AdMob) */}
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 text-xs">
         <div className="flex items-center justify-between rounded-2xl border border-[#C59B27]/50 bg-[#FDFBF4] p-3">
-          <span className="font-bold text-[#0F3D2E]">Mithra Local Ads (First-Party)</span>
+          <span className="font-bold text-[#0F3D2E]">VAISHYU ADS MANAGER (First-Party)</span>
           <PillBadge tone={mithraAds.settings.mithraAdsEnabled ? 'green' : 'neutral'}>
             {mithraAds.settings.mithraAdsEnabled ? 'ENABLED' : 'DISABLED'}
           </PillBadge>
@@ -248,7 +262,7 @@ export function MithraAdsOverviewPage() {
         <MithraCard className="p-4 space-y-2.5">
           <h3 className="font-serif text-sm font-bold text-[#0F3D2E]">Recent Campaign Activity</h3>
           {mithraAds.activityLogs.length === 0 ? (
-            <p className="text-[#5C665E] py-4 text-center">No Mithra Ads Manager activity logged yet.</p>
+            <p className="text-[#5C665E] py-4 text-center">No VAISHYU ADS MANAGER activity logged yet.</p>
           ) : (
             <div className="divide-y divide-[#F0E9D6]">
               {mithraAds.activityLogs.slice(0, 6).map((log) => (
@@ -272,6 +286,14 @@ export function MithraAdsOverviewPage() {
 // SUBMENU 2: ADVERTISER MANAGEMENT (15 Fields, No Self-Service Portal)
 // ============================================================================
 export function MithraAdvertisersPage() {
+  const { hasMithraAdsPerm } = useAdminStore();
+  if (!hasMithraAdsPerm('view_advertisers')) {
+    return <MithraAdsAccessDenied permLabel="view_advertisers" />;
+  }
+  return <VaishyuLiveAdsAdvertisers />;
+}
+
+function LegacyMithraAdvertisersPage() {
   const { mithraAds, hasMithraAdsPerm, saveMithraAdvertiser } = useAdminStore();
   const canView = hasMithraAdsPerm('view_advertisers');
   const canAdd = hasMithraAdsPerm('add_advertiser');
@@ -365,7 +387,7 @@ export function MithraAdvertisersPage() {
   return (
     <div className="space-y-5">
       <SectionTitle
-        title="Mithra Ads Manager — Local Business Advertisers"
+        title="VAISHYU ADS MANAGER — Local Business Advertisers"
         subtitle="Internal sales CRM for local shops & businesses (managed exclusively by Admin & authorized Staff; no self-service portal)"
       />
 
@@ -593,6 +615,14 @@ export function MithraAdvertisersPage() {
 // SUBMENU 3: CAMPAIGN MANAGEMENT (18 Fields + Staff -> Admin Approval Workflow)
 // ============================================================================
 export function MithraCampaignsPage() {
+  const { hasMithraAdsPerm } = useAdminStore();
+  if (!hasMithraAdsPerm('view_dashboard')) {
+    return <MithraAdsAccessDenied permLabel="view_dashboard" />;
+  }
+  return <VaishyuLiveAdsCampaigns />;
+}
+
+function LegacyMithraCampaignsPage() {
   const {
     mithraAds,
     hasMithraAdsPerm,
@@ -701,7 +731,7 @@ export function MithraCampaignsPage() {
   return (
     <div className="space-y-5">
       <SectionTitle
-        title="Mithra Ads Manager — Advertisements & Campaigns"
+        title="VAISHYU ADS MANAGER — Advertisements & Campaigns"
         subtitle="Workflow: Staff creates campaign → Pending Approval → Admin reviews & approves → Active strictly within Asia/Kolkata (IST) schedule"
       />
 
@@ -1104,6 +1134,14 @@ export function MithraCampaignsPage() {
 // SUBMENU 4: BANNER LIBRARY (Strict JPEG/PNG/WebP, Hash Dedup, Replace, Usage)
 // ============================================================================
 export function MithraBannerLibraryPage() {
+  const { hasMithraAdsPerm } = useAdminStore();
+  if (!hasMithraAdsPerm('view_dashboard')) {
+    return <MithraAdsAccessDenied permLabel="view_dashboard" />;
+  }
+  return <VaishyuLiveAdsCampaigns />;
+}
+
+function LegacyMithraBannerLibraryPage() {
   const { mithraAds, hasMithraAdsPerm, addMithraBanner, replaceMithraBanner } = useAdminStore();
   const canView = hasMithraAdsPerm('view_dashboard');
   const canUpload = hasMithraAdsPerm('upload_banner');
@@ -1169,7 +1207,7 @@ export function MithraBannerLibraryPage() {
   return (
     <div className="space-y-5">
       <SectionTitle
-        title="Mithra Ads Manager — Central Banner Library"
+        title="VAISHYU ADS MANAGER — Central Banner Library"
         subtitle="Supabase Storage bucket `mithra-ad-banners` · Strictly JPEG, PNG, WebP (≤ 2 MB) · HTML/JS/SVG uploads strictly blocked"
       />
 
@@ -1279,6 +1317,14 @@ export function MithraBannerLibraryPage() {
 // SUBMENU 5: AD PLACEMENT MANAGEMENT + MOCK WEBSITE & ANDROID SCREEN PREVIEW
 // ============================================================================
 export function MithraPlacementsPage() {
+  const { hasMithraAdsPerm } = useAdminStore();
+  if (!hasMithraAdsPerm('view_dashboard')) {
+    return <MithraAdsAccessDenied permLabel="view_dashboard" />;
+  }
+  return <VaishyuLiveAdsPlacements />;
+}
+
+function LegacyMithraPlacementsPage() {
   const { mithraAds, hasMithraAdsPerm, updateMithraPlacement } = useAdminStore();
   const canView = hasMithraAdsPerm('view_dashboard');
   const canManage = hasMithraAdsPerm('manage_placements');
@@ -1295,7 +1341,7 @@ export function MithraPlacementsPage() {
   return (
     <div className="space-y-5">
       <SectionTitle
-        title="Mithra Ads Manager — Ad Placement Management"
+        title="VAISHYU ADS MANAGER — Ad Placement Management"
         subtitle="7 Website Placements & 6 Android App Placements · Safe non-intrusive zones (never inside calendar date cells or over navigation)"
       />
 

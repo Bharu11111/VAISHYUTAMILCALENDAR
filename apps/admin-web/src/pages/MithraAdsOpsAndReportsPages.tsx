@@ -49,6 +49,7 @@ import type {
 import { MithraButton, MithraCard, PillBadge, SectionTitle } from '@mithra/ui';
 import { AdminFilterBar, TableEmptyState } from '../components/AdminFilterBar';
 import { useAdminStore } from '../store/useAdminStore';
+import { VaishyuLiveAdsReports } from '../components/VaishyuLiveAdsPanel';
 import { MithraAdsAccessDenied } from './MithraAdsCorePages';
 
 function exportMithraAdsCsv(
@@ -59,7 +60,7 @@ function exportMithraAdsCsv(
 ) {
   const esc = (v: string | number) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const lines = [
-    `# Mithra Ads Manager Report: ${reportTitle}`,
+    `# VAISHYU ADS MANAGER Report: ${reportTitle}`,
     `# Date Range (IST): ${dateRangeLabel}`,
     `# Generated At: ${getNowIstDisplay()}`,
     headers.map(esc).join(','),
@@ -122,7 +123,7 @@ export function MithraTargetingPage() {
   return (
     <div className="space-y-5">
       <SectionTitle
-        title="Mithra Ads Manager — Location & Audience Targeting"
+        title="VAISHYU ADS MANAGER — Location & Audience Targeting"
         subtitle="Multi-location targeting (All Users, All India, State, District, City/Town, Multiple Locations) with automatic All Users fallback"
       />
 
@@ -374,7 +375,7 @@ export function MithraClicksLeadsPage() {
   return (
     <div className="space-y-5">
       <SectionTitle
-        title="Mithra Ads Manager — Clicks & Leads"
+        title="VAISHYU ADS MANAGER — Clicks & Leads"
         subtitle="Validated click redirects, deduplicated impressions, CTR, and verified advertiser leads (clearly separated)"
       />
 
@@ -529,6 +530,12 @@ export function MithraClicksLeadsPage() {
 // SUBMENU 8: AD REPORTS (IST DATE FILTERS + 5 BREAKDOWNS + CSV EXPORT)
 // ============================================================================
 export function MithraAdReportsPage() {
+  const { hasMithraAdsPerm } = useAdminStore();
+  if (!hasMithraAdsPerm('view_reports')) return <MithraAdsAccessDenied permLabel="view_reports" />;
+  return <VaishyuLiveAdsReports />;
+}
+
+function LegacyMithraAdReportsPage() {
   const { mithraAds, hasMithraAdsPerm } = useAdminStore();
   const canView = hasMithraAdsPerm('view_reports');
   const canExport = hasMithraAdsPerm('export_reports');
@@ -605,7 +612,7 @@ export function MithraAdReportsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <SectionTitle
-          title="Mithra Ads Manager — Performance Reports"
+          title="VAISHYU ADS MANAGER — Performance Reports"
           subtitle="Actual tracked Impressions, Clicks, WhatsApp Clicks, Call Clicks, Website Visits & CTR filtered by Asia/Kolkata (IST)"
         />
         {canExport && (
@@ -852,7 +859,7 @@ export function MithraAdsPermissionsPage() {
   return (
     <div className="space-y-5">
       <SectionTitle
-        title="Mithra Ads Manager — Staff Permissions & Approval RBAC"
+        title="VAISHYU ADS MANAGER — Staff Permissions & Approval RBAC"
         subtitle="12 Staff Permissions + 5 Admin-Only Controls · Enforced in both Admin UI & PostgreSQL RLS (`mithra_ads_manager.sql`)"
       />
 
@@ -940,8 +947,8 @@ export function MithraAdSettingsPage() {
   return (
     <div className="space-y-5">
       <SectionTitle
-        title="Mithra Ads Manager — Delivery & Network Independence Settings"
-        subtitle="Independently enable/disable Mithra Local Ads, Google AdSense, and Google AdMob without conflicts"
+        title="VAISHYU ADS MANAGER — Delivery & Network Independence Settings"
+        subtitle="Independently enable/disable VAISHYU ADS MANAGER, Google AdSense, and Google AdMob without conflicts"
       />
 
       {!canManage && (

@@ -1445,7 +1445,7 @@ export const useAdminStore = create<AdminState>((set, get) => ({
         ].slice(0, 300),
       };
       MithraAdsStorageService.saveState(next);
-      return { mithraAds: next, toast: 'Mithra Ads Manager delivery settings saved.' };
+      return { mithraAds: next, toast: 'VAISHYU ADS MANAGER delivery settings saved.' };
     });
   },
 

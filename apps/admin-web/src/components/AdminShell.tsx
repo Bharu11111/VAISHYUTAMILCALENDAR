@@ -520,7 +520,7 @@ export function AdminShell() {
           )}
         </div>
 
-        {/* Dedicated Mithra Ads Manager Main Menu (Own Local Business Platform — 10 Submenus) */}
+        {/* Dedicated VAISHYU ADS MANAGER Main Menu (Own Local Business Platform — 10 Submenus) */}
         <div>
           <div className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#E5C76B]/80">
             First-Party Local Business Ads
@@ -532,7 +532,7 @@ export function AdminShell() {
           >
             <span className="flex items-center gap-2 truncate">
               <Store className="h-3.5 w-3.5 shrink-0 text-[#E5C76B]" />
-              <span className="truncate">Mithra Ads Manager</span>
+              <span className="truncate">VAISHYU ADS MANAGER</span>
             </span>
             {mithraAdsMenuOpen ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
           </button>

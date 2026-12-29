@@ -1443,4 +1443,91 @@ export const MithraApi = {
         authKind: 'staff',
       }
     ),
+
+  // ==========================================================================
+  // 11. VAISHYU ADS MANAGER (Real PostgreSQL + Binary Media + Responsive Formats)
+  // ==========================================================================
+  adminAdsGetOverview: () =>
+    apiRequest<{
+      dateIst: string;
+      summary: Record<string, number>;
+      todayPerformance: Record<string, number>;
+    }>('/api/v1/admin/mithra-ads/overview', { authKind: 'staff' }),
+  adminAdsGetPlacements: () =>
+    apiRequest<Array<Record<string, unknown>>>('/api/v1/admin/mithra-ads/placements', { authKind: 'staff' }),
+  adminAdsGetCreatives: () =>
+    apiRequest<Array<Record<string, unknown>>>('/api/v1/admin/mithra-ads/creatives', { authKind: 'staff' }),
+  adminAdsUploadCreative: (payload: {
+    title: string;
+    fileName: string;
+    mimeType: 'image/jpeg' | 'image/png' | 'image/webp';
+    base64Data: string;
+    widthPx: number;
+    heightPx: number;
+    adFormat?: 'SQUARE' | 'DESKTOP_BANNER' | 'MOBILE_BANNER' | 'MEDIUM_RECTANGLE' | 'AUTO_RESPONSIVE';
+    variant?: 'DESKTOP' | 'MOBILE' | 'UNIVERSAL';
+  }) =>
+    apiRequest<Record<string, unknown>>('/api/v1/admin/mithra-ads/creatives/upload', {
+      method: 'POST',
+      body: payload,
+      authKind: 'staff',
+      timeoutMs: 30_000,
+    }),
+  adminAdsGetAdvertisers: () =>
+    apiRequest<Array<Record<string, unknown>>>('/api/v1/admin/mithra-ads/advertisers', { authKind: 'staff' }),
+  adminAdsCreateAdvertiser: (payload: Record<string, unknown>) =>
+    apiRequest<Record<string, unknown>>('/api/v1/admin/mithra-ads/advertisers', {
+      method: 'POST',
+      body: payload,
+      authKind: 'staff',
+    }),
+  adminAdsGetCampaigns: () =>
+    apiRequest<Array<Record<string, unknown>>>('/api/v1/admin/mithra-ads/campaigns', { authKind: 'staff' }),
+  adminAdsCreateCampaign: (payload: {
+    campaignName: string;
+    advertiserId?: string;
+    description?: string;
+    bannerCreativeId: string;
+    adFormat: 'SQUARE' | 'DESKTOP_BANNER' | 'MOBILE_BANNER' | 'MEDIUM_RECTANGLE' | 'AUTO_RESPONSIVE';
+    startDateIst: string;
+    endDateIst: string;
+    displayPlatform: 'WEBSITE' | 'ANDROID_APP' | 'BOTH';
+    selectedPlacements: string[];
+    ctaType: 'WHATSAPP_ENQUIRY' | 'CALL_NOW' | 'VISIT_WEBSITE' | 'GET_DIRECTIONS' | 'CUSTOM_URL';
+    ctaDestination: string;
+    priority?: number;
+    status?: 'DRAFT' | 'PENDING' | 'PUBLISHED' | 'ACTIVE' | 'PAUSED' | 'EXPIRED' | 'REJECTED';
+  }) =>
+    apiRequest<Record<string, unknown>>('/api/v1/admin/mithra-ads/campaigns', {
+      method: 'POST',
+      body: payload,
+      authKind: 'staff',
+    }),
+  adminAdsUpdateCampaign: (id: string, payload: Record<string, unknown>) =>
+    apiRequest<Record<string, unknown>>(`/api/v1/admin/mithra-ads/campaigns/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: payload,
+      authKind: 'staff',
+    }),
+  adminAdsCampaignAction: (
+    id: string,
+    action: 'publish' | 'approve' | 'activate' | 'reject' | 'pause' | 'expire' | 'draft',
+    reason?: string
+  ) =>
+    apiRequest<Record<string, unknown>>(
+      `/api/v1/admin/mithra-ads/campaigns/${encodeURIComponent(id)}/${action}`,
+      {
+        method: 'POST',
+        body: reason ? { reason } : {},
+        authKind: 'staff',
+      }
+    ),
+  adminAdsDeleteCampaign: (id: string) =>
+    apiRequest<{ deleted: boolean; id: string }>(
+      `/api/v1/admin/mithra-ads/campaigns/${encodeURIComponent(id)}`,
+      {
+        method: 'DELETE',
+        authKind: 'staff',
+      }
+    ),
 };
