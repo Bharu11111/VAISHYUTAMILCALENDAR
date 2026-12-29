@@ -1,8 +1,6 @@
 /**
  * Canonical TypeScript domain types, provenance records, and strict verification
  * exceptions mirroring `engines/pure-vakya/python/pure_vakya/types.py`.
- *
- * Phase A — Interfaces & Schemas ONLY. Zero astronomical formulas implemented.
  */
 
 export type VerificationStatus =
@@ -10,6 +8,9 @@ export type VerificationStatus =
   | 'TRANSCRIBED_UNVERIFIED'
   | 'CHECKSUM_VERIFIED'
   | 'INDEPENDENTLY_CONFIRMED';
+
+export type CalendarSystem = 'GREGORIAN' | 'JULIAN';
+export type EpochConvention = 'AUDAYIKA' | 'ARDHARATRIKA';
 
 export class PendingVerificationError extends Error {
   public readonly component: string;
@@ -65,6 +66,14 @@ export interface AharganaSnapshot {
   q3_248: number;
   chandravakyaIndex: number;
   desantaraMinutes: number;
+  jdn: number;
+  kaliAharganaInt: number;
+  khandaInt: number;
+  desantaraNazhigai: number;
+  weekdayIndex: number;
+  calendarSystem: CalendarSystem;
+  epochConvention: EpochConvention;
+  referenceMeridianDeg: number;
 }
 
 export interface SolarState {

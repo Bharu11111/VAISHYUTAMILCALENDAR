@@ -1,5 +1,5 @@
 """Canonical domain types, provenance records, and strict verification exceptions
-for Vaishu's Pure Vakya Panchangam Engine (Phase A — Interfaces & Schemas only).
+for Vaishu's Pure Vakya Panchangam Engine.
 """
 
 from __future__ import annotations
@@ -64,6 +64,10 @@ class BilingualText:
     en: str
 
 
+CalendarSystem = Literal["GREGORIAN", "JULIAN"]
+EpochConvention = Literal["AUDAYIKA", "ARDHARATRIKA"]
+
+
 @dataclass(frozen=True)
 class AharganaSnapshot:
     civil_date: date
@@ -75,6 +79,14 @@ class AharganaSnapshot:
     q3_248: int
     chandravakya_index: int
     desantara_minutes: float
+    jdn: int = 0
+    kali_ahargana_int: int = 0
+    khanda_int: int = 0
+    desantara_nazhigai: float = 0.0
+    weekday_index: int = 0
+    calendar_system: CalendarSystem = "GREGORIAN"
+    epoch_convention: EpochConvention = "AUDAYIKA"
+    reference_meridian_deg: float = 75.76666666666667
 
 
 @dataclass(frozen=True)

@@ -6,7 +6,12 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Optional
 
-from .ahargana import AharganaEngine, PendingAharganaEngine
+from .ahargana import (
+    AharganaEngine,
+    PendingAharganaEngine,
+    UJJAIN_PRIME_MERIDIAN_DEG,
+    VakyakaranaAharganaEngine,
+)
 from .daily_timings import DailyTimingsEngine, PendingDailyTimingsEngine
 from .data_core import FileSystemVakyaDataCore, VakyaDataCore
 from .karana import KaranaEngine, PendingKaranaEngine
@@ -22,6 +27,7 @@ from .validation import StructuralValidationEngine, ValidationEngine
 from .yoga import PendingYogaEngine, YogaEngine
 
 ENGINE_VERSION = "0.1.0-phase-a-architecture"
+PHASE_B1_ENGINE_VERSION = "0.2.0-phase-b1-ahargana"
 
 
 @dataclass
@@ -44,10 +50,37 @@ class PureVakyaEngine:
 
     @classmethod
     def create_phase_a_default(cls, data_core: Optional[VakyaDataCore] = None) -> "PureVakyaEngine":
+        """Phase A all-pending orchestrator (preserved for Phase A structural verification)."""
         core = data_core or FileSystemVakyaDataCore()
         return cls(
             data_core=core,
             ahargana=PendingAharganaEngine(),
+            solar=PendingSolarEngine(),
+            lunar=PendingLunarEngine(),
+            tithi=PendingTithiEngine(),
+            nakshatra=PendingNakshatraEngine(),
+            yoga=PendingYogaEngine(),
+            karana=PendingKaranaEngine(),
+            planets=PendingNinePlanetEngine(),
+            sunrise_sunset=PendingSunriseSunsetEngine(),
+            tamil_calendar=PendingTamilCalendarEngine(),
+            daily_timings=PendingDailyTimingsEngine(),
+            validation=StructuralValidationEngine(core),
+        )
+
+    @classmethod
+    def create_phase_b1_default(
+        cls,
+        data_core: Optional[VakyaDataCore] = None,
+        reference_meridian_deg: float = UJJAIN_PRIME_MERIDIAN_DEG,
+    ) -> "PureVakyaEngine":
+        """Phase B1 orchestrator: wires verified VakyakaranaAharganaEngine while keeping
+        all unverified table-dependent engines safely gated behind PendingVerificationError.
+        """
+        core = data_core or FileSystemVakyaDataCore()
+        return cls(
+            data_core=core,
+            ahargana=VakyakaranaAharganaEngine(reference_meridian_deg=reference_meridian_deg),
             solar=PendingSolarEngine(),
             lunar=PendingLunarEngine(),
             tithi=PendingTithiEngine(),
@@ -67,9 +100,8 @@ class PureVakyaEngine:
         location: ObserverLocation,
     ) -> DailyVakyaPanchangamBundle:
         """Executes the full 13-component Pure Vakya pipeline.
-        In Phase A, raises PendingVerificationError before any unverified calculation occurs.
+        Remains gated by PendingVerificationError until all required Vakya tables are verified.
         """
-        # Enforce verified tables gate first
         for table_id in self.data_core.list_table_ids():
             self.data_core.require_verified_table(table_id)
 
@@ -87,7 +119,7 @@ class PureVakyaEngine:
         return DailyVakyaPanchangamBundle(
             date_ist=target_date,
             location=location,
-            engine_version=ENGINE_VERSION,
+            engine_version=PHASE_B1_ENGINE_VERSION,
             tamil_calendar=tamil_date,
             sunrise_sunset=sr_ss,
             tithi=tithi,

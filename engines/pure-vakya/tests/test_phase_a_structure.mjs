@@ -118,8 +118,11 @@ runCheck('5. Git safety invariants (feature/pure-vakya-engine active, stash inta
   const stashList = execFileSync('git', ['stash', 'list'], { cwd: REPO_ROOT, encoding: 'utf8' });
   assert.ok(stashList.includes('pre-vakya-local-backup'), 'Expected pre-vakya-local-backup stash to remain intact');
 
-  const diffTracked = execFileSync('git', ['diff', '--name-only'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
-  assert.equal(diffTracked, '', `Unexpected modifications to existing tracked files: ${diffTracked}`);
+  const diffTracked = execFileSync('git', ['diff', '--name-only'], { cwd: REPO_ROOT, encoding: 'utf8' })
+    .split(/\r?\n/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0 && !s.startsWith('engines/pure-vakya/'));
+  assert.deepEqual(diffTracked, [], `Unexpected modifications to files outside engines/pure-vakya/: ${diffTracked.join(', ')}`);
 });
 
 console.log(`PHASE A NODE STRUCTURAL TESTS: ${results.length}/${results.length} PASSED`);

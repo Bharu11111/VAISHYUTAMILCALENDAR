@@ -6,12 +6,12 @@
   - Every daily limb (Tithi, Nakshatra, Yoga, Karana) MUST scan from `00:00:00 IST` through `23:59:59 IST` so pre-sunrise transitions (such as `02-01-2027` *Vanija* Karana ending at `06:23 AM` before `06:30 AM` Sunrise) are **never dropped**.
   - Simultaneously compute the **Sunrise-prevailing (*Udaya*)** Tithi & Nakshatra for monthly calendar grid labels, whole-day Nethiram, and whole-day Jeevan.
 
-## 2. Traditional Corrections Sequence (Phase B Implementation Contract)
-1. **Ahargaṇa (`ah`):** Elapsed Kali Yuga civil days from Kali epoch (Feb 18, 3102 BCE sunrise) to target date/time.
-2. **Khaṇḍa Reduction:** `k = ah - 1,600,984` -> sequential division by `12,372` (`Q1`), `3,031` (`Q2`), `248` (`Q3`), remainder `r3 in [1..248]`.
-3. **Deśāntara:** Longitude adjustment from classical prime meridian (Ujjain/Lanka) to observer longitude (`4 min/deg`).
-4. **Bhujāntara:** Equation of time from Vakya solar anomaly applied consistently to Sun & Moon longitudes.
-5. **Carāntara:** Latitude-dependent ascensional difference via *Palabhā* (`12 tan φ`) and solar declination for local sunrise/sunset & sunrise-anchored longitudes.
+## 2. Traditional Corrections Sequence
+1. **Ahargaṇa (`ah`) — `VERIFIED` (Phase B1):** Elapsed Kali Yuga civil days from Kali epoch (Friday, 18 Feb 3102 BCE Julian, `JDN = 588,466`, `Audāyika` sunrise `JD_LMT = 588,465.75` / `Ardharātrika` midnight `JD_LMT = 588,465.50`).
+2. **Khaṇḍa Reduction — `VERIFIED` (Phase B1):** `k = ah - 1,600,984` (Friday, 22 May 1282 CE Julian, `JDN = 2,189,450`) -> Euclidean floor division by `12,372` (`Q1`), `3,031` (`Q2`), `248` (`Q3`), remainder `r3 in [0..247]` (`0` = exact cycle boundary; `1..247` = Vararuci 1-based sentence index).
+3. **Deśāntara — `VERIFIED` Formula (Phase B1); Nithra Baseline Meridian `PENDING_VERIFICATION`:** Longitude adjustment `4.0 min/deg` (`1/6 nāḻigai/deg`) relative to configurable prime meridian (default Ujjain `75°46'E = 75.766667°E`).
+4. **Bhujāntara — `PENDING_VERIFICATION` (Phase B2):** Equation of time from Vakya solar anomaly applied consistently to Sun & Moon longitudes.
+5. **Carāntara — `PENDING_VERIFICATION` (Phase B2):** Latitude-dependent ascensional difference via *Palabhā* (`12 tan φ`) and solar declination for local sunrise/sunset & sunrise-anchored longitudes.
 
 ## 3. Tamil Calendar Date Conversion (Sunset Sankranti Rule)
 - Compute exact **Vakya Sankranti** (when Vakya Sun enters `0°, 30°, ..., 330°`) in the observer's timezone (never hardcoded `IST` and never fixed `jd - 0.0008` approximation).

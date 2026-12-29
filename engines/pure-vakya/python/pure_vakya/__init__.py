@@ -1,12 +1,40 @@
-"""Vaishu Pure Vakya Panchangam Engine — Python Interface Package (Phase A)."""
+"""Vaishu Pure Vakya Panchangam Engine — Python Package (Phase B1: Ahargana Verified)."""
 
-from .ahargana import AharganaEngine, PendingAharganaEngine
+from .ahargana import (
+    CYCLE_248_DAYS,
+    CYCLE_3031_DAYS,
+    CYCLE_12372_DAYS,
+    DESANTARA_MIN_PER_DEG,
+    KALI_EPOCH_JD_LMT_MIDNIGHT,
+    KALI_EPOCH_JD_LMT_SUNRISE,
+    KALI_EPOCH_JDN,
+    UJJAIN_PRIME_MERIDIAN_DEG,
+    VAKYAKARANA_SHODHYADINA,
+    AharganaEngine,
+    KhandaDecomposition,
+    PendingAharganaEngine,
+    VakyakaranaAharganaEngine,
+    compute_desantara,
+    datetime_utc_to_jd_utc,
+    decompose_vakyakarana_khanda,
+    gregorian_to_jdn,
+    historical_to_jdn,
+    is_gregorian_leap_year,
+    is_julian_leap_year,
+    jdn_from_kali_ahargana_int,
+    jdn_to_gregorian,
+    jdn_to_julian,
+    julian_to_jdn,
+    kali_ahargana_int_from_jdn,
+    kali_epoch_jd_utc,
+    weekday_index_from_jdn,
+)
 from .daily_timings import DailyTimingsEngine, PendingDailyTimingsEngine
 from .data_core import FileSystemVakyaDataCore, VakyaDataCore, parse_provenance
 from .karana import KaranaEngine, PendingKaranaEngine
 from .lunar import LunarEngine, PendingLunarEngine
 from .nakshatra import NakshatraEngine, PendingNakshatraEngine
-from .orchestrator import ENGINE_VERSION, PureVakyaEngine
+from .orchestrator import ENGINE_VERSION, PHASE_B1_ENGINE_VERSION, PureVakyaEngine
 from .planets import NinePlanetEngine, PendingNinePlanetEngine
 from .solar import PendingSolarEngine, SolarEngine
 from .sunrise_sunset import PendingSunriseSunsetEngine, SunriseSunsetEngine
@@ -15,8 +43,10 @@ from .tithi import PendingTithiEngine, TithiEngine
 from .types import (
     AharganaSnapshot,
     BilingualText,
+    CalendarSystem,
     DailyTimingsResult,
     DailyVakyaPanchangamBundle,
+    EpochConvention,
     IndependentTranscriptionConfirmation,
     KaranaDayResult,
     LimbSegment,
@@ -42,12 +72,38 @@ from .yoga import PendingYogaEngine, YogaEngine
 
 __all__ = [
     "ENGINE_VERSION",
+    "PHASE_B1_ENGINE_VERSION",
     "PureVakyaEngine",
     "VakyaDataCore",
     "FileSystemVakyaDataCore",
     "parse_provenance",
     "AharganaEngine",
     "PendingAharganaEngine",
+    "VakyakaranaAharganaEngine",
+    "KhandaDecomposition",
+    "KALI_EPOCH_JDN",
+    "KALI_EPOCH_JD_LMT_MIDNIGHT",
+    "KALI_EPOCH_JD_LMT_SUNRISE",
+    "VAKYAKARANA_SHODHYADINA",
+    "CYCLE_12372_DAYS",
+    "CYCLE_3031_DAYS",
+    "CYCLE_248_DAYS",
+    "DESANTARA_MIN_PER_DEG",
+    "UJJAIN_PRIME_MERIDIAN_DEG",
+    "is_gregorian_leap_year",
+    "is_julian_leap_year",
+    "gregorian_to_jdn",
+    "julian_to_jdn",
+    "jdn_to_gregorian",
+    "jdn_to_julian",
+    "historical_to_jdn",
+    "weekday_index_from_jdn",
+    "kali_ahargana_int_from_jdn",
+    "jdn_from_kali_ahargana_int",
+    "decompose_vakyakarana_khanda",
+    "compute_desantara",
+    "datetime_utc_to_jd_utc",
+    "kali_epoch_jd_utc",
     "SolarEngine",
     "PendingSolarEngine",
     "LunarEngine",
@@ -76,6 +132,8 @@ __all__ = [
     "ProvenanceRecord",
     "ObserverLocation",
     "BilingualText",
+    "CalendarSystem",
+    "EpochConvention",
     "AharganaSnapshot",
     "SolarState",
     "LunarState",
