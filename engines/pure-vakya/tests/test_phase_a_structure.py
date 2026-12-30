@@ -113,6 +113,7 @@ def test_3_all_tables_strictly_enforced_verified_vs_pending():
         "vararuci_chandravakya_248",
         "kuja_grahavakya_570",
         "budha_grahavakya_528",
+        "guru_grahavakya_231",
         "vakyakarana_suryavakya_ch1",
         "vakyakarana_grahavakya_nine_planets",
         "tamil_traditional_daily_timings",
@@ -122,6 +123,7 @@ def test_3_all_tables_strictly_enforced_verified_vs_pending():
         "vararuci_chandravakya_248": 248,
         "kuja_grahavakya_570": 570,
         "budha_grahavakya_528": 528,
+        "guru_grahavakya_231": 231,
     }
 
     for tid in table_ids:

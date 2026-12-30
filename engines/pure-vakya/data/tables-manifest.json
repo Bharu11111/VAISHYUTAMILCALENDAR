@@ -1,5 +1,5 @@
 {
-  "manifestVersion": "1.3.0-phase-f2-budha-verified",
+  "manifestVersion": "1.4.0-phase-f3-guru-verified",
   "engineFamily": "VAISHU_PURE_VAKYA_PANCHANGAM",
   "overallStatus": "PARTIAL_VERIFIED",
   "readyForCalculation": false,
@@ -43,6 +43,17 @@
       "pageNumber": "Appendix III, pp. 165-193 (PDF pp. 202-230); Ch. II p. 52 (PDF p. 91)"
     },
     {
+      "tableId": "guru_grahavakya_231",
+      "schemaPath": "../schemas/planet-grahavakya.schema.json",
+      "dataPath": "./verified/guru-grahavakya.v1.json",
+      "expectedEntries": 231,
+      "populatedEntries": 231,
+      "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+      "sourceReference": "Vakyakarana Appendix III: Gurormahavakyani (231 Jupiter Grahavakyas) & Ch. II Verse II.18-C",
+      "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Kuppuswami Sastri Research Institute, Madras, 1962 (Internet Archive CC0 1.0)",
+      "pageNumber": "Appendix III, pp. 194-206 (PDF pp. 231-243); Ch. II p. 53 (PDF p. 92)"
+    },
+    {
       "tableId": "vakyakarana_suryavakya_ch1",
       "schemaPath": "../schemas/suryavakya.schema.json",
       "dataPath": "./pending/suryavakya.pending.json",
@@ -60,9 +71,9 @@
       "expectedEntries": 2075,
       "populatedEntries": 0,
       "verificationStatus": "PENDING_VERIFICATION",
-      "sourceReference": "Vakyakarana Appendix III (Remaining Star Planets JU/VE/SA pending; MA & ME verified in dedicated datasets)",
+      "sourceReference": "Vakyakarana Appendix III (Remaining Star Planets VE/SA pending; MA, ME, JU verified in dedicated datasets)",
       "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Kuppuswami Sastri Research Institute, Madras, 1962 (Internet Archive CC0 1.0)",
-      "pageNumber": "Appendix III, pp. 194-249 (PDF pp. 231-286: JU 194-206, VE 207-217, SA 218-249); MA & ME complete"
+      "pageNumber": "Appendix III, pp. 207-249 (PDF pp. 244-286: VE 207-217, SA 218-249); MA, ME, JU complete"
     },
     {
       "tableId": "tamil_traditional_daily_timings",

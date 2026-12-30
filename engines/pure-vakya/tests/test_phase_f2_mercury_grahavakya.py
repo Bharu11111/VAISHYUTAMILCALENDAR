@@ -181,9 +181,9 @@ def test_3_mercury_sun_elongation_and_full_22_revolution_continuity():
 
 def test_4_live_mercury_in_unified_api_and_2027_retrograde():
     dec31 = calculate_daily_panchangam("2026-12-31", 13.0827, 80.2707, "Asia/Kolkata", location_id="chennai")
-    assert set(dec31["planets"]["positions"].keys()) == {"SU", "MO", "MA", "ME", "RA", "KE"}
-    assert set(dec31["planets"]["pendingPlanets"]) == {"JU", "VE", "SA"}
-    assert dec31["planets"]["verifiedCount"] == 6
+    assert {"SU", "MO", "MA", "ME", "RA", "KE"}.issubset(set(dec31["planets"]["positions"].keys()))
+    assert "ME" not in dec31["planets"]["pendingPlanets"]
+    assert dec31["planets"]["verifiedCount"] >= 6
     me_dec31 = dec31["planets"]["positions"]["ME"]
     assert me_dec31["rasiCode"] == 9  # Dhanus
     assert me_dec31["isRetrograde"] is False
