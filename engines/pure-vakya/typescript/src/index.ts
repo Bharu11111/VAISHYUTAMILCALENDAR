@@ -12,6 +12,7 @@ export * from './verifiedKujaGrahavakya.js';
 export * from './verifiedBudhaGrahavakya.js';
 export * from './verifiedGuruGrahavakya.js';
 export * from './verifiedShukraGrahavakya.js';
+export * from './verifiedShaniGrahavakya.js';
 export * from './limbs.js';
 export * from './sunriseSunset.js';
 export * from './tamilCalendar.js';

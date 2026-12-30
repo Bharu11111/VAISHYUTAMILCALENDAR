@@ -281,8 +281,15 @@ for (let i = 0; i < TRANSIT_CASES.length; i++) {
   assert.ok(dMs <= 1);
 }
 
-// Strict PendingVerificationError gate on full 9-planet call in TypeScript
-assert.throws(() => tsPlEng.computeNinePlanets('2027-01-02T06:30:00+05:30', TN_CITIES[0]), tsVakya.PendingVerificationError);
+// All 9 Navagrahas unlocked in TypeScript (Phase F1-F5 complete: 2,075/2,075 Grahavakyas)!
+const tsNine = tsPlEng.computeNinePlanets('2027-01-02T06:30:00+05:30', TN_CITIES[0]);
+assert.equal(tsNine.pendingPlanets.length, 0);
+assert.equal(Object.keys(tsNine.positions).length, 9);
+// Pending stub class remains strictly gated
+assert.throws(
+  () => new tsVakya.PendingNinePlanetEngine().computeNinePlanets('2027-01-02T06:30:00+05:30', TN_CITIES[0]),
+  tsVakya.PendingVerificationError
+);
 
 console.log(
   `PHASE B5 PYTHON <-> TYPESCRIPT PARITY: ${TN_CITIES.length} TN cities x ${DATES.length} weekdays (28 full daily timings + 448 Gowri slots) + ${PLANET_CASES.length} planet snapshots + ${TRANSIT_CASES.length} Rahu transits PASSED (max planet delta = ${maxPlanetDeltaDeg.toExponential(2)} deg, all timing windows exact 0 ms, Rahu transit delta = ${maxTransitDeltaMs} ms)`

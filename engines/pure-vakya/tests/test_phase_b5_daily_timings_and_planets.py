@@ -313,21 +313,23 @@ def test_8_phase_b5_orchestrator_and_strict_unverified_table_gates():
     pl_eng: VakyakaranaNinePlanetEngine = engine.planets  # type: ignore[assignment]
     dt = datetime(2027, 1, 2, 6, 30, 0, tzinfo=IST)
 
-    # Verified subset returns SU, MO, MA, ME, JU, VE, RA, KE; SA remains pending
+    # All 9 Navagrahas are now verified and live (Phase F1-F5 complete: 2,075/2,075 Grahavakyas)!
     partial = pl_eng.compute_verified_planets(dt, CHENNAI)
-    assert set(partial.positions.keys()) == {"SU", "MO", "MA", "ME", "JU", "VE", "RA", "KE"}
-    assert set(partial.pending_planets) == {"SA"}
+    assert set(partial.positions.keys()) == {"SU", "MO", "MA", "ME", "JU", "VE", "SA", "RA", "KE"}
+    assert set(partial.pending_planets) == set()
     assert partial.positions["SU"].rasi_code == 9   # Dhanus
     assert partial.positions["MO"].rasi_code == 7   # Tula (Swathi on 2027-01-02 sunrise)
     assert partial.positions["MA"].rasi_code == 5   # Simha (direct pre-retrograde on 2027-01-02)
     assert partial.positions["ME"].rasi_code == 9   # Dhanus (direct on 2027-01-02)
     assert partial.positions["JU"].rasi_code == 5   # Simha (retrograde on 2027-01-02)
+    assert partial.positions["SA"].rasi_code == 12  # Meena (post Mar 6, 2026 Vakya Sani Peyarchi!)
     assert partial.positions["RA"].rasi_code == 10  # Makara (post Nov 13, 2026 Vakya transit!)
     assert partial.positions["KE"].rasi_code == 4   # Karkata
 
-    # Full 9-planet & daily bundle remain strictly blocked until 248 Chandravakyas & 2,075 Grahavakyas are verified
-    with pytest.raises(PendingVerificationError):
-        engine.planets.compute_nine_planets(dt, CHENNAI)
+    # Full 9-planet call succeeds; full daily bundle remains gated on Suryavakya / Daily Timings tables
+    full_nine = engine.planets.compute_nine_planets(dt, CHENNAI)
+    assert full_nine.pending_planets == ()
+    assert len(full_nine.positions) == 9
     with pytest.raises(PendingVerificationError):
         engine.calculate_daily_bundle(date(2027, 1, 2), CHENNAI)
 
