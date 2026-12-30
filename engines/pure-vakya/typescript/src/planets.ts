@@ -15,6 +15,13 @@ import type { AharganaEngine, LunarEngine, NinePlanetEngine, SolarEngine } from 
 import { NAKSHATRA_SPAN_DEG, PADA_SPAN_DEG, VakyakaranaLunarEngine } from './lunar.js';
 import { VakyakaranaSolarEngine, normalizeDeg, signedAngleDiffDeg } from './solar.js';
 import {
+  VERIFIED_KUJA_GRAHAVAKYA_570,
+  VERIFIED_KUJA_MANDALA_CONFIG,
+  type VerifiedMandalaStep,
+  type VerifiedPlanetMandalaConfig,
+  type VerifiedPlanetVakyaRow,
+} from './verifiedKujaGrahavakya.js';
+import {
   PendingVerificationError,
   type AharganaSnapshot,
   type GrahavakyaEntry,
@@ -169,23 +176,185 @@ export class GrahavakyaTable {
   }
 }
 
+export class VakyakaranaPlanetMandalaTable {
+  public readonly tableId: string;
+  public readonly sourceLabel: string;
+  public readonly planetCode: PlanetCode;
+  public readonly shodhya: VerifiedMandalaStep;
+  public readonly mandalas: ReadonlyArray<VerifiedMandalaStep>;
+  public readonly synodicCycleDays: number;
+  public readonly revolutionsCount: number;
+  public readonly vakyasPerRevolution: number;
+  public readonly apogeeLongitudeDeg: number;
+  public readonly entries: ReadonlyArray<VerifiedPlanetVakyaRow>;
+  private readonly byRevolution: Map<number, ReadonlyArray<VerifiedPlanetVakyaRow>>;
+
+  constructor(
+    config: VerifiedPlanetMandalaConfig,
+    entries: ReadonlyArray<VerifiedPlanetVakyaRow>
+  ) {
+    const expected = STAR_PLANET_EXPECTED_COUNTS[config.planetCode];
+    if (expected === undefined) {
+      throw new Error(`Unsupported star planet code: ${config.planetCode}`);
+    }
+    if (entries.length !== expected) {
+      throw new Error(`${config.planetCode} requires exactly ${expected} Mahavakya entries, got ${entries.length}`);
+    }
+    if (config.revolutionsCount * config.vakyasPerRevolution !== expected) {
+      throw new Error(
+        `Invalid geometry for ${config.planetCode}: ${config.revolutionsCount} x ${config.vakyasPerRevolution} != ${expected}`
+      );
+    }
+
+    const grouped = new Map<number, VerifiedPlanetVakyaRow[]>();
+    for (let r = 1; r <= config.revolutionsCount; r++) grouped.set(r, []);
+    for (let i = 0; i < entries.length; i++) {
+      const e = entries[i];
+      if (e.sequenceNumber !== i + 1) {
+        throw new Error(`${config.planetCode} sequence break at ${i + 1}: got ${e.sequenceNumber}`);
+      }
+      const arr = grouped.get(e.revolution);
+      if (!arr) throw new Error(`${config.planetCode} invalid revolution ${e.revolution}`);
+      arr.push(e);
+    }
+    for (let r = 1; r <= config.revolutionsCount; r++) {
+      const rows = grouped.get(r)!;
+      if (rows.length !== config.vakyasPerRevolution) {
+        throw new Error(`${config.planetCode} Rev ${r} expected ${config.vakyasPerRevolution} entries, got ${rows.length}`);
+      }
+      for (let j = 0; j < rows.length - 1; j++) {
+        if (rows[j + 1].elapsedDays <= rows[j].elapsedDays) {
+          throw new Error(`${config.planetCode} Rev ${r} non-increasing elapsedDays`);
+        }
+      }
+    }
+
+    this.tableId = config.tableId;
+    this.sourceLabel = config.tableId;
+    this.planetCode = config.planetCode;
+    this.shodhya = config.shodhya;
+    this.mandalas = config.mandalas;
+    this.synodicCycleDays = config.synodicCycleDays;
+    this.revolutionsCount = config.revolutionsCount;
+    this.vakyasPerRevolution = config.vakyasPerRevolution;
+    this.apogeeLongitudeDeg = config.apogeeLongitudeDeg;
+    this.entries = entries;
+    this.byRevolution = grouped;
+  }
+
+  private samskaraFor(row: VerifiedPlanetVakyaRow, dhruvaArcmin: number): number {
+    if (row.samskaraVarnaNeg !== undefined && row.samskaraVarnaNeg !== null && dhruvaArcmin < 0.0) {
+      return row.samskaraVarnaNeg;
+    }
+    return row.samskaraVarna;
+  }
+
+  decomposeMandalas(kaliAharganaDays: number): {
+    revolution: number;
+    remDays: number;
+    dhruvaArcmin: number;
+  } {
+    let remNadis = kaliAharganaDays * 60.0 - (this.shodhya.days * 60 + this.shodhya.nadis);
+    let dhruvaArcmin = this.shodhya.dhruvaArcmin;
+    for (const m of this.mandalas) {
+      const mNadis = m.days * 60 + m.nadis;
+      const q = Math.floor(remNadis / mNadis);
+      remNadis -= q * mNadis;
+      dhruvaArcmin += q * m.dhruvaArcmin;
+    }
+    const cycleNadis = this.synodicCycleDays * 60.0;
+    const cyclesGone = Math.floor(remNadis / cycleNadis);
+    const remDays = (remNadis - cyclesGone * cycleNadis) / 60.0;
+    const rev = (((cyclesGone % this.revolutionsCount) + this.revolutionsCount) % this.revolutionsCount) + 1;
+    return { revolution: rev, remDays, dhruvaArcmin };
+  }
+
+  evaluate(kaliAharganaDays: number): {
+    siderealLongitudeDeg: number;
+    dailyMotionDeg: number;
+    isRetrograde: boolean;
+  } {
+    const { revolution: rev, remDays, dhruvaArcmin } = this.decomposeMandalas(kaliAharganaDays);
+    const rows = this.byRevolution.get(rev)!;
+
+    let d0 = 0.0;
+    let lon0: number;
+    let cor0: number;
+    if (rev === 1) {
+      const lastRevRows = this.byRevolution.get(this.revolutionsCount)!;
+      const lastOverall = lastRevRows[lastRevRows.length - 1];
+      lon0 = this.apogeeLongitudeDeg;
+      cor0 = this.samskaraFor(lastOverall, dhruvaArcmin);
+    } else {
+      const prevRows = this.byRevolution.get(rev - 1)!;
+      const prevLast = prevRows[prevRows.length - 1];
+      lon0 = prevLast.decimalDegrees;
+      cor0 = this.samskaraFor(prevLast, dhruvaArcmin);
+    }
+
+    const lastRow = rows[rows.length - 1];
+    let d1 = lastRow.elapsedDays;
+    let lon1 = lastRow.decimalDegrees;
+    let cor1 = this.samskaraFor(lastRow, dhruvaArcmin);
+
+    for (const row of rows) {
+      const candD1 = row.elapsedDays;
+      const candLon1 = row.decimalDegrees;
+      const candCor1 = this.samskaraFor(row, dhruvaArcmin);
+      if (remDays <= candD1) {
+        d1 = candD1;
+        lon1 = candLon1;
+        cor1 = candCor1;
+        break;
+      }
+      d0 = candD1;
+      lon0 = candLon1;
+      cor0 = candCor1;
+    }
+
+    const v0 = lon0 + (cor0 * dhruvaArcmin) / 3600.0;
+    const v1 = lon1 + (cor1 * dhruvaArcmin) / 3600.0;
+    const dailyMotionDeg = signedAngleDiffDeg(v1, v0) / (d1 - d0);
+    const siderealLongitudeDeg = normalizeDeg(v0 + (remDays - d0) * dailyMotionDeg + dhruvaArcmin / 60.0);
+    return {
+      siderealLongitudeDeg,
+      dailyMotionDeg,
+      isRetrograde: dailyMotionDeg < 0.0,
+    };
+  }
+}
+
+export type StarPlanetEvaluator = GrahavakyaTable | VakyakaranaPlanetMandalaTable;
+
+const DEFAULT_VERIFIED_KUJA_TABLE = new VakyakaranaPlanetMandalaTable(
+  VERIFIED_KUJA_MANDALA_CONFIG,
+  VERIFIED_KUJA_GRAHAVAKYA_570
+);
+
+export function getDefaultVerifiedKujaTable(): VakyakaranaPlanetMandalaTable {
+  return DEFAULT_VERIFIED_KUJA_TABLE;
+}
+
 export class VakyakaranaNinePlanetEngine implements NinePlanetEngine {
   public readonly ahargana: AharganaEngine;
   public readonly solar: SolarEngine;
   public readonly lunar: LunarEngine;
-  private readonly starTables: Partial<Record<PlanetCode, GrahavakyaTable>>;
+  private readonly starTables: Partial<Record<PlanetCode, StarPlanetEvaluator>>;
 
   constructor(options?: {
     ahargana?: AharganaEngine;
     solar?: SolarEngine;
     lunar?: LunarEngine;
     dataCore?: VakyaDataCore;
-    starPlanetTables?: Partial<Record<PlanetCode, GrahavakyaTable>>;
+    starPlanetTables?: Partial<Record<PlanetCode, StarPlanetEvaluator>>;
   }) {
     this.ahargana = options?.ahargana ?? new VakyakaranaAharganaEngine();
     this.solar = options?.solar ?? new VakyakaranaSolarEngine();
     this.lunar = options?.lunar ?? new VakyakaranaLunarEngine({ dataCore: options?.dataCore });
-    this.starTables = { ...(options?.starPlanetTables ?? {}) };
+    this.starTables = {
+      MA: DEFAULT_VERIFIED_KUJA_TABLE,
+      ...(options?.starPlanetTables ?? {}),
+    };
   }
 
   computeRahuKetu(ahargana: AharganaSnapshot): { rahu: PlanetPosition; ketu: PlanetPosition } {

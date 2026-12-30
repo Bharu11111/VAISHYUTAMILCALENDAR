@@ -1,5 +1,5 @@
 {
-  "manifestVersion": "1.1.0-phase-d-chandravakya-verified",
+  "manifestVersion": "1.2.0-phase-f1-kuja-verified",
   "engineFamily": "VAISHU_PURE_VAKYA_PANCHANGAM",
   "overallStatus": "PARTIAL_VERIFIED",
   "readyForCalculation": false,
@@ -21,6 +21,17 @@
       "pageNumber": "Appendix II, pp. 125-134 (PDF pp. 162-171)"
     },
     {
+      "tableId": "kuja_grahavakya_570",
+      "schemaPath": "../schemas/planet-grahavakya.schema.json",
+      "dataPath": "./verified/kuja-grahavakya.v1.json",
+      "expectedEntries": 570,
+      "populatedEntries": 570,
+      "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+      "sourceReference": "Vakyakarana Appendix III: Kujasya Mahavakyani (570 Mars Grahavakyas) & Ch. II Verse II.18-A",
+      "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Kuppuswami Sastri Research Institute, Madras, 1962 (Internet Archive CC0 1.0)",
+      "pageNumber": "Appendix III, pp. 135-164 (PDF pp. 172-201); Ch. II p. 51 (PDF p. 90)"
+    },
+    {
       "tableId": "vakyakarana_suryavakya_ch1",
       "schemaPath": "../schemas/suryavakya.schema.json",
       "dataPath": "./pending/suryavakya.pending.json",
@@ -38,9 +49,9 @@
       "expectedEntries": 2075,
       "populatedEntries": 0,
       "verificationStatus": "PENDING_VERIFICATION",
-      "sourceReference": "Vakyakarana Appendix III (Kujadi-pancagraha-mahavakyani) & Chapter 1 (Rahu/Ketu)",
+      "sourceReference": "Vakyakarana Appendix III (Remaining Star Planets ME/JU/VE/SA pending; MA verified in kuja_grahavakya_570)",
       "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Kuppuswami Sastri Research Institute, Madras, 1962 (Internet Archive CC0 1.0)",
-      "pageNumber": "Appendix III, pp. 135-249 (PDF pp. 172-286: MA 135-164, ME 165-193, JU 194-206, VE 207-217, SA 218-249); Ch. 1 p. 256 (Rahu)"
+      "pageNumber": "Appendix III, pp. 165-249 (PDF pp. 202-286: ME 165-193, JU 194-206, VE 207-217, SA 218-249); MA complete in kuja-grahavakya.v1.json"
     },
     {
       "tableId": "tamil_traditional_daily_timings",

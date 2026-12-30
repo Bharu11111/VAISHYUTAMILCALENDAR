@@ -21,7 +21,7 @@ import {
   computeLunarDhruvaBaseArcsec,
   computeLunarDhruvaBaseDeg,
 } from './lunar.js';
-import { GrahavakyaTable, VakyakaranaNinePlanetEngine } from './planets.js';
+import { VakyakaranaNinePlanetEngine, type StarPlanetEvaluator } from './planets.js';
 import { VakyakaranaSolarEngine } from './solar.js';
 import { VakyakaranaSunriseSunsetEngine } from './sunriseSunset.js';
 import { VakyakaranaTamilCalendarEngine } from './tamilCalendar.js';
@@ -95,7 +95,7 @@ export interface DailyPanchangamRequest {
   elevationM?: number;
   dataCore?: VakyaDataCore;
   chandravakyaTable?: ChandravakyaTable;
-  starPlanetTables?: Partial<Record<PlanetCode, GrahavakyaTable>>;
+  starPlanetTables?: Partial<Record<PlanetCode, StarPlanetEvaluator>>;
 }
 
 export interface PendingCalculationNotice {

@@ -1,0 +1,236 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vaishyutamilcalendar.in/schemas/pure-vakya/planet-grahavakya.schema.json",
+  "title": "Vakyakarana Individual Planet Grahavakya Dataset Schema",
+  "description": "Machine-readable schema for a single star planet's Appendix III Mahavakya dataset (Kuja 570, Budha 528, Guru 231, Sukra 195, or Sani 551) from Vakyakarana (KSRI 1962) with Chapter II Shodhya, Mandalas, Katapayadi audit metadata, and mandatory 5-field provenance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tableId",
+    "datasetSlug",
+    "tableName",
+    "schemaVersion",
+    "planetCode",
+    "sanskritName",
+    "tamilName",
+    "englishName",
+    "expectedEntryCount",
+    "provenance",
+    "mandalaParameters",
+    "verificationSummary",
+    "entries"
+  ],
+  "properties": {
+    "tableId": {
+      "enum": [
+        "kuja_grahavakya_570",
+        "budha_grahavakya_528",
+        "guru_grahavakya_231",
+        "shukra_grahavakya_195",
+        "shani_grahavakya_551"
+      ]
+    },
+    "datasetSlug": {
+      "enum": [
+        "kuja-grahavakya",
+        "budha-grahavakya",
+        "guru-grahavakya",
+        "shukra-grahavakya",
+        "shani-grahavakya"
+      ]
+    },
+    "tableName": { "type": "string", "minLength": 3 },
+    "schemaVersion": { "type": "string", "minLength": 3 },
+    "planetCode": { "enum": ["MA", "ME", "JU", "VE", "SA"] },
+    "sanskritName": { "type": "string", "minLength": 2 },
+    "tamilName": { "type": "string", "minLength": 2 },
+    "englishName": { "type": "string", "minLength": 2 },
+    "expectedEntryCount": { "enum": [570, 528, 231, 195, 551] },
+    "provenance": { "$ref": "common-provenance.schema.json#/$defs/provenanceRecord" },
+    "mandalaParameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shodhya",
+        "mandalas",
+        "synodicCycleDays",
+        "parivrittiVakyaDevanagari",
+        "parivrittiVakyaIast",
+        "revolutionsCount",
+        "vakyasPerRevolution",
+        "apogeeLongitudeDeg",
+        "samskaraRule",
+        "provenance"
+      ],
+      "properties": {
+        "shodhya": { "$ref": "#/$defs/mandalaStep" },
+        "mandalas": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/mandalaStep" }
+        },
+        "synodicCycleDays": { "type": "integer", "minimum": 1 },
+        "parivrittiVakyaDevanagari": { "type": "string", "minLength": 1 },
+        "parivrittiVakyaIast": { "type": "string", "minLength": 1 },
+        "revolutionsCount": { "type": "integer", "minimum": 1 },
+        "vakyasPerRevolution": { "type": "integer", "minimum": 1 },
+        "apogeeLongitudeDeg": { "type": "number", "minimum": 0, "exclusiveMaximum": 360 },
+        "samskaraRule": {
+          "enum": [
+            "LAST_TWO_SYLLABLES_FINAL_VOWEL_SIGN",
+            "LAST_ONE_SYLLABLE_FINAL_VOWEL_SIGN",
+            "VENUS_DUAL_ONE_SYLLABLE_HALF_TADI"
+          ]
+        },
+        "provenance": { "$ref": "common-provenance.schema.json#/$defs/provenanceRecord" }
+      }
+    },
+    "verificationSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "totalEntries",
+        "pass1VisualVerified",
+        "pass2VisualVerified",
+        "katapayadiExactMatches",
+        "ksriFootnoteMatches",
+        "ksriPrintTextVariants",
+        "ksriEditorialQueries",
+        "unverifiedEntries",
+        "workedExampleChecks"
+      ],
+      "properties": {
+        "totalEntries": { "type": "integer", "minimum": 1 },
+        "pass1VisualVerified": { "type": "integer", "minimum": 0 },
+        "pass2VisualVerified": { "type": "integer", "minimum": 0 },
+        "katapayadiExactMatches": { "type": "integer", "minimum": 0 },
+        "ksriFootnoteMatches": { "type": "integer", "minimum": 0 },
+        "ksriPrintTextVariants": { "type": "integer", "minimum": 0 },
+        "ksriEditorialQueries": { "type": "integer", "minimum": 0 },
+        "unverifiedEntries": { "type": "integer", "minimum": 0 },
+        "workedExampleChecks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["label", "kaliDays", "expected", "computed", "passed"],
+            "properties": {
+              "label": { "type": "string" },
+              "kaliDays": { "type": "integer" },
+              "expected": { "type": "string" },
+              "computed": { "type": "string" },
+              "passed": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sequenceNumber",
+          "planetCode",
+          "planetName",
+          "revolution",
+          "revolutionEntryIndex",
+          "elapsedDays",
+          "sanskritDevanagari",
+          "transliterationIast",
+          "katapayadiRepresentation",
+          "value",
+          "decimalDegrees",
+          "samskaraVarna",
+          "eventMarker",
+          "printedPage",
+          "pdfPage",
+          "verificationStatus",
+          "ksriEditorialQuery",
+          "verificationNotes",
+          "provenance"
+        ],
+        "properties": {
+          "sequenceNumber": { "type": "integer", "minimum": 1 },
+          "planetCode": { "enum": ["MA", "ME", "JU", "VE", "SA"] },
+          "planetName": { "type": "string" },
+          "revolution": { "type": "integer", "minimum": 1 },
+          "revolutionEntryIndex": { "type": "integer", "minimum": 1 },
+          "elapsedDays": { "type": "integer", "minimum": 1 },
+          "sanskritDevanagari": { "type": "string", "minLength": 2 },
+          "transliterationIast": { "type": "string", "minLength": 2 },
+          "katapayadiRepresentation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "positionSyllables",
+              "samskaraSyllables",
+              "decodedRasi",
+              "decodedDegrees",
+              "decodedMinutes",
+              "decodedSamskara",
+              "auditStatus"
+            ],
+            "properties": {
+              "positionSyllables": { "type": "array", "items": { "type": "string" } },
+              "samskaraSyllables": { "type": "array", "items": { "type": "string" } },
+              "decodedRasi": { "type": "integer", "minimum": 0 },
+              "decodedDegrees": { "type": "integer", "minimum": 0 },
+              "decodedMinutes": { "type": "integer", "minimum": 0 },
+              "decodedSamskara": { "type": ["number", "null"] },
+              "decodedSamskaraNeg": { "type": ["number", "null"] },
+              "auditStatus": {
+                "enum": [
+                  "EXACT_MATCH",
+                  "SHORTHAND_ZERO_MATCH",
+                  "KSRI_FOOTNOTE_MATCH",
+                  "KSRI_PRINT_TEXT_VARIANT",
+                  "KSRI_EDITORIAL_QUERY"
+                ]
+              }
+            }
+          },
+          "value": { "$ref": "common-provenance.schema.json#/$defs/rasiDms" },
+          "decimalDegrees": { "type": "number", "minimum": 0, "exclusiveMaximum": 360 },
+          "samskaraVarna": { "type": "number" },
+          "samskaraVarnaNeg": { "type": ["number", "null"] },
+          "eventMarker": { "enum": ["udaya", "vakram", "nivritti", "astam", null] },
+          "printedPage": { "type": "integer", "minimum": 135, "maximum": 249 },
+          "pdfPage": { "type": "integer", "minimum": 172, "maximum": 286 },
+          "verificationStatus": { "$ref": "common-provenance.schema.json#/$defs/verificationStatus" },
+          "ksriEditorialQuery": { "type": "boolean" },
+          "ksriEditorialAlternative": { "type": ["object", "null"] },
+          "verificationNotes": { "type": "string" },
+          "provenance": { "$ref": "common-provenance.schema.json#/$defs/provenanceRecord" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "mandalaStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index",
+        "days",
+        "nadis",
+        "dhruvaArcmin",
+        "vakyaDevanagari",
+        "vakyaIast",
+        "dhruvaDevanagari",
+        "dhruvaIast"
+      ],
+      "properties": {
+        "index": { "type": "integer", "minimum": 0 },
+        "days": { "type": "integer", "minimum": 0 },
+        "nadis": { "type": "integer", "minimum": 0, "maximum": 59 },
+        "dhruvaArcmin": { "type": "number" },
+        "vakyaDevanagari": { "type": "string", "minLength": 1 },
+        "vakyaIast": { "type": "string", "minLength": 1 },
+        "dhruvaDevanagari": { "type": "string", "minLength": 1 },
+        "dhruvaIast": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

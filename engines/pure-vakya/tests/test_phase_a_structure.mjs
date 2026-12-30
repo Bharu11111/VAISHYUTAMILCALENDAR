@@ -68,7 +68,7 @@ runCheck('3. Zero invented pending entries & all 5 mandatory provenance fields p
   const manifest = JSON.parse(fs.readFileSync(path.join(ENGINE_ROOT, 'data', 'tables-manifest.json'), 'utf8'));
   assert.ok(['PENDING_VERIFICATION', 'PARTIAL_VERIFIED'].includes(manifest.overallStatus));
   assert.equal(manifest.readyForCalculation, false);
-  assert.equal(manifest.tables.length, 4);
+  assert.equal(manifest.tables.length, 5);
 
   const reqProv = [
     'sourceReference',
@@ -78,19 +78,25 @@ runCheck('3. Zero invented pending entries & all 5 mandatory provenance fields p
     'independentTranscriptionConfirmation',
   ];
 
+  const verifiedCounts = {
+    vararuci_chandravakya_248: 248,
+    kuja_grahavakya_570: 570,
+  };
+
   for (const item of manifest.tables) {
     const tblPath = path.resolve(ENGINE_ROOT, 'data', item.dataPath);
     const tbl = JSON.parse(fs.readFileSync(tblPath, 'utf8'));
     for (const k of reqProv) {
       assert.ok(k in tbl.provenance, `Missing provenance.${k} in ${item.tableId}`);
     }
-    if (item.tableId === 'vararuci_chandravakya_248') {
-      assert.equal(item.populatedEntries, 248);
+    if (item.tableId in verifiedCounts) {
+      const expCount = verifiedCounts[item.tableId];
+      assert.equal(item.populatedEntries, expCount);
       assert.equal(item.verificationStatus, 'INDEPENDENTLY_CONFIRMED');
       assert.equal(tbl.provenance.verificationStatus, 'INDEPENDENTLY_CONFIRMED');
       assert.equal(tbl.provenance.independentTranscriptionConfirmation.confirmed, true);
       assert.equal(tbl.provenance.independentTranscriptionConfirmation.checksumPassed, true);
-      assert.equal(tbl.entries.length, 248);
+      assert.equal(tbl.entries.length, expCount);
     } else {
       assert.equal(item.populatedEntries, 0);
       assert.equal(item.verificationStatus, 'PENDING_VERIFICATION');

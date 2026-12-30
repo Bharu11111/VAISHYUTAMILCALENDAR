@@ -24,9 +24,11 @@ all unverified primary lookup tables (zero fabrication, zero Drik / Swiss Epheme
 from __future__ import annotations
 
 import json
+import math
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 from .ahargana import AharganaEngine, VakyakaranaAharganaEngine, kali_epoch_jd_utc
 from .data_core import DEFAULT_ENGINE_ROOT, FileSystemVakyaDataCore, VakyaDataCore
@@ -83,6 +85,266 @@ STAR_PLANET_EXPECTED_COUNTS: Dict[PlanetCode, int] = {
     "VE": 195,
     "SA": 551,
 }
+
+PLANET_VERIFIED_TABLE_IDS: Dict[PlanetCode, str] = {
+    "MA": "kuja_grahavakya_570",
+    "ME": "budha_grahavakya_528",
+    "JU": "guru_grahavakya_231",
+    "VE": "shukra_grahavakya_195",
+    "SA": "shani_grahavakya_551",
+}
+
+
+@dataclass(frozen=True)
+class MandalaStep:
+    """Single KSRI 1962 Chapter II Shodhya or Mandala reduction step (days, nadis, Dhruva in arcminutes)."""
+
+    index: int
+    days: int
+    nadis: int
+    dhruva_arcmin: float
+
+    @property
+    def total_nadis(self) -> int:
+        return self.days * 60 + self.nadis
+
+
+@dataclass(frozen=True)
+class PlanetMandalaEntry:
+    """Single Appendix III Mahavakya entry inside a planet's revolution (parivritti) table."""
+
+    sequence_number: int
+    revolution: int
+    revolution_entry_index: int
+    elapsed_days: int
+    rasi: int
+    degrees: int
+    minutes: int
+    decimal_degrees: float
+    samskara_varna: float
+    samskara_varna_neg: Optional[float] = None
+    event_marker: Optional[str] = None
+    printed_page: Optional[int] = None
+    pdf_page: Optional[int] = None
+
+    def samskara_for_dhruva(self, dhruva_arcmin: float) -> float:
+        """Returns active Samskara-varna corrector (handles Venus dual-corrector when samskara_varna_neg is set)."""
+        if self.samskara_varna_neg is not None and dhruva_arcmin < 0.0:
+            return self.samskara_varna_neg
+        return self.samskara_varna
+
+
+class VakyakaranaPlanetMandalaTable:
+    """Exact KSRI 1962 Chapter II (Verses II.1-17a) Star-Planet Mandala & Mahavakya Engine.
+
+    Reproduces Vakyakarana Chapter II Worked Examples (e.g., Example 7 Kuja on Kali 1,844,004-00
+    -> 3r 11° 13' 55" to 0" exact; Example 9 new Shodhya & Dhruva on Kali 1,848,500) using
+    authentic KSRI 1962 Shodhya, Mandalas, synodic parivritti cycles, Day-0 apogee boundary,
+    and Samskara-varna linear correction.
+    """
+
+    def __init__(
+        self,
+        *,
+        table_id: str,
+        planet_code: PlanetCode,
+        shodhya: MandalaStep,
+        mandalas: Sequence[MandalaStep],
+        synodic_cycle_days: int,
+        revolutions_count: int,
+        vakyas_per_revolution: int,
+        apogee_longitude_deg: float,
+        entries: Sequence[PlanetMandalaEntry],
+    ) -> None:
+        if planet_code not in STAR_PLANET_EXPECTED_COUNTS:
+            raise ValueError(f"Unsupported star planet code: {planet_code}")
+        expected = STAR_PLANET_EXPECTED_COUNTS[planet_code]
+        if len(entries) != expected:
+            raise ValueError(f"{planet_code} requires exactly {expected} Mahavakya entries, got {len(entries)}")
+        if revolutions_count * vakyas_per_revolution != expected:
+            raise ValueError(
+                f"Invalid geometry for {planet_code}: {revolutions_count} x {vakyas_per_revolution} != {expected}"
+            )
+        if synodic_cycle_days <= 0:
+            raise ValueError("synodic_cycle_days must be positive")
+
+        by_rev: Dict[int, List[PlanetMandalaEntry]] = {r: [] for r in range(1, revolutions_count + 1)}
+        for expected_seq, e in enumerate(entries, start=1):
+            if e.sequence_number != expected_seq:
+                raise ValueError(f"{planet_code} sequence break: expected {expected_seq}, got {e.sequence_number}")
+            if not (1 <= e.revolution <= revolutions_count):
+                raise ValueError(f"{planet_code} invalid revolution {e.revolution} at #{e.sequence_number}")
+            if not (0 <= e.rasi <= 11 and 0 <= e.degrees <= 29 and 0 <= e.minutes <= 59):
+                raise ValueError(f"{planet_code} out-of-range r/d/m at #{e.sequence_number}")
+            by_rev[e.revolution].append(e)
+
+        for r in range(1, revolutions_count + 1):
+            rows = by_rev[r]
+            if len(rows) != vakyas_per_revolution:
+                raise ValueError(
+                    f"{planet_code} Rev {r} expected {vakyas_per_revolution} entries, got {len(rows)}"
+                )
+            for a, b in zip(rows, rows[1:]):
+                if b.elapsed_days <= a.elapsed_days:
+                    raise ValueError(f"{planet_code} Rev {r} non-increasing elapsed_days: {a.elapsed_days} -> {b.elapsed_days}")
+
+        self.source_label = table_id
+        self.table_id = table_id
+        self.planet_code = planet_code
+        self.shodhya = shodhya
+        self.mandalas: Tuple[MandalaStep, ...] = tuple(mandalas)
+        self.synodic_cycle_days = int(synodic_cycle_days)
+        self.revolutions_count = int(revolutions_count)
+        self.vakyas_per_revolution = int(vakyas_per_revolution)
+        self.apogee_longitude_deg = float(apogee_longitude_deg)
+        self.entries: Tuple[PlanetMandalaEntry, ...] = tuple(entries)
+        self._by_revolution: Dict[int, Tuple[PlanetMandalaEntry, ...]] = {
+            r: tuple(rows) for r, rows in by_rev.items()
+        }
+
+    @classmethod
+    def from_json_payload(cls, payload: Dict[str, Any]) -> "VakyakaranaPlanetMandalaTable":
+        mp = payload["mandalaParameters"]
+        sh_raw = mp["shodhya"]
+        shodhya = MandalaStep(
+            index=int(sh_raw["index"]),
+            days=int(sh_raw["days"]),
+            nadis=int(sh_raw["nadis"]),
+            dhruva_arcmin=float(sh_raw["dhruvaArcmin"]),
+        )
+        mandalas = [
+            MandalaStep(
+                index=int(m["index"]),
+                days=int(m["days"]),
+                nadis=int(m["nadis"]),
+                dhruva_arcmin=float(m["dhruvaArcmin"]),
+            )
+            for m in mp["mandalas"]
+        ]
+        entries = [
+            PlanetMandalaEntry(
+                sequence_number=int(e["sequenceNumber"]),
+                revolution=int(e["revolution"]),
+                revolution_entry_index=int(e["revolutionEntryIndex"]),
+                elapsed_days=int(e["elapsedDays"]),
+                rasi=int(e["value"]["rasi"]),
+                degrees=int(e["value"]["degrees"]),
+                minutes=int(e["value"]["minutes"]),
+                decimal_degrees=(
+                    int(e["value"]["rasi"]) * 30.0
+                    + int(e["value"]["degrees"])
+                    + int(e["value"]["minutes"]) / 60.0
+                ),
+                samskara_varna=float(e["samskaraVarna"]),
+                samskara_varna_neg=(
+                    float(e["samskaraVarnaNeg"]) if e.get("samskaraVarnaNeg") is not None else None
+                ),
+                event_marker=e.get("eventMarker"),
+                printed_page=int(e["printedPage"]) if e.get("printedPage") is not None else None,
+                pdf_page=int(e["pdfPage"]) if e.get("pdfPage") is not None else None,
+            )
+            for e in payload["entries"]
+        ]
+        return cls(
+            table_id=str(payload["tableId"]),
+            planet_code=payload["planetCode"],
+            shodhya=shodhya,
+            mandalas=mandalas,
+            synodic_cycle_days=int(mp["synodicCycleDays"]),
+            revolutions_count=int(mp["revolutionsCount"]),
+            vakyas_per_revolution=int(mp["vakyasPerRevolution"]),
+            apogee_longitude_deg=float(mp["apogeeLongitudeDeg"]),
+            entries=entries,
+        )
+
+    def decompose_mandalas(self, kali_ahargana_days: float) -> Tuple[int, float, float]:
+        """Reduces Kali Ahargana via Shodhya and Mandalas per KSRI 1962 II.1-2.
+        Returns (revolution_1based, rem_days_in_cycle, total_dhruva_arcmin).
+        """
+        rem_nadis = kali_ahargana_days * 60.0 - float(self.shodhya.total_nadis)
+        dhruva_arcmin = float(self.shodhya.dhruva_arcmin)
+        for m in self.mandalas:
+            m_nadis = float(m.total_nadis)
+            q = math.floor(rem_nadis / m_nadis)
+            rem_nadis -= q * m_nadis
+            dhruva_arcmin += q * float(m.dhruva_arcmin)
+
+        cycle_nadis = float(self.synodic_cycle_days * 60)
+        cycles_gone = int(math.floor(rem_nadis / cycle_nadis))
+        rem_days = (rem_nadis - cycles_gone * cycle_nadis) / 60.0
+        # Guard against edge case where rem_nadis falls in tiny gap above revolutions_count * cycle_nadis
+        rev = (cycles_gone % self.revolutions_count) + 1
+        return rev, rem_days, dhruva_arcmin
+
+    def evaluate(self, kali_ahargana_days: float) -> Tuple[float, float, bool]:
+        """Evaluates exact Vakyakarana Ch. II True Sidereal Longitude, daily motion, and retrograde state.
+        Returns (sidereal_longitude_deg, daily_motion_deg, is_retrograde).
+        """
+        rev, rem_days, dhruva_arcmin = self.decompose_mandalas(kali_ahargana_days)
+        rows = self._by_revolution[rev]
+
+        # Day-0 boundary (KSRI 1962 Verses II.10-11, p. 258):
+        # Rev 1 Day 0 = Apogee longitude with Samskara-varna of last revolution's final entry.
+        # Rev c (c>=2) Day 0 = Previous revolution's final entry (longitude & Samskara-varna).
+        if rev == 1:
+            last_overall = self._by_revolution[self.revolutions_count][-1]
+            d0 = 0.0
+            lon0 = self.apogee_longitude_deg
+            cor0 = last_overall.samskara_for_dhruva(dhruva_arcmin)
+        else:
+            prev_last = self._by_revolution[rev - 1][-1]
+            d0 = 0.0
+            lon0 = prev_last.decimal_degrees
+            cor0 = prev_last.samskara_for_dhruva(dhruva_arcmin)
+
+        d1 = float(rows[-1].elapsed_days)
+        lon1 = rows[-1].decimal_degrees
+        cor1 = rows[-1].samskara_for_dhruva(dhruva_arcmin)
+
+        for row in rows:
+            cand_d1 = float(row.elapsed_days)
+            cand_lon1 = row.decimal_degrees
+            cand_cor1 = row.samskara_for_dhruva(dhruva_arcmin)
+            if rem_days <= cand_d1:
+                d1, lon1, cor1 = cand_d1, cand_lon1, cand_cor1
+                break
+            d0, lon0, cor0 = cand_d1, cand_lon1, cand_cor1
+
+        # Samskara-varna correction: (Dhruva in degrees) * cor = arcminutes => / 3600 deg
+        v0 = lon0 + (cor0 * dhruva_arcmin) / 3600.0
+        v1 = lon1 + (cor1 * dhruva_arcmin) / 3600.0
+        daily_motion_deg = signed_angle_diff_deg(v1, v0) / (d1 - d0)
+        true_lon = normalize_deg(v0 + (rem_days - d0) * daily_motion_deg + dhruva_arcmin / 60.0)
+        return true_lon, daily_motion_deg, (daily_motion_deg < 0.0)
+
+
+_VERIFIED_PLANET_TABLE_CACHE: Dict[str, VakyakaranaPlanetMandalaTable] = {}
+
+
+def load_verified_planet_mandala_table(
+    planet_code: PlanetCode,
+    data_core: Optional[VakyaDataCore] = None,
+) -> Optional[VakyakaranaPlanetMandalaTable]:
+    """Loads a planet's verified Appendix III Mandala table from VakyaDataCore if INDEPENDENTLY_CONFIRMED.
+    Returns None cleanly if the planet's table is not declared or still PENDING_VERIFICATION.
+    """
+    table_id = PLANET_VERIFIED_TABLE_IDS.get(planet_code)
+    if table_id is None:
+        return None
+    core = data_core or FileSystemVakyaDataCore()
+    if table_id not in core.list_table_ids():
+        return None
+    use_cache = isinstance(core, FileSystemVakyaDataCore) and core.engine_root == DEFAULT_ENGINE_ROOT
+    if use_cache and table_id in _VERIFIED_PLANET_TABLE_CACHE:
+        return _VERIFIED_PLANET_TABLE_CACHE[table_id]
+    try:
+        payload = core.require_verified_table(table_id)
+    except PendingVerificationError:
+        return None
+    tbl = VakyakaranaPlanetMandalaTable.from_json_payload(payload)
+    if use_cache:
+        _VERIFIED_PLANET_TABLE_CACHE[table_id] = tbl
+    return tbl
 
 
 def longitude_to_rasi_nakshatra_pada(lon_deg: float) -> Tuple[int, int, int]:
@@ -241,13 +503,23 @@ class VakyakaranaNinePlanetEngine(NinePlanetEngine):
         solar: SolarEngine | None = None,
         lunar: LunarEngine | None = None,
         data_core: VakyaDataCore | None = None,
-        star_planet_tables: Optional[Dict[PlanetCode, GrahavakyaTable]] = None,
+        star_planet_tables: Optional[
+            Dict[PlanetCode, Union[GrahavakyaTable, VakyakaranaPlanetMandalaTable]]
+        ] = None,
     ) -> None:
         self._data_core = data_core or FileSystemVakyaDataCore()
         self.ahargana = ahargana or VakyakaranaAharganaEngine()
         self.solar = solar or VakyakaranaSolarEngine()
         self.lunar = lunar or VakyakaranaLunarEngine(data_core=self._data_core)
-        self._star_tables: Dict[PlanetCode, GrahavakyaTable] = dict(star_planet_tables or {})
+        self._star_tables: Dict[PlanetCode, Union[GrahavakyaTable, VakyakaranaPlanetMandalaTable]] = {}
+        # Auto-load any INDEPENDENTLY_CONFIRMED Appendix III planet datasets from data_core
+        for pcode in ("MA", "ME", "JU", "VE", "SA"):
+            pc: PlanetCode = pcode  # type: ignore[assignment]
+            loaded = load_verified_planet_mandala_table(pc, self._data_core)
+            if loaded is not None:
+                self._star_tables[pc] = loaded
+        if star_planet_tables:
+            self._star_tables.update(star_planet_tables)
 
     def compute_rahu_ketu(self, ahargana: AharganaSnapshot) -> Tuple[PlanetPosition, PlanetPosition]:
         rahu_lon = compute_vakyakarana_rahu_longitude_deg(ahargana.kali_ahargana_days)

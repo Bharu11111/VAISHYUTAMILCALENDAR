@@ -384,10 +384,11 @@ export function computePureVakyaDayBundle(
       isDemoData: false,
     };
 
-    // Verified Planets ONLY (SU, MO, RA, KE); 5 star planets strictly pending Appendix III
-    const verifiedCodes: NavagrahaCode[] = ['SU', 'MO', 'RA', 'KE'];
+    // Dynamically include every verified planet computed by Pure Vakya Engine (SU, MO, MA, RA, KE, ...);
+    // unverified Appendix III planets remain strictly listed in `pendingPlanets`
+    const allNavagrahaCodes: NavagrahaCode[] = ['SU', 'MO', 'MA', 'ME', 'JU', 'VE', 'SA', 'RA', 'KE'];
     const positions: DailyGocharaPlanetPosition[] = [];
-    for (const code of verifiedCodes) {
+    for (const code of allNavagrahaCodes) {
       const pos = raw.planets.positions[code];
       if (!pos) continue;
       positions.push({
