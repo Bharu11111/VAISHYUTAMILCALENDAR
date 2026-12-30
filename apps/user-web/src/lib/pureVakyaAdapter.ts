@@ -15,9 +15,11 @@
  *   - All 9 Navagrahas: Sun (SU), Moon (MO), Mars (MA), Mercury (ME), Jupiter (JU),
  *     Venus (VE), Saturn (SA), Rahu (RA), Ketu (KE) (`pendingPlanets: []`)
  *
- * Honestly pending (NEVER fabricated):
- *   - Moonrise / Moonset ('—') — KSRI 1962 omits lunar drkkarma/parallax horizon formulas
+ * Honestly pending in Pure Vakya (NEVER fabricated):
  *   - Amirtha Kalam / Varjyam (undefined) — requires Kalaprakasika / Muhurta Chintamani primary scan
+ *
+ * Separately labelled Astronomical Supplement (`@mithra/astronomical-supplement`, NOT Pure Vakya):
+ *   - Moonrise / Moonset (`panchangam.astronomicalSupplement`, module `ASTRONOMICAL_TOPOCENTRIC_SUPPLEMENT`)
  */
 
 import {
@@ -26,6 +28,7 @@ import {
   getNethiram,
   type UnifiedDailyPanchangamResponse,
 } from '@mithra/pure-vakya';
+import { calculateAstronomicalMoonriseMoonset } from '@mithra/astronomical-supplement';
 import type {
   BilingualText,
   CalendarDayRecord,
@@ -185,6 +188,14 @@ export function computePureVakyaDayBundle(
     });
 
     const tzOffset = raw.request.timezoneOffsetMinutes;
+    // Strictly separate Astronomical Topocentric Supplement (Meeus Ch. 15 & 47) using exact same coordinates
+    const moonSupp = calculateAstronomicalMoonriseMoonset(
+      dateIso,
+      loc.lat,
+      loc.lon,
+      loc.timezone || 'Asia/Kolkata',
+      tzOffset
+    );
     const [year, month, day] = dateIso.split('-').map(Number);
     const weekday = WEEKDAY_BILINGUAL[raw.ahargana.weekdayIndex] ?? WEEKDAY_BILINGUAL[0];
     const tamilMonth = raw.tamilCalendar.tamilMonth;
@@ -308,9 +319,21 @@ export function computePureVakyaDayBundle(
       moonRasi: rasiName(raw.lunar.state!.rasiCode),
       sunrise: sunriseClock,
       sunset: sunsetClock,
-      // Honestly unavailable in Pure Vakya Phase D (never fabricated)
-      moonrise: '—',
-      moonset: '—',
+      // Separately labelled Astronomical Topocentric Supplement (never fabricated on no-event days)
+      moonrise: moonSupp.moonriseFormatted ?? 'No Moonrise',
+      moonset: moonSupp.moonsetFormatted ?? 'No Moonset',
+      astronomicalSupplement: {
+        moduleName: moonSupp.moduleName,
+        calculationMethod: moonSupp.calculationMethod,
+        methodLabel: moonSupp.methodLabel,
+        sourceReference: moonSupp.sourceReference,
+        hasMoonrise: moonSupp.hasMoonrise,
+        hasMoonset: moonSupp.hasMoonset,
+        moonriseIst: moonSupp.moonriseIst,
+        moonsetIst: moonSupp.moonsetIst,
+        moonriseFormatted: moonSupp.moonriseFormatted,
+        moonsetFormatted: moonSupp.moonsetFormatted,
+      },
       rahuKalam: normalizeDash(dt.rahuKalam),
       yamagandam: normalizeDash(dt.yamagandamDay),
       yamagandamNight: normalizeDash(dt.yamagandamNight),

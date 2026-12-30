@@ -39,6 +39,7 @@ esbuild.buildSync({
   format: 'cjs',
   alias: {
     '@mithra/pure-vakya': path.join(ENGINE_ROOT, 'typescript', 'src', 'index.ts'),
+    '@mithra/astronomical-supplement': path.join(REPO_ROOT, 'engines', 'astronomical-supplement', 'typescript', 'src', 'index.ts'),
   },
   outfile: TMP_BUNDLE,
   logLevel: 'silent',
@@ -89,10 +90,12 @@ for (const row of bench.dates) {
   assert.equal(p.gowriPanchangamNight.length, 8);
   assert.ok(p.durmuhurtham.length > 0);
 
-  // Honest zero-fabrication assertions
+  // Honest zero-fabrication assertions + isolated Astronomical Supplement Moonrise/Moonset
   assert.equal(p.amirthaKalam, undefined);
-  assert.equal(p.moonrise, '—');
-  assert.equal(p.moonset, '—');
+  assert.ok(p.astronomicalSupplement && p.astronomicalSupplement.moduleName === 'ASTRONOMICAL_TOPOCENTRIC_SUPPLEMENT');
+  assert.equal(p.astronomicalSupplement.methodLabel.en, 'Astronomical Calculation');
+  assert.ok(p.moonrise === 'No Moonrise' || p.moonrise.includes('AM') || p.moonrise.includes('PM'));
+  assert.ok(p.moonset === 'No Moonset' || p.moonset.includes('AM') || p.moonset.includes('PM'));
   assert.equal(p.calculationMethod, 'Pure Vakya');
   assert.equal(g.available, true);
   assert.equal(g.sourceType, 'PURE_VAKYA_ENGINE');

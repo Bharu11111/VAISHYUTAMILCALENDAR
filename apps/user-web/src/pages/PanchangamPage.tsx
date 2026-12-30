@@ -396,6 +396,13 @@ export function PanchangamPage() {
               </span>
               <span className="font-extrabold tabular-nums text-[#073623]">: {p.moonset}</span>
             </div>
+            {p.astronomicalSupplement && (
+              <div className="text-right text-[9.5px] font-semibold text-[#5C6660]">
+                {lang === 'ta'
+                  ? `(${p.astronomicalSupplement.methodLabel.ta})`
+                  : `(${p.astronomicalSupplement.methodLabel.en})`}
+              </div>
+            )}
           </div>
         </div>
       </section>

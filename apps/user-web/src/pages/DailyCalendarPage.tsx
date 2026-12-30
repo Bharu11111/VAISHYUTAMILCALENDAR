@@ -577,6 +577,13 @@ export function DailyCalendarPage() {
           moonset={panchangam.moonset}
           lang={lang}
         />
+        {panchangam.astronomicalSupplement && (
+          <p className="mt-2 text-[11px] font-medium text-[#5C6660]">
+            {lang === 'ta'
+              ? `சந்திர உதயம் / அஸ்தமனம்: ${panchangam.astronomicalSupplement.methodLabel.ta} (பஞ்சாங்கக் கணிதத்திலிருந்து தனிப்பட்டது)`
+              : `Moonrise / Moonset: ${panchangam.astronomicalSupplement.methodLabel.en} (separate from Pure Vakya)`}
+          </p>
+        )}
       </MithraCard>
 
       {/* GOOD TIMINGS + GOWRI NALLA NERAM vs RAHU, YAMAGANDAM, GULIKAI */}

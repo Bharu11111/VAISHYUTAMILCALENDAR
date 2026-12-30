@@ -5,8 +5,9 @@
     "paths": {
       "@mithra/analytics-sdk": ["../../packages/analytics-sdk/src/index.ts"],
       "@mithra/api-client": ["../../packages/api-client/src/index.ts"],
-      "@mithra/pure-vakya": ["../../engines/pure-vakya/typescript/src/index.ts"]
+      "@mithra/pure-vakya": ["../../engines/pure-vakya/typescript/src/index.ts"],
+      "@mithra/astronomical-supplement": ["../../engines/astronomical-supplement/typescript/src/index.ts"]
     }
   },
-  "include": ["src", "../../packages/*/src", "../../engines/pure-vakya/typescript/src"]
+  "include": ["src", "../../packages/*/src", "../../engines/pure-vakya/typescript/src", "../../engines/astronomical-supplement/typescript/src"]
 }

@@ -206,6 +206,18 @@ export interface PanchangamDailyRecord {
   sunset: string;
   moonrise: string;
   moonset: string;
+  astronomicalSupplement?: {
+    moduleName: 'ASTRONOMICAL_TOPOCENTRIC_SUPPLEMENT';
+    calculationMethod: 'ASTRONOMICAL_TOPOCENTRIC_SUPPLEMENT';
+    methodLabel: BilingualText;
+    sourceReference: string;
+    hasMoonrise: boolean;
+    hasMoonset: boolean;
+    moonriseIst: string | null;
+    moonsetIst: string | null;
+    moonriseFormatted: string | null;
+    moonsetFormatted: string | null;
+  };
   rahuKalam: string;
   yamagandam: string;
   yamagandamNight?: string;

@@ -14,8 +14,11 @@ from typing import Any, Dict, List
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _PURE_VAKYA_PY = _REPO_ROOT / "engines" / "pure-vakya" / "python"
+_ASTRO_SUPP_PY = _REPO_ROOT / "engines" / "astronomical-supplement" / "python"
 if str(_PURE_VAKYA_PY) not in sys.path:
     sys.path.insert(0, str(_PURE_VAKYA_PY))
+if str(_ASTRO_SUPP_PY) not in sys.path:
+    sys.path.insert(0, str(_ASTRO_SUPP_PY))
 
 from pure_vakya import (  # noqa: E402
     PHASE_C_API_VERSION,
@@ -23,6 +26,7 @@ from pure_vakya import (  # noqa: E402
     calculate_daily_panchangam,
     resolve_timezone_offset_minutes,
 )
+from astronomical_supplement import calculate_astronomical_moonrise_moonset  # noqa: E402
 
 _ENGINE_CACHE: Dict[int, PureVakyaEngine] = {}
 
@@ -48,7 +52,7 @@ def calculate_pure_vakya_day(
     """Single-call Pure Traditional Tamil Vakya Daily Panchangam calculation."""
     tz_offset_min = resolve_timezone_offset_minutes(timezone_name)
     eng = _get_engine(tz_offset_min)
-    return calculate_daily_panchangam(
+    res = calculate_daily_panchangam(
         gregorian_date=date_ist,
         latitude=latitude,
         longitude=longitude,
@@ -60,6 +64,16 @@ def calculate_pure_vakya_day(
         timezone_offset_minutes=tz_offset_min,
         engine=eng,
     )
+    # Attach strictly separate astronomical supplement for Moonrise/Moonset (outside Pure Vakya sunriseSunset)
+    out = dict(res)
+    out["astronomicalSupplement"] = calculate_astronomical_moonrise_moonset(
+        gregorian_date=date_ist,
+        latitude=latitude,
+        longitude=longitude,
+        timezone_name=timezone_name,
+        timezone_offset_minutes=tz_offset_min,
+    )
+    return out
 
 
 def calculate_pure_vakya_month(

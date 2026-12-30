@@ -12,10 +12,11 @@ export default defineConfig({
       '@mithra/ui': path.resolve(__dirname, '../../packages/ui/src/index.ts'),
       '@mithra/types': path.resolve(__dirname, '../../packages/types/src/index.ts'),
       '@mithra/pure-vakya': path.resolve(__dirname, '../../engines/pure-vakya/typescript/src/index.ts'),
+      '@mithra/astronomical-supplement': path.resolve(__dirname, '../../engines/astronomical-supplement/typescript/src/index.ts'),
     },
   },
   optimizeDeps: {
-    exclude: ['@mithra/analytics-sdk', '@mithra/api-client', '@mithra/shared-utils', '@mithra/ui', '@mithra/types', '@mithra/pure-vakya'],
+    exclude: ['@mithra/analytics-sdk', '@mithra/api-client', '@mithra/shared-utils', '@mithra/ui', '@mithra/types', '@mithra/pure-vakya', '@mithra/astronomical-supplement'],
   },
   server: {
     port: 5173,
