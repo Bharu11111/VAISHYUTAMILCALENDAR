@@ -84,7 +84,9 @@ def test_1_complete_data_validation_audit_exact_missing_counts():
     bd = by_id["vakyakarana_grahavakya_nine_planets"]["planetBreakdown"]
     assert {k: v["missing"] for k, v in bd.items()} == {"MA": 570, "ME": 528, "JU": 231, "VE": 195, "SA": 551}
 
-    assert by_id["vakyakarana_suryavakya_ch1"]["missingEntries"] == 12
+    assert by_id["vakyakarana_suryavakya_ch1"]["populatedEntries"] == 12
+    assert by_id["vakyakarana_suryavakya_ch1"]["missingEntries"] == 0
+    assert by_id["vakyakarana_suryavakya_ch1"]["verificationStatus"] == "INDEPENDENTLY_CONFIRMED"
     assert by_id["tamil_traditional_daily_timings"]["missingEntries"] == 7
 
 

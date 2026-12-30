@@ -85,6 +85,7 @@ runCheck('3. Zero invented pending entries & all 5 mandatory provenance fields p
     guru_grahavakya_231: 231,
     shukra_grahavakya_195: 195,
     shani_grahavakya_551: 551,
+    vakyakarana_suryavakya_ch1: 12,
   };
 
   for (const item of manifest.tables) {
@@ -100,7 +101,13 @@ runCheck('3. Zero invented pending entries & all 5 mandatory provenance fields p
       assert.equal(tbl.provenance.verificationStatus, 'INDEPENDENTLY_CONFIRMED');
       assert.equal(tbl.provenance.independentTranscriptionConfirmation.confirmed, true);
       assert.equal(tbl.provenance.independentTranscriptionConfirmation.checksumPassed, true);
-      assert.equal(tbl.entries.length, expCount);
+      if (item.tableId === 'vakyakarana_suryavakya_ch1') {
+        assert.equal(tbl.rasiDurations.length, expCount);
+        assert.equal(tbl.bhujantaraShifts.length, 12);
+        assert.equal(tbl.mandaTable.length, 37);
+      } else {
+        assert.equal(tbl.entries.length, expCount);
+      }
     } else {
       assert.equal(item.populatedEntries, 0);
       assert.equal(item.verificationStatus, 'PENDING_VERIFICATION');

@@ -1,5 +1,5 @@
 {
-  "manifestVersion": "1.6.0-phase-f5-all-planets-verified",
+  "manifestVersion": "1.7.0-phase-g-suryavakya-verified",
   "engineFamily": "VAISHU_PURE_VAKYA_PANCHANGAM",
   "overallStatus": "PARTIAL_VERIFIED",
   "readyForCalculation": false,
@@ -78,13 +78,13 @@
     {
       "tableId": "vakyakarana_suryavakya_ch1",
       "schemaPath": "../schemas/suryavakya.schema.json",
-      "dataPath": "./pending/suryavakya.pending.json",
+      "dataPath": "./verified/suryavakya-ch1.v1.json",
       "expectedEntries": 12,
-      "populatedEntries": 0,
-      "verificationStatus": "PENDING_VERIFICATION",
-      "sourceReference": "Vakyakarana Chapter 1 (Surya, 12 Saura Masas & Bhujantara)",
+      "populatedEntries": 12,
+      "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+      "sourceReference": "Vakyakarana Ch. I: Verses I.4-A (Srirgunamitradi), I.5-A (Bhupadi), I.16-A (Bhujantara)",
       "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Kuppuswami Sastri Research Institute, Madras, 1962 (Internet Archive CC0 1.0)",
-      "pageNumber": "Chapter 1 Translation & Notes, pp. 251-255 (PDF pp. 288-292; verbatim Sanskrit table pending)"
+      "pageNumber": "Ch. I, pp. 12, 15, 23 (PDF pp. 51, 54, 62); Translation pp. 251-255 (PDF pp. 288-292)"
     },
     {
       "tableId": "vakyakarana_grahavakya_nine_planets",

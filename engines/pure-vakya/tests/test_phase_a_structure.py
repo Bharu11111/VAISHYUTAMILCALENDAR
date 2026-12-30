@@ -128,6 +128,7 @@ def test_3_all_tables_strictly_enforced_verified_vs_pending():
         "guru_grahavakya_231": 231,
         "shukra_grahavakya_195": 195,
         "shani_grahavakya_551": 551,
+        "vakyakarana_suryavakya_ch1": 12,
     }
 
     for tid in table_ids:
@@ -135,8 +136,14 @@ def test_3_all_tables_strictly_enforced_verified_vs_pending():
         if tid in verified_expected:
             assert core.get_table_status(tid) == VerificationStatus.INDEPENDENTLY_CONFIRMED
             verified = core.require_verified_table(tid)
-            assert verified["expectedEntryCount"] == verified_expected[tid]
-            assert len(verified["entries"]) == verified_expected[tid]
+            if tid == "vakyakarana_suryavakya_ch1":
+                assert verified["expectedRasiCount"] == verified_expected[tid]
+                assert len(verified["rasiDurations"]) == verified_expected[tid]
+                assert len(verified["bhujantaraShifts"]) == 12
+                assert len(verified["mandaTable"]) == 37
+            else:
+                assert verified["expectedEntryCount"] == verified_expected[tid]
+                assert len(verified["entries"]) == verified_expected[tid]
             continue
 
         assert core.get_table_status(tid) == VerificationStatus.PENDING_VERIFICATION

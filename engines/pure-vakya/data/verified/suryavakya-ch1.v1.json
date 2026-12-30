@@ -1,0 +1,1213 @@
+{
+  "tableId": "vakyakarana_suryavakya_ch1",
+  "tableName": "Vakyakarana Chapter 1 Suryavakya, 12 Saura Masas, Bhupadi & Bhujantara Table",
+  "schemaVersion": "1.0.0-phase-g-suryavakya",
+  "expectedRasiCount": 12,
+  "provenance": {
+    "sourceReference": "Vakyakarana Ch. I: Verses I.4-A (Srirgunamitradi), I.5-A (Bhupadi), I.16-A (Bhujantara)",
+    "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+    "pageNumber": "Ch. I, pp. 12, 15, 23 (PDF pp. 51, 54, 62); Translation pp. 251-255 (PDF pp. 288-292)",
+    "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+    "independentTranscriptionConfirmation": {
+      "confirmed": true,
+      "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+      "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+      "verifiedAtUtc": "2026-12-31T00:05:00Z",
+      "checksumPassed": true,
+      "notes": "All 12 Sankramana Rasi durations (exact sum 365d 15n 31v), 12 Bhujantara vinadis at Rasi ends, and 37 Bhupadi 10-day solar arcminute vakyas visually transcribed from KSRI 1962 scans and cross-checked against the Phase B2 First Arya-Siddhanta solar engine (max Rasi diff 11.92 vinadis / 4.8 min; year diff 0.25 vinadi = 6.0 sec)."
+    }
+  },
+  "siderealYearDuration": {
+    "days": 365,
+    "nazhigai": 15,
+    "vinazhigai": 31
+  },
+  "rasiDurations": [
+    {
+      "rasiCode": 1,
+      "tamilMonthEn": "Chithirai",
+      "tamilMonthTa": "சித்திரை",
+      "duration": {
+        "days": 30,
+        "nazhigai": 55,
+        "vinazhigai": 32
+      },
+      "katapayadiPhraseIast": "srirgunamitra (2-55-32)",
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.4-A (Srirgunamitradi Sankramana Vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 12 (PDF p. 51); Translation p. 251 (PDF p. 288)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Rasi 1 (Chithirai) duration derived as exact consecutive difference of cumulative mod-7 Sankramana vakyas."
+        }
+      }
+    },
+    {
+      "rasiCode": 2,
+      "tamilMonthEn": "Vaikasi",
+      "tamilMonthTa": "வைகாசி",
+      "duration": {
+        "days": 31,
+        "nazhigai": 24,
+        "vinazhigai": 12
+      },
+      "katapayadiPhraseIast": "bhurvidvipaksa (6-19-44)",
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.4-A (Srirgunamitradi Sankramana Vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 12 (PDF p. 51); Translation p. 251 (PDF p. 288)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Rasi 2 (Vaikasi) duration derived as exact consecutive difference of cumulative mod-7 Sankramana vakyas."
+        }
+      }
+    },
+    {
+      "rasiCode": 3,
+      "tamilMonthEn": "Aani",
+      "tamilMonthTa": "ஆனி",
+      "duration": {
+        "days": 31,
+        "nazhigai": 36,
+        "vinazhigai": 38
+      },
+      "katapayadiPhraseIast": "stri ratisura (2-56-22)",
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.4-A (Srirgunamitradi Sankramana Vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 12 (PDF p. 51); Translation p. 251 (PDF p. 288)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Rasi 3 (Aani) duration derived as exact consecutive difference of cumulative mod-7 Sankramana vakyas."
+        }
+      }
+    },
+    {
+      "rasiCode": 4,
+      "tamilMonthEn": "Aadi",
+      "tamilMonthTa": "ஆடி",
+      "duration": {
+        "days": 31,
+        "nazhigai": 28,
+        "vinazhigai": 12
+      },
+      "katapayadiPhraseIast": "bhogavarate (6-24-34)",
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.4-A (Srirgunamitradi Sankramana Vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 12 (PDF p. 51); Translation p. 251 (PDF p. 288)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Rasi 4 (Aadi) duration derived as exact consecutive difference of cumulative mod-7 Sankramana vakyas."
+        }
+      }
+    },
+    {
+      "rasiCode": 5,
+      "tamilMonthEn": "Avani",
+      "tamilMonthTa": "ஆவணி",
+      "duration": {
+        "days": 31,
+        "nazhigai": 2,
+        "vinazhigai": 10
+      },
+      "katapayadiPhraseIast": "bhavacarorih (2-26-44)",
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.4-A (Srirgunamitradi Sankramana Vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 12 (PDF p. 51); Translation p. 251 (PDF p. 288)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Rasi 5 (Avani) duration derived as exact consecutive difference of cumulative mod-7 Sankramana vakyas."
+        }
+      }
+    },
+    {
+      "rasiCode": 6,
+      "tamilMonthEn": "Purattasi",
+      "tamilMonthTa": "புரட்டாசி",
+      "duration": {
+        "days": 30,
+        "nazhigai": 27,
+        "vinazhigai": 22
+      },
+      "katapayadiPhraseIast": "tena vasatvam (4-54-6)",
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.4-A (Srirgunamitradi Sankramana Vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 12 (PDF p. 51); Translation p. 251 (PDF p. 288)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Rasi 6 (Purattasi) duration derived as exact consecutive difference of cumulative mod-7 Sankramana vakyas."
+        }
+      }
+    },
+    {
+      "rasiCode": 7,
+      "tamilMonthEn": "Aippasi",
+      "tamilMonthTa": "ஐப்பசி",
+      "duration": {
+        "days": 29,
+        "nazhigai": 54,
+        "vinazhigai": 7
+      },
+      "katapayadiPhraseIast": "lokajabhitih (6-48-13)",
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.4-A (Srirgunamitradi Sankramana Vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 12 (PDF p. 51); Translation p. 251 (PDF p. 288)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Rasi 7 (Aippasi) duration derived as exact consecutive difference of cumulative mod-7 Sankramana vakyas."
+        }
+      }
+    },
+    {
+      "rasiCode": 8,
+      "tamilMonthEn": "Karthigai",
+      "tamilMonthTa": "கார்த்திகை",
+      "duration": {
+        "days": 29,
+        "nazhigai": 30,
+        "vinazhigai": 24
+      },
+      "katapayadiPhraseIast": "sthulahayo'yam (1-18-37)",
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.4-A (Srirgunamitradi Sankramana Vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 12 (PDF p. 51); Translation p. 251 (PDF p. 288)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Rasi 8 (Karthigai) duration derived as exact consecutive difference of cumulative mod-7 Sankramana vakyas."
+        }
+      }
+    },
+    {
+      "rasiCode": 9,
+      "tamilMonthEn": "Margazhi",
+      "tamilMonthTa": "மார்கழி",
+      "duration": {
+        "days": 29,
+        "nazhigai": 20,
+        "vinazhigai": 53
+      },
+      "katapayadiPhraseIast": "angadhigarah (2-39-30)",
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.4-A (Srirgunamitradi Sankramana Vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 12 (PDF p. 51); Translation p. 251 (PDF p. 288)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Rasi 9 (Margazhi) duration derived as exact consecutive difference of cumulative mod-7 Sankramana vakyas."
+        }
+      }
+    },
+    {
+      "rasiCode": 10,
+      "tamilMonthEn": "Thai",
+      "tamilMonthTa": "தை",
+      "duration": {
+        "days": 29,
+        "nazhigai": 27,
+        "vinazhigai": 16
+      },
+      "katapayadiPhraseIast": "stambhitanabhih (4-6-46)",
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.4-A (Srirgunamitradi Sankramana Vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 12 (PDF p. 51); Translation p. 251 (PDF p. 288)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Rasi 10 (Thai) duration derived as exact consecutive difference of cumulative mod-7 Sankramana vakyas."
+        }
+      }
+    },
+    {
+      "rasiCode": 11,
+      "tamilMonthEn": "Maasi",
+      "tamilMonthTa": "மாசி",
+      "duration": {
+        "days": 29,
+        "nazhigai": 48,
+        "vinazhigai": 24
+      },
+      "katapayadiPhraseIast": "nityasasiso (5-55-10)",
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.4-A (Srirgunamitradi Sankramana Vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 12 (PDF p. 51); Translation p. 251 (PDF p. 288)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Rasi 11 (Maasi) duration derived as exact consecutive difference of cumulative mod-7 Sankramana vakyas."
+        }
+      }
+    },
+    {
+      "rasiCode": 12,
+      "tamilMonthEn": "Panguni",
+      "tamilMonthTa": "பங்குனி",
+      "duration": {
+        "days": 30,
+        "nazhigai": 20,
+        "vinazhigai": 21
+      },
+      "katapayadiPhraseIast": "yagamayo'yam (1-15-31)",
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.4-A (Srirgunamitradi Sankramana Vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 12 (PDF p. 51); Translation p. 251 (PDF p. 288)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Rasi 12 (Panguni) duration derived as exact consecutive difference of cumulative mod-7 Sankramana vakyas."
+        }
+      }
+    }
+  ],
+  "bhujantaraShifts": [
+    {
+      "rasiCode": 1,
+      "shiftVinazhigai": 16.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.16-A (Bhujantara: tapah (+16))",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 23 (PDF p. 62); Translation p. 255 (PDF p. 292)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Rasi-end Bhujantara correction in vinadis: tapah (+16). Note: Rasi 7 (vittam) prints '-14' (faint '1' in scan) vs Arya-Siddhanta -15.57v; other 11 match rounded Arya-Siddhanta exactly."
+        }
+      }
+    },
+    {
+      "rasiCode": 2,
+      "shiftVinazhigai": 7.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.16-A (Bhujantara: sena (+7))",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 23 (PDF p. 62); Translation p. 255 (PDF p. 292)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Rasi-end Bhujantara correction in vinadis: sena (+7). Note: Rasi 7 (vittam) prints '-14' (faint '1' in scan) vs Arya-Siddhanta -15.57v; other 11 match rounded Arya-Siddhanta exactly."
+        }
+      }
+    },
+    {
+      "rasiCode": 3,
+      "shiftVinazhigai": -5.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.16-A (Bhujantara: mano (-5))",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 23 (PDF p. 62); Translation p. 255 (PDF p. 292)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Rasi-end Bhujantara correction in vinadis: mano (-5). Note: Rasi 7 (vittam) prints '-14' (faint '1' in scan) vs Arya-Siddhanta -15.57v; other 11 match rounded Arya-Siddhanta exactly."
+        }
+      }
+    },
+    {
+      "rasiCode": 4,
+      "shiftVinazhigai": -15.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.16-A (Bhujantara: manyam (-15))",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 23 (PDF p. 62); Translation p. 255 (PDF p. 292)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Rasi-end Bhujantara correction in vinadis: manyam (-15). Note: Rasi 7 (vittam) prints '-14' (faint '1' in scan) vs Arya-Siddhanta -15.57v; other 11 match rounded Arya-Siddhanta exactly."
+        }
+      }
+    },
+    {
+      "rasiCode": 5,
+      "shiftVinazhigai": -21.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.16-A (Bhujantara: puram (-21))",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 23 (PDF p. 62); Translation p. 255 (PDF p. 292)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Rasi-end Bhujantara correction in vinadis: puram (-21). Note: Rasi 7 (vittam) prints '-14' (faint '1' in scan) vs Arya-Siddhanta -15.57v; other 11 match rounded Arya-Siddhanta exactly."
+        }
+      }
+    },
+    {
+      "rasiCode": 6,
+      "shiftVinazhigai": -21.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.16-A (Bhujantara: putro (-21))",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 23 (PDF p. 62); Translation p. 255 (PDF p. 292)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Rasi-end Bhujantara correction in vinadis: putro (-21). Note: Rasi 7 (vittam) prints '-14' (faint '1' in scan) vs Arya-Siddhanta -15.57v; other 11 match rounded Arya-Siddhanta exactly."
+        }
+      }
+    },
+    {
+      "rasiCode": 7,
+      "shiftVinazhigai": -14.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.16-A (Bhujantara: vittam (-14))",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 23 (PDF p. 62); Translation p. 255 (PDF p. 292)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Rasi-end Bhujantara correction in vinadis: vittam (-14). Note: Rasi 7 (vittam) prints '-14' (faint '1' in scan) vs Arya-Siddhanta -15.57v; other 11 match rounded Arya-Siddhanta exactly."
+        }
+      }
+    },
+    {
+      "rasiCode": 8,
+      "shiftVinazhigai": -6.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.16-A (Bhujantara: tanuh (-6))",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 23 (PDF p. 62); Translation p. 255 (PDF p. 292)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Rasi-end Bhujantara correction in vinadis: tanuh (-6). Note: Rasi 7 (vittam) prints '-14' (faint '1' in scan) vs Arya-Siddhanta -15.57v; other 11 match rounded Arya-Siddhanta exactly."
+        }
+      }
+    },
+    {
+      "rasiCode": 9,
+      "shiftVinazhigai": 4.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.16-A (Bhujantara: vanam (+4))",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 23 (PDF p. 62); Translation p. 255 (PDF p. 292)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Rasi-end Bhujantara correction in vinadis: vanam (+4). Note: Rasi 7 (vittam) prints '-14' (faint '1' in scan) vs Arya-Siddhanta -15.57v; other 11 match rounded Arya-Siddhanta exactly."
+        }
+      }
+    },
+    {
+      "rasiCode": 10,
+      "shiftVinazhigai": 14.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.16-A (Bhujantara: vidya (+14))",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 23 (PDF p. 62); Translation p. 255 (PDF p. 292)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Rasi-end Bhujantara correction in vinadis: vidya (+14). Note: Rasi 7 (vittam) prints '-14' (faint '1' in scan) vs Arya-Siddhanta -15.57v; other 11 match rounded Arya-Siddhanta exactly."
+        }
+      }
+    },
+    {
+      "rasiCode": 11,
+      "shiftVinazhigai": 20.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.16-A (Bhujantara: narah (+20))",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 23 (PDF p. 62); Translation p. 255 (PDF p. 292)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Rasi-end Bhujantara correction in vinadis: narah (+20). Note: Rasi 7 (vittam) prints '-14' (faint '1' in scan) vs Arya-Siddhanta -15.57v; other 11 match rounded Arya-Siddhanta exactly."
+        }
+      }
+    },
+    {
+      "rasiCode": 12,
+      "shiftVinazhigai": 21.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.16-A (Bhujantara: putro (+21))",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 23 (PDF p. 62); Translation p. 255 (PDF p. 292)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Rasi-end Bhujantara correction in vinadis: putro (+21). Note: Rasi 7 (vittam) prints '-14' (faint '1' in scan) vs Arya-Siddhanta -15.57v; other 11 match rounded Arya-Siddhanta exactly."
+        }
+      }
+    }
+  ],
+  "mandaTable": [
+    {
+      "anomalyDeg": 0.0,
+      "equationArcmin": 14.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #1/37 at 0 days = 14 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 10.0,
+      "equationArcmin": 32.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #2/37 at 10 days = 32 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 20.0,
+      "equationArcmin": 54.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #3/37 at 20 days = 54 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 30.0,
+      "equationArcmin": 78.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #4/37 at 30 days = 78 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 40.0,
+      "equationArcmin": 105.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #5/37 at 40 days = 105 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 50.0,
+      "equationArcmin": 133.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #6/37 at 50 days = 133 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 60.0,
+      "equationArcmin": 163.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #7/37 at 60 days = 163 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 70.0,
+      "equationArcmin": 194.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #8/37 at 70 days = 194 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 80.0,
+      "equationArcmin": 224.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #9/37 at 80 days = 224 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 90.0,
+      "equationArcmin": 254.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #10/37 at 90 days = 254 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 100.0,
+      "equationArcmin": 284.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #11/37 at 100 days = 284 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 110.0,
+      "equationArcmin": 311.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #12/37 at 110 days = 311 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 120.0,
+      "equationArcmin": 335.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #13/37 at 120 days = 335 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 130.0,
+      "equationArcmin": 358.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #14/37 at 130 days = 358 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 140.0,
+      "equationArcmin": 376.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #15/37 at 140 days = 376 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 150.0,
+      "equationArcmin": 391.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #16/37 at 150 days = 391 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 160.0,
+      "equationArcmin": 403.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #17/37 at 160 days = 403 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 170.0,
+      "equationArcmin": 411.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #18/37 at 170 days = 411 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 180.0,
+      "equationArcmin": 415.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #19/37 at 180 days = 415 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 190.0,
+      "equationArcmin": 416.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #20/37 at 190 days = 416 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 200.0,
+      "equationArcmin": 412.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #21/37 at 200 days = 412 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 210.0,
+      "equationArcmin": 406.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #22/37 at 210 days = 406 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 220.0,
+      "equationArcmin": 398.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #23/37 at 220 days = 398 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 230.0,
+      "equationArcmin": 386.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #24/37 at 230 days = 386 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 240.0,
+      "equationArcmin": 374.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #25/37 at 240 days = 374 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 250.0,
+      "equationArcmin": 361.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #26/37 at 250 days = 361 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 260.0,
+      "equationArcmin": 347.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #27/37 at 260 days = 347 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 270.0,
+      "equationArcmin": 334.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #28/37 at 270 days = 334 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 280.0,
+      "equationArcmin": 322.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #29/37 at 280 days = 322 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 290.0,
+      "equationArcmin": 311.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #30/37 at 290 days = 311 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 300.0,
+      "equationArcmin": 303.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #31/37 at 300 days = 303 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 310.0,
+      "equationArcmin": 297.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #32/37 at 310 days = 297 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 320.0,
+      "equationArcmin": 295.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #33/37 at 320 days = 295 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 330.0,
+      "equationArcmin": 296.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #34/37 at 330 days = 296 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 340.0,
+      "equationArcmin": 301.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #35/37 at 340 days = 301 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 350.0,
+      "equationArcmin": 309.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #36/37 at 350 days = 309 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    },
+    {
+      "anomalyDeg": 360.0,
+      "equationArcmin": 322.0,
+      "provenance": {
+        "sourceReference": "Vakyakarana Verse I.5-A (37 Bhupadi 10-day solar deductive-arcminute vakyas)",
+        "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Vakyakarana with the Commentary Laghuprakasika of Sundararaja, Kuppuswami Sastri Research Institute (KSRI), Madras, 1962 (Internet Archive CC0 1.0 Public Domain)",
+        "pageNumber": "Ch. I, p. 15 (PDF p. 54); Translation pp. 252-253 (PDF pp. 289-290)",
+        "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+        "independentTranscriptionConfirmation": {
+          "confirmed": true,
+          "primaryTranscriber": "Phase G Pass-1 High-Res Scan Visual Transcription (KSRI 1962 Ch. I)",
+          "independentVerifier": "Phase G Pass-2 Arithmetic Sum, Bhujantara Cross-Check & Katapayadi Verification",
+          "verifiedAtUtc": "2026-12-31T00:05:00Z",
+          "checksumPassed": true,
+          "notes": "Bhupadi entry #37/37 at 360 days = 322 arcminutes (note: raw KSRI additive table preserved verbatim; existing Phase B2 continuous Mandaphala engine retained unchanged)."
+        }
+      }
+    }
+  ]
+}

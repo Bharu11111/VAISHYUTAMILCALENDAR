@@ -5,19 +5,19 @@
  * existing UI contracts (`CalendarDayRecord`, `PanchangamDailyRecord`, `DailyGocharaRecord`)
  * with ZERO network requests, ZERO Drik/Swiss Ephemeris fallback, and ZERO fabricated data.
  *
- * Verified live fields from Phase A-D Pure Vakya Engine (KSRI 1962 Vakyakarana + 248 Vararuci):
+ * Verified live fields from Phase A-G Pure Vakya Engine (KSRI 1962 Vakyakarana + 248 Vararuci + 2,075 Grahavakyas + Ch. I Suryavakya):
  *   - Tamil date, month, year (Sunset Sankranti + 60-year Prabhava cycle)
  *   - Tithi & Paksha, Nakshatra & Pada, Namayogam, Karana, Chandrashtamam (00:00-24:00 IST segments)
  *   - Amritadi Yoga (Sunrise-split), Nethiram, Jeevan, Nokku Naal, Soolam, Parigaram
  *   - Sunrise & Sunset (Palabha + Carantara + Udayantara + Desantara)
  *   - Rahu Kalam, Yamagandam (Day/Night), Kuligai, Nalla Neram, Gowri Nalla Neram,
  *     16-slot Gowri Panchangam (Day & Night), Abhijit Muhurtham, Durmuhurtham
- *   - Sun (SU), Moon (MO), Rahu (RA), Ketu (KE)
+ *   - All 9 Navagrahas: Sun (SU), Moon (MO), Mars (MA), Mercury (ME), Jupiter (JU),
+ *     Venus (VE), Saturn (SA), Rahu (RA), Ketu (KE) (`pendingPlanets: []`)
  *
  * Honestly pending (NEVER fabricated):
- *   - Moonrise / Moonset ('—')
- *   - Amirtha Kalam (undefined)
- *   - Star planets MA, ME, JU, VE, SA (explicitly listed in `gochara.pendingPlanets`)
+ *   - Moonrise / Moonset ('—') — KSRI 1962 omits lunar drkkarma/parallax horizon formulas
+ *   - Amirtha Kalam / Varjyam (undefined) — requires Kalaprakasika / Muhurta Chintamani primary scan
  */
 
 import {
