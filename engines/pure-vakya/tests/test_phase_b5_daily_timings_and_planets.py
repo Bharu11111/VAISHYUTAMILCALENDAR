@@ -313,11 +313,12 @@ def test_8_phase_b5_orchestrator_and_strict_unverified_table_gates():
     pl_eng: VakyakaranaNinePlanetEngine = engine.planets  # type: ignore[assignment]
     dt = datetime(2027, 1, 2, 6, 30, 0, tzinfo=IST)
 
-    # Verified subset returns ONLY SU, RA, KE and explicitly lists MO, MA, ME, JU, VE, SA as pending
+    # Verified subset returns SU, MO (unlocked in Phase D), RA, KE and explicitly lists MA, ME, JU, VE, SA as pending
     partial = pl_eng.compute_verified_planets(dt, CHENNAI)
-    assert set(partial.positions.keys()) == {"SU", "RA", "KE"}
-    assert set(partial.pending_planets) == {"MO", "MA", "ME", "JU", "VE", "SA"}
+    assert set(partial.positions.keys()) == {"SU", "MO", "RA", "KE"}
+    assert set(partial.pending_planets) == {"MA", "ME", "JU", "VE", "SA"}
     assert partial.positions["SU"].rasi_code == 9   # Dhanus
+    assert partial.positions["MO"].rasi_code == 7   # Tula (Swathi on 2027-01-02 sunrise)
     assert partial.positions["RA"].rasi_code == 10  # Makara (post Nov 13, 2026 Vakya transit!)
     assert partial.positions["KE"].rasi_code == 4   # Karkata
 

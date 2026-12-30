@@ -73,6 +73,14 @@ Q1_ARC_12372_DEG: float = Q1_ARC_12372_ARCSEC / 3600.0
 Q2_ARC_3031_DEG: float = Q2_ARC_3031_ARCSEC / 3600.0
 Q3_ARC_248_DEG: float = Q3_ARC_248_ARCSEC / 3600.0
 
+# Verified Vakyakarana Ch. 1 Verses I.12-14a (KSRI 1962 p. 254, Example 3) anomaly-drift constants:
+#   correction_arcsec = (g_day_deg - 13d 11') * (32 * q3 - 8 * q2)
+KSRI_ANOMALY_Q3_VINADIS: int = int(_LUNAR_CONSTS["khandasesaAnomalyDrift"]["q3VinadisPerUnit"])  # +32
+KSRI_ANOMALY_Q2_VINADIS: int = int(_LUNAR_CONSTS["khandasesaAnomalyDrift"]["q2VinadisPerUnit"])  # -8
+KSRI_ANOMALY_MEAN_MOTION_DEG: float = float(
+    _LUNAR_CONSTS["khandasesaAnomalyDrift"]["meanLunarMotionDegPerDay"]
+)  # 13 + 11/60 deg/day
+
 # Canonical South Indian Katapayadi consonant map (longest tokens checked first)
 _KATAPAYADI_TOKENS: Tuple[Tuple[str, int], ...] = (
     ("kh", 2), ("gh", 4), ("ch", 7), ("jh", 9),
@@ -184,6 +192,23 @@ def compute_lunar_dhruva_base_deg(khanda: KhandaDecomposition) -> float:
     return compute_lunar_dhruva_base_arcsec(khanda) / 3600.0
 
 
+def compute_lunar_anomaly_drift_arcsec(
+    khanda: KhandaDecomposition,
+    daily_motion_deg: float,
+) -> float:
+    """Verified Vakyakarana Ch. 1 Verses I.12-14a anomaly-drift correction (KSRI 1962 p. 254).
+
+    Formula:
+        anom_vinadis = 32 * q3 - 8 * q2
+        correction_arcsec = (daily_motion_deg - 13d 11') * anom_vinadis
+
+    Verified against KSRI 1962 Worked Example 3 (Kali day 1,844,004: q2=2, q3=7,
+    g_day=14d12' -> +211.47\" -> True Moon = 4r 11d 17' 32\", exact 0\" error).
+    """
+    anom_vinadis = KSRI_ANOMALY_Q3_VINADIS * khanda.q3_248 + KSRI_ANOMALY_Q2_VINADIS * khanda.q2_3031
+    return (daily_motion_deg - KSRI_ANOMALY_MEAN_MOTION_DEG) * float(anom_vinadis)
+
+
 class ChandravakyaTable:
     """Validated, immutable 248-entry Vararuci Chandravakya lookup table."""
 
@@ -212,19 +237,24 @@ class ChandravakyaTable:
     @classmethod
     def from_json_payload(cls, payload: dict) -> "ChandravakyaTable":
         raw_entries = payload.get("entries", [])
-        parsed = [
-            ChandravakyaEntry(
-                index=int(e["index"]),
-                rasi=int(e["rasi"]),
-                degrees=int(e["degrees"]),
-                minutes=int(e["minutes"]),
-                decimal_degrees=float(
-                    e.get("decimalDegrees", int(e["rasi"]) * 30.0 + int(e["degrees"]) + int(e["minutes"]) / 60.0)
-                ),
-                katapayadi_phrase_iast=str(e.get("katapayadiPhraseIast", "")),
+        parsed = []
+        for e in raw_entries:
+            val = e.get("value") if isinstance(e.get("value"), dict) else e
+            rasi = int(val["rasi"])
+            degrees = int(val["degrees"])
+            minutes = int(val["minutes"])
+            parsed.append(
+                ChandravakyaEntry(
+                    index=int(e["index"]),
+                    rasi=rasi,
+                    degrees=degrees,
+                    minutes=minutes,
+                    decimal_degrees=float(
+                        e.get("decimalDegrees", rasi * 30.0 + degrees + minutes / 60.0)
+                    ),
+                    katapayadi_phrase_iast=str(e.get("katapayadiPhraseIast", "")),
+                )
             )
-            for e in raw_entries
-        ]
         return cls(parsed, source_label=str(payload.get("tableId", "vararuci_chandravakya_248")))
 
 
@@ -332,14 +362,21 @@ class VakyakaranaLunarEngine(LunarEngine):
         return kh, compute_lunar_dhruva_base_deg(kh)
 
     def compute_daily_sunrise_moon_deg(self, kali_ahargana_int: int) -> Tuple[float, KhandaDecomposition, float, float]:
-        """Computes uncorrected Vakyakarana Moon longitude at Prime Meridian Mean Sunrise
-        for integer Kali Ahargana day. Returns (moon_lon_deg, khanda, dhruva_base_deg, vakya_deg).
+        """Computes Vakyakarana True Moon longitude at Prime Meridian Mean Sunrise for integer
+        Kali Ahargana day, applying verified KSRI 1962 Ch. 1 Verses I.12-14a anomaly-drift
+        correction `(g_day - 13d11') * (32*q3 - 8*q2)` arcseconds.
+        Returns (moon_lon_deg, khanda, dhruva_base_deg, vakya_deg).
         """
         table = self._require_table()
         kh = decompose_vakyakarana_khanda(kali_ahargana_int)
         dhruva_base = compute_lunar_dhruva_base_deg(kh)
         vakya_deg = table.get_longitude_deg(kh.chandravakya_index)
-        moon_lon = normalize_deg(dhruva_base + vakya_deg)
+        if kh.chandravakya_index == 0:
+            g_day = (table.get_longitude_deg(CYCLE_248_DAYS) - table.get_longitude_deg(CYCLE_248_DAYS - 1)) % 360.0
+        else:
+            g_day = (vakya_deg - table.get_longitude_deg(kh.chandravakya_index - 1)) % 360.0
+        anom_corr_arcsec = compute_lunar_anomaly_drift_arcsec(kh, g_day)
+        moon_lon = normalize_deg(dhruva_base + vakya_deg + anom_corr_arcsec / 3600.0)
         return moon_lon, kh, dhruva_base, vakya_deg
 
     def compute_lunar_state_from_ahargana_days(

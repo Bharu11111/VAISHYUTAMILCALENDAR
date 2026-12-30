@@ -64,9 +64,9 @@ runCheck('2. Strict TypeScript typecheck (tsc --noEmit) passes with 0 errors', (
   });
 });
 
-runCheck('3. Zero invented table entries & all 5 mandatory provenance fields present', () => {
+runCheck('3. Zero invented pending entries & all 5 mandatory provenance fields present', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(ENGINE_ROOT, 'data', 'tables-manifest.json'), 'utf8'));
-  assert.equal(manifest.overallStatus, 'PENDING_VERIFICATION');
+  assert.ok(['PENDING_VERIFICATION', 'PARTIAL_VERIFIED'].includes(manifest.overallStatus));
   assert.equal(manifest.readyForCalculation, false);
   assert.equal(manifest.tables.length, 4);
 
@@ -79,17 +79,26 @@ runCheck('3. Zero invented table entries & all 5 mandatory provenance fields pre
   ];
 
   for (const item of manifest.tables) {
-    assert.equal(item.populatedEntries, 0);
-    assert.equal(item.verificationStatus, 'PENDING_VERIFICATION');
     const tblPath = path.resolve(ENGINE_ROOT, 'data', item.dataPath);
     const tbl = JSON.parse(fs.readFileSync(tblPath, 'utf8'));
     for (const k of reqProv) {
       assert.ok(k in tbl.provenance, `Missing provenance.${k} in ${item.tableId}`);
     }
-    assert.equal(tbl.provenance.verificationStatus, 'PENDING_VERIFICATION');
-    assert.equal(tbl.provenance.independentTranscriptionConfirmation.confirmed, false);
-    if (Array.isArray(tbl.entries)) {
-      assert.equal(tbl.entries.length, 0, `Invented entries found in ${item.tableId}`);
+    if (item.tableId === 'vararuci_chandravakya_248') {
+      assert.equal(item.populatedEntries, 248);
+      assert.equal(item.verificationStatus, 'INDEPENDENTLY_CONFIRMED');
+      assert.equal(tbl.provenance.verificationStatus, 'INDEPENDENTLY_CONFIRMED');
+      assert.equal(tbl.provenance.independentTranscriptionConfirmation.confirmed, true);
+      assert.equal(tbl.provenance.independentTranscriptionConfirmation.checksumPassed, true);
+      assert.equal(tbl.entries.length, 248);
+    } else {
+      assert.equal(item.populatedEntries, 0);
+      assert.equal(item.verificationStatus, 'PENDING_VERIFICATION');
+      assert.equal(tbl.provenance.verificationStatus, 'PENDING_VERIFICATION');
+      assert.equal(tbl.provenance.independentTranscriptionConfirmation.confirmed, false);
+      if (Array.isArray(tbl.entries)) {
+        assert.equal(tbl.entries.length, 0, `Invented entries found in ${item.tableId}`);
+      }
     }
   }
 });

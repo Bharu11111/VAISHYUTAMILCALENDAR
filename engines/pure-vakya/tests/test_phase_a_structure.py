@@ -106,7 +106,7 @@ def test_2_all_six_schemas_valid_and_require_five_provenance_fields():
     }
 
 
-def test_3_all_tables_strictly_pending_with_zero_invented_entries():
+def test_3_all_tables_strictly_enforced_verified_vs_pending():
     core = FileSystemVakyaDataCore(ENGINE_ROOT)
     table_ids = core.list_table_ids()
     assert table_ids == [
@@ -117,16 +117,21 @@ def test_3_all_tables_strictly_pending_with_zero_invented_entries():
     ]
 
     for tid in table_ids:
-        assert core.get_table_status(tid) == VerificationStatus.PENDING_VERIFICATION
         raw = core.load_raw_table(tid)
+        if tid == "vararuci_chandravakya_248":
+            # Promoted to INDEPENDENTLY_CONFIRMED in Phase D from KSRI 1962 Appendix II pp. 125-134
+            assert core.get_table_status(tid) == VerificationStatus.INDEPENDENTLY_CONFIRMED
+            verified = core.require_verified_table(tid)
+            assert verified["expectedEntryCount"] == 248
+            assert len(verified["entries"]) == 248
+            assert verified["epochConstants"]["shodhyadina"] == 1600984
+            continue
+
+        assert core.get_table_status(tid) == VerificationStatus.PENDING_VERIFICATION
         with pytest.raises(PendingVerificationError):
             core.require_verified_table(tid)
 
-        if tid == "vararuci_chandravakya_248":
-            assert raw["expectedEntryCount"] == 248
-            assert raw["entries"] == []
-            assert raw["epochConstants"]["shodhyadina"] is None
-        elif tid == "vakyakarana_suryavakya_ch1":
+        if tid == "vakyakarana_suryavakya_ch1":
             assert raw["expectedRasiCount"] == 12
             assert raw["rasiDurations"] == []
             assert raw["bhujantaraShifts"] == []

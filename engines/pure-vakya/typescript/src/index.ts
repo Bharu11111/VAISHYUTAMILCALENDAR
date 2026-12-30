@@ -7,6 +7,7 @@ export * from './dataCore.js';
 export * from './ahargana.js';
 export * from './solar.js';
 export * from './lunar.js';
+export * from './verifiedChandravakya248.js';
 export * from './limbs.js';
 export * from './sunriseSunset.js';
 export * from './tamilCalendar.js';

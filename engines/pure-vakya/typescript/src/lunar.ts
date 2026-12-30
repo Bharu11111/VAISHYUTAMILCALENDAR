@@ -23,12 +23,12 @@ import type { VakyaDataCore } from './dataCore.js';
 import type { LunarEngine } from './engines.js';
 import { normalizeDeg, signedAngleDiffDeg } from './solar.js';
 import {
-  PendingVerificationError,
   type AharganaSnapshot,
   type ChandravakyaEntry,
   type LunarState,
   type SolarState,
 } from './types.js';
+import { VERIFIED_CHANDRAVAKYA_248_ENTRIES } from './verifiedChandravakya248.js';
 
 export const CIRCLE_ARCSEC = 1_296_000;
 export const MOON_DHRUVA_ARCSEC = 763_207; // 7r 02d 00' 07" = 212d 00' 07"
@@ -40,6 +40,11 @@ export const MOON_DHRUVA_DEG = MOON_DHRUVA_ARCSEC / 3600.0;
 export const Q1_ARC_12372_DEG = Q1_ARC_12372_ARCSEC / 3600.0;
 export const Q2_ARC_3031_DEG = Q2_ARC_3031_ARCSEC / 3600.0;
 export const Q3_ARC_248_DEG = Q3_ARC_248_ARCSEC / 3600.0;
+
+// Verified Vakyakarana Ch. 1 Verses I.12-14a (KSRI 1962 p. 254, Example 3) anomaly-drift constants
+export const KSRI_ANOMALY_Q3_VINADIS = 32;
+export const KSRI_ANOMALY_Q2_VINADIS = -8;
+export const KSRI_ANOMALY_MEAN_MOTION_DEG = 13.0 + 11.0 / 60.0;
 
 export const NAKSHATRA_SPAN_DEG = 360.0 / 27.0;
 export const PADA_SPAN_DEG = NAKSHATRA_SPAN_DEG / 4.0;
@@ -148,6 +153,14 @@ export function computeLunarDhruvaBaseDeg(khanda: KhandaDecomposition): number {
   return computeLunarDhruvaBaseArcsec(khanda) / 3600.0;
 }
 
+export function computeLunarAnomalyDriftArcsec(
+  khanda: KhandaDecomposition,
+  dailyMotionDeg: number
+): number {
+  const anomVinadis = KSRI_ANOMALY_Q3_VINADIS * khanda.q3_248 + KSRI_ANOMALY_Q2_VINADIS * khanda.q2_3031;
+  return (dailyMotionDeg - KSRI_ANOMALY_MEAN_MOTION_DEG) * anomVinadis;
+}
+
 export function validateChandravakyaEntries(
   entries: ReadonlyArray<ChandravakyaEntry>,
   symmetryToleranceArcmin = 3.0
@@ -226,9 +239,10 @@ export class ChandravakyaTable {
   static fromJsonPayload(payload: Record<string, unknown>): ChandravakyaTable {
     const rawEntries = (payload.entries as ReadonlyArray<Record<string, unknown>>) ?? [];
     const parsed: ChandravakyaEntry[] = rawEntries.map((e) => {
-      const rasi = Number(e.rasi);
-      const degrees = Number(e.degrees);
-      const minutes = Number(e.minutes);
+      const val = (e.value && typeof e.value === 'object' ? (e.value as Record<string, unknown>) : e);
+      const rasi = Number(val.rasi);
+      const degrees = Number(val.degrees);
+      const minutes = Number(val.minutes);
       return {
         index: Number(e.index),
         rasi,
@@ -240,6 +254,23 @@ export class ChandravakyaTable {
     });
     return new ChandravakyaTable(parsed, String(payload.tableId ?? 'vararuci_chandravakya_248'));
   }
+}
+
+let cachedDefaultVerifiedChandravakya248: ChandravakyaTable | null = null;
+
+/**
+ * Returns the cached, validated KSRI 1962 Appendix II (pp. 125-134) 248 Vararuci
+ * Chandravakya table with zero runtime filesystem I/O (safe for Node, browser, Android).
+ */
+export function getVerifiedChandravakya248Table(): ChandravakyaTable {
+  if (!cachedDefaultVerifiedChandravakya248) {
+    cachedDefaultVerifiedChandravakya248 = new ChandravakyaTable(
+      VERIFIED_CHANDRAVAKYA_248_ENTRIES,
+      'vararuci_chandravakya_248',
+      0.001
+    );
+  }
+  return cachedDefaultVerifiedChandravakya248;
 }
 
 export class VakyakaranaLunarEngine implements LunarEngine {
@@ -255,14 +286,12 @@ export class VakyakaranaLunarEngine implements LunarEngine {
   private requireTable(): ChandravakyaTable {
     if (this.injectedTable) return this.injectedTable;
     if (!this.cachedVerifiedTable) {
-      if (!this.dataCore) {
-        throw new PendingVerificationError(
-          'LunarEngine',
-          'All 248 Vararuci Chandravakyas are PENDING_VERIFICATION (no verified table loaded).'
-        );
+      if (this.dataCore) {
+        const payload = this.dataCore.requireVerifiedTable('vararuci_chandravakya_248');
+        this.cachedVerifiedTable = ChandravakyaTable.fromJsonPayload(payload);
+      } else {
+        this.cachedVerifiedTable = getVerifiedChandravakya248Table();
       }
-      const payload = this.dataCore.requireVerifiedTable('vararuci_chandravakya_248');
-      this.cachedVerifiedTable = ChandravakyaTable.fromJsonPayload(payload);
     }
     return this.cachedVerifiedTable;
   }
@@ -282,7 +311,12 @@ export class VakyakaranaLunarEngine implements LunarEngine {
     const khanda = decomposeVakyakaranaKhanda(kaliAharganaInt);
     const dhruvaBaseDeg = computeLunarDhruvaBaseDeg(khanda);
     const vakyaDeg = table.getLongitudeDeg(khanda.chandravakyaIndex);
-    const moonLonDeg = normalizeDeg(dhruvaBaseDeg + vakyaDeg);
+    const gDay =
+      khanda.chandravakyaIndex === 0
+        ? normalizeDeg(table.getLongitudeDeg(CYCLE_248_DAYS) - table.getLongitudeDeg(CYCLE_248_DAYS - 1))
+        : normalizeDeg(vakyaDeg - table.getLongitudeDeg(khanda.chandravakyaIndex - 1));
+    const anomCorrArcsec = computeLunarAnomalyDriftArcsec(khanda, gDay);
+    const moonLonDeg = normalizeDeg(dhruvaBaseDeg + vakyaDeg + anomCorrArcsec / 3600.0);
     return { moonLonDeg, khanda, dhruvaBaseDeg, vakyaDeg };
   }
 

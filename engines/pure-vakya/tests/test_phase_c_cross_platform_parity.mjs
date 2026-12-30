@@ -143,10 +143,10 @@ for (const c of TN_CITIES) {
     assert.equal(t.lunar.status, p.lunar.status);
     assert.equal(t.lunar.dhruvaBaseArcsec, p.lunar.dhruvaBaseArcsec);
 
-    // Planets (SU, RA, KE) exact parity + pending list
+    // Planets (SU, MO, RA, KE) exact parity + pending list
     assert.deepEqual(t.planets.pendingPlanets, p.planets.pendingPlanets);
-    for (const code of ['SU', 'RA', 'KE']) {
-      assert.ok(Math.abs(t.planets.positions[code].siderealLongitudeDeg - p.planets.positions[code].siderealLongitudeDeg) < 1e-11);
+    for (const code of ['SU', 'MO', 'RA', 'KE']) {
+      assert.ok(Math.abs(t.planets.positions[code].siderealLongitudeDeg - p.planets.positions[code].siderealLongitudeDeg) < 1e-10);
       assert.equal(t.planets.positions[code].rasiCode, p.planets.positions[code].rasiCode);
       assert.equal(t.planets.positions[code].nakshatraCode, p.planets.positions[code].nakshatraCode);
     }

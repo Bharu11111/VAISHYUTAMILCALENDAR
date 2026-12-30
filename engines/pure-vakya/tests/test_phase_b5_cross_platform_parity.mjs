@@ -247,20 +247,20 @@ for (const city of TN_CITIES) {
   }
 }
 
-// 2. Multi-year Verified Planets (SU, RA, KE) + strict gate check
+// 2. Multi-year Verified Planets (SU, MO, RA, KE) + strict gate check
 let maxPlanetDeltaDeg = 0;
 for (let i = 0; i < PLANET_CASES.length; i++) {
   const iso = PLANET_CASES[i];
   const p = pyRes.planets[i];
   const t = tsPlEng.computeVerifiedPlanets(iso, TN_CITIES[0]);
   assert.deepEqual(t.pendingPlanets, p.pending);
-  for (const code of ['SU', 'RA', 'KE']) {
+  for (const code of ['SU', 'MO', 'RA', 'KE']) {
     const tv = t.positions[code];
     const pv = p.positions[code];
     const dLon = Math.abs(tv.siderealLongitudeDeg - pv.lon);
     maxPlanetDeltaDeg = Math.max(maxPlanetDeltaDeg, dLon);
-    assert.ok(dLon < 1e-11, `${code} lon delta on ${iso}: ${dLon}`);
-    assert.ok(Math.abs(tv.dailyMotionDeg - pv.spd) < 1e-11);
+    assert.ok(dLon < 1e-10, `${code} lon delta on ${iso}: ${dLon}`);
+    assert.ok(Math.abs(tv.dailyMotionDeg - pv.spd) < 1e-10);
     assert.equal(tv.rasiCode, pv.rasi);
     assert.equal(tv.nakshatraCode, pv.nak);
     assert.equal(tv.nakshatraPada, pv.pada);

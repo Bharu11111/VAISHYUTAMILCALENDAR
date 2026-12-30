@@ -53,8 +53,14 @@ assert.equal(
   tsVakya.Q1_ARC_12372_ARCSEC
 );
 
-// 2. Verify strict PendingVerificationError gate in TypeScript when no verified table is provided
-const gatedTsLunar = new tsVakya.VakyakaranaLunarEngine();
+// 2. Verify strict PendingVerificationError gate when an explicitly pending DataCore is supplied,
+//    AND verify default Phase D LunarEngine unlocks with verified KSRI 1962 248 Chandravakyas!
+const pendingRaw = JSON.parse(
+  fs.readFileSync(path.join(ENGINE_ROOT, 'data', 'pending', 'chandravakya-248.pending.json'), 'utf8')
+);
+const pendingCore = new tsVakya.InMemoryVakyaDataCore([pendingRaw]);
+const gatedTsLunar = new tsVakya.VakyakaranaLunarEngine({ dataCore: pendingCore });
+const unlockedTsLunar = new tsVakya.VakyakaranaLunarEngine();
 const tsAh = new tsVakya.VakyakaranaAharganaEngine();
 const tsSol = new tsVakya.VakyakaranaSolarEngine();
 const CHENNAI = { locationId: 'chennai', nameEn: 'Chennai', nameTa: 'சென்னை', latitude: 13.0827, longitude: 80.2707, elevationM: 6, timezone: 'Asia/Kolkata' };
@@ -64,6 +70,7 @@ const CITIES = { chennai: CHENNAI, pollachi: POLLACHI };
 const sampleSnap = tsAh.computeAhargana('2027-01-02T06:30:00+05:30', CHENNAI);
 const sampleSol = tsSol.computeSolarState(sampleSnap);
 assert.throws(() => gatedTsLunar.computeLunarState(sampleSnap, sampleSol), tsVakya.PendingVerificationError);
+assert.equal(unlockedTsLunar.computeLunarState(sampleSnap, sampleSol).nakshatraCode, 15);
 
 // Build shared TEST-ONLY in-memory symmetric 248-entry harness fixture (never persisted)
 function buildTestOnlySymmetricEntries() {

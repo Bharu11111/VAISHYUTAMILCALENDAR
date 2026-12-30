@@ -46,6 +46,8 @@ from pure_vakya import (  # noqa: E402
     VakyakaranaAharganaEngine,
     VakyakaranaLunarEngine,
     VakyakaranaSolarEngine,
+    VakyaDataCore,
+    VerificationStatus,
     chandrashtamam_nakshatra_code,
     compute_lunar_dhruva_base_arcsec,
     compute_lunar_dhruva_base_deg,
@@ -109,9 +111,9 @@ def test_1_verified_vakyakarana_dhruva_and_q1_q2_q3_exact_identities():
     # Exact algebraic consistency proof: 12372 = 4*3031 + 248 => (4*Q2 + Q3) mod 360 == Q1 (0.00" error)
     assert (4 * Q2_ARC_3031_ARCSEC + Q3_ARC_248_ARCSEC) % CIRCLE_ARCSEC == Q1_ARC_12372_ARCSEC
 
-    # Unverified primary tables remain explicitly flagged PENDING_VERIFICATION
-    assert data["pendingTranscriptions"]["vararuci248ChandravakyaFullTable"]["status"] == "PENDING_VERIFICATION"
-    assert data["pendingTranscriptions"]["khandasesaAnomalyDriftCorrection"]["status"] == "PENDING_VERIFICATION"
+    # Phase D verified promotion of 248 Vararuci table & I.12-14a anomaly-drift rule
+    assert data["pendingTranscriptions"]["vararuci248ChandravakyaFullTable"]["status"] == "INDEPENDENTLY_CONFIRMED"
+    assert data["pendingTranscriptions"]["khandasesaAnomalyDriftCorrection"]["status"] == "INDEPENDENTLY_CONFIRMED"
 
 
 def test_2_katapayadi_decoder_matches_all_five_verified_vararuci_landmarks():
@@ -149,20 +151,19 @@ def test_3_exact_dhruva_base_longitude_across_epochs_and_2026_2027():
     assert compute_lunar_dhruva_base_arcsec(kh_dec31) == 255 * 3600 + 55 * 60 + 41
 
 
-def test_4_strict_production_gate_blocks_unverified_chandravakya_248():
+def test_4_strict_production_gate_blocks_unverified_and_unlocks_verified_248():
     assert PHASE_B3_ENGINE_VERSION == "0.4.0-phase-b3-lunar-and-limbs"
+    # 1. With default Phase D DataCore (KSRI 1962 248 table INDEPENDENTLY_CONFIRMED), Moon & all 4 limbs are LIVE
     engine = PureVakyaEngine.create_phase_b3_default()
     dt = datetime(2027, 1, 2, 6, 30, 0, tzinfo=IST)
     snap = engine.ahargana.compute_ahargana(dt, CHENNAI)
     sol = engine.solar.compute_solar_state(snap)
-
-    # Ahargana & Solar are verified and operational
     assert snap.kali_ahargana_int == 1_872_942
     assert sol.rasi_code == 9
 
-    # Lunar & all 4 downstream limbs MUST raise PendingVerificationError (zero fabrication!)
-    with pytest.raises(PendingVerificationError):
-        engine.lunar.compute_lunar_state(snap, sol)
+    lun = engine.lunar.compute_lunar_state(snap, sol)
+    assert 0.0 <= lun.sidereal_longitude_deg < 360.0
+    assert lun.nakshatra_code == 15  # Swathi on 2027-01-02 sunrise
 
     sr_stub = SunriseSunsetResult(
         sunrise_ist=datetime(2027, 1, 2, 6, 30, 0, tzinfo=IST),
@@ -172,12 +173,27 @@ def test_4_strict_production_gate_blocks_unverified_chandravakya_248():
         bhujantara_minutes=sol.bhujantara_minutes,
         desantara_minutes=snap.desantara_minutes,
     )
+    assert engine.tithi.compute_day_tithi(date(2027, 1, 2), CHENNAI, sr_stub).sunrise_tithi_code == 25
+    # Full daily bundle still blocked while Appendix III Grahavakyas remain PENDING_VERIFICATION
+    with pytest.raises(PendingVerificationError):
+        engine.calculate_daily_bundle(date(2027, 1, 2), CHENNAI)
+
+    # 2. Strict gate check: an explicitly pending DataCore MUST still raise PendingVerificationError
+    class _PendingOnlyCore(VakyaDataCore):
+        def load_manifest(self): return {}
+        def list_table_ids(self): return ["vararuci_chandravakya_248"]
+        def get_table_status(self, table_id): return VerificationStatus.PENDING_VERIFICATION
+        def load_raw_table(self, table_id): return {}
+        def require_verified_table(self, table_id):
+            raise PendingVerificationError("VakyaDataCore", f"Table '{table_id}' is PENDING_VERIFICATION")
+
+    gated_engine = PureVakyaEngine.create_phase_b3_default(data_core=_PendingOnlyCore())
     for fn in (
-        lambda: engine.tithi.compute_day_tithi(date(2027, 1, 2), CHENNAI, sr_stub),
-        lambda: engine.nakshatra.compute_day_nakshatra(date(2027, 1, 2), CHENNAI, sr_stub),
-        lambda: engine.yoga.compute_day_yoga(date(2027, 1, 2), CHENNAI, sr_stub),
-        lambda: engine.karana.compute_day_karana(date(2027, 1, 2), CHENNAI, sr_stub),
-        lambda: engine.calculate_daily_bundle(date(2027, 1, 2), CHENNAI),
+        lambda: gated_engine.lunar.compute_lunar_state(snap, sol),
+        lambda: gated_engine.tithi.compute_day_tithi(date(2027, 1, 2), CHENNAI, sr_stub),
+        lambda: gated_engine.nakshatra.compute_day_nakshatra(date(2027, 1, 2), CHENNAI, sr_stub),
+        lambda: gated_engine.yoga.compute_day_yoga(date(2027, 1, 2), CHENNAI, sr_stub),
+        lambda: gated_engine.karana.compute_day_karana(date(2027, 1, 2), CHENNAI, sr_stub),
     ):
         with pytest.raises(PendingVerificationError):
             fn()

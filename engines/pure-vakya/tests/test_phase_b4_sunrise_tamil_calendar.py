@@ -251,12 +251,12 @@ def test_7_phase_b4_orchestrator_and_strict_gates():
     with pytest.raises(PendingVerificationError):
         PendingTamilCalendarEngine().convert_to_tamil_date(date(2027, 1, 2), loc, sr_ss)
 
-    # Unverified tables (248 Chandravakyas, 2,075 Grahavakyas, Daily Timings) remain strictly gated
+    # Phase D verified 248 Chandravakyas unlock Lunar & Tithi; Nine Planets & Full Bundle remain strictly gated
     snap = engine.ahargana.compute_ahargana(sr_ss.sunrise_ist, loc)
     sol = engine.solar.compute_solar_state(snap)
+    assert engine.lunar.compute_lunar_state(snap, sol).nakshatra_code == 15
+    assert engine.tithi.compute_day_tithi(date(2027, 1, 2), loc, sr_ss).sunrise_tithi_code == 25
     for fn in (
-        lambda: engine.lunar.compute_lunar_state(snap, sol),
-        lambda: engine.tithi.compute_day_tithi(date(2027, 1, 2), loc, sr_ss),
         lambda: engine.planets.compute_nine_planets(sr_ss.sunrise_ist, loc),
         lambda: engine.calculate_daily_bundle(date(2027, 1, 2), loc),
     ):

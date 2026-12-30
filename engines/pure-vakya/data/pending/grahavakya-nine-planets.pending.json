@@ -4,8 +4,8 @@
   "schemaVersion": "1.0.0",
   "provenance": {
     "sourceReference": "Vakyakarana Appendix III (Kujadi-pancagraha-mahavakyani) & Chapter 1 (Rahu)",
-    "edition": "T. S. Kuppanna Sastry & K. V. Sarma (Eds.), Kuppuswami Sastri Research Institute, Madras, 1962",
-    "pageNumber": "Appendix III, pp. 135-249; Chapter 1",
+    "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Kuppuswami Sastri Research Institute, Madras, 1962 (Internet Archive CC0 1.0 Public Domain scan)",
+    "pageNumber": "Appendix III, pp. 135-249 (PDF pp. 172-286); Chapter 1, p. 256 (Rahu)",
     "verificationStatus": "PENDING_VERIFICATION",
     "independentTranscriptionConfirmation": {
       "confirmed": false,
@@ -13,7 +13,7 @@
       "independentVerifier": null,
       "verifiedAtUtc": null,
       "checksumPassed": false,
-      "notes": "Phase A placeholder only. Zero of the 2,075 planetary sentences invented."
+      "notes": "Primary CC0 1.0 KSRI 1962 PDF located and exact per-planet page ranges & colophon totals verified (570+528+231+195+551=2075). Zero of the 2,075 multi-column entries invented or blindly OCR-imported; awaiting verified page-by-page Katapayadi transcription."
     }
   },
   "starPlanets": {
@@ -22,11 +22,11 @@
       "sanskritName": "Kuja (Mangala)",
       "tamilName": "செவ்வாய்",
       "expectedVakyaCount": 570,
-      "synodicCycleDays": null,
+      "synodicCycleDays": 780,
       "provenance": {
-        "sourceReference": "Vakyakarana Appendix III (Kuja Mahavakyas)",
-        "edition": "KSRI Madras, 1962",
-        "pageNumber": "Appendix III (pp. 135-249, exact sub-pages pending verification)",
+        "sourceReference": "Vakyakarana Appendix III (Kuja Mahavakyas: 15 revolutions x 38 vakyas = 570, mnemonic 'asthesah')",
+        "edition": "KSRI Madras, 1962 (CC0 1.0 scan)",
+        "pageNumber": "Appendix III, pp. 135-164 (PDF pp. 172-201)",
         "verificationStatus": "PENDING_VERIFICATION",
         "independentTranscriptionConfirmation": {
           "confirmed": false,
@@ -34,7 +34,7 @@
           "independentVerifier": null,
           "verifiedAtUtc": null,
           "checksumPassed": false,
-          "notes": "Awaiting verified transcription of all 570 Kuja sentences."
+          "notes": "Exact KSRI 1962 page range verified (30 pages). Awaiting verified Katapayadi transcription of all 570 Kuja entries + Samskara-varna."
         }
       },
       "entries": []
@@ -44,11 +44,11 @@
       "sanskritName": "Budha",
       "tamilName": "புதன்",
       "expectedVakyaCount": 528,
-      "synodicCycleDays": null,
+      "synodicCycleDays": 116,
       "provenance": {
-        "sourceReference": "Vakyakarana Appendix III (Budha Mahavakyas)",
-        "edition": "KSRI Madras, 1962",
-        "pageNumber": "Appendix III (pp. 135-249, exact sub-pages pending verification)",
+        "sourceReference": "Vakyakarana Appendix III (Budha Mahavakyas: 22 revolutions x 24 vakyas = 528, mnemonic 'daresah')",
+        "edition": "KSRI Madras, 1962 (CC0 1.0 scan)",
+        "pageNumber": "Appendix III, pp. 165-193 (PDF pp. 202-230)",
         "verificationStatus": "PENDING_VERIFICATION",
         "independentTranscriptionConfirmation": {
           "confirmed": false,
@@ -56,7 +56,7 @@
           "independentVerifier": null,
           "verifiedAtUtc": null,
           "checksumPassed": false,
-          "notes": "Awaiting verified transcription of all 528 Budha sentences."
+          "notes": "Exact KSRI 1962 page range verified (29 pages). Awaiting verified Katapayadi transcription of all 528 Budha entries + Samskara-varna."
         }
       },
       "entries": []
@@ -66,11 +66,11 @@
       "sanskritName": "Guru (Brihaspati)",
       "tamilName": "குரு",
       "expectedVakyaCount": 231,
-      "synodicCycleDays": null,
+      "synodicCycleDays": 399,
       "provenance": {
-        "sourceReference": "Vakyakarana Appendix III (Guru Mahavakyas)",
-        "edition": "KSRI Madras, 1962",
-        "pageNumber": "Appendix III (pp. 135-249, exact sub-pages pending verification)",
+        "sourceReference": "Vakyakarana Appendix III (Guru Mahavakyas: 11 revolutions x 21 vakyas = 231, mnemonic 'yogindrah')",
+        "edition": "KSRI Madras, 1962 (CC0 1.0 scan)",
+        "pageNumber": "Appendix III, pp. 194-206 (PDF pp. 231-243)",
         "verificationStatus": "PENDING_VERIFICATION",
         "independentTranscriptionConfirmation": {
           "confirmed": false,
@@ -78,7 +78,7 @@
           "independentVerifier": null,
           "verifiedAtUtc": null,
           "checksumPassed": false,
-          "notes": "Awaiting verified transcription of all 231 Guru sentences."
+          "notes": "Exact KSRI 1962 page range verified (13 pages). Awaiting verified Katapayadi transcription of all 231 Guru entries + Samskara-varna."
         }
       },
       "entries": []
@@ -88,11 +88,11 @@
       "sanskritName": "Sukra",
       "tamilName": "சுக்கிரன்",
       "expectedVakyaCount": 195,
-      "synodicCycleDays": null,
+      "synodicCycleDays": 544,
       "provenance": {
-        "sourceReference": "Vakyakarana Appendix III (Sukra Mahavakyas)",
-        "edition": "KSRI Madras, 1962",
-        "pageNumber": "Appendix III (pp. 135-249, exact sub-pages pending verification)",
+        "sourceReference": "Vakyakarana Appendix III (Sukra Mahavakyas: 5 revolutions x 39 vakyas = 195, dual Samskara-varna columns)",
+        "edition": "KSRI Madras, 1962 (CC0 1.0 scan)",
+        "pageNumber": "Appendix III, pp. 207-217 (PDF pp. 244-254)",
         "verificationStatus": "PENDING_VERIFICATION",
         "independentTranscriptionConfirmation": {
           "confirmed": false,
@@ -100,7 +100,7 @@
           "independentVerifier": null,
           "verifiedAtUtc": null,
           "checksumPassed": false,
-          "notes": "Awaiting verified transcription of all 195 Sukra sentences."
+          "notes": "Exact KSRI 1962 page range verified (11 pages; note p. 249 colophon prints '165' as MS E typo for 195 while 5x39=195 and sum=2075). Awaiting verified transcription."
         }
       },
       "entries": []
@@ -110,11 +110,11 @@
       "sanskritName": "Sani",
       "tamilName": "சனி",
       "expectedVakyaCount": 551,
-      "synodicCycleDays": null,
+      "synodicCycleDays": 378,
       "provenance": {
-        "sourceReference": "Vakyakarana Appendix III (Sani Mahavakyas)",
-        "edition": "KSRI Madras, 1962",
-        "pageNumber": "Appendix III (pp. 135-249, exact sub-pages pending verification)",
+        "sourceReference": "Vakyakarana Appendix III (Sani Mahavakyas: 29 revolutions x 19 vakyas = 551, mnemonic 'kamesvah')",
+        "edition": "KSRI Madras, 1962 (CC0 1.0 scan)",
+        "pageNumber": "Appendix III, pp. 218-249 (PDF pp. 255-286)",
         "verificationStatus": "PENDING_VERIFICATION",
         "independentTranscriptionConfirmation": {
           "confirmed": false,
@@ -122,7 +122,7 @@
           "independentVerifier": null,
           "verifiedAtUtc": null,
           "checksumPassed": false,
-          "notes": "Awaiting verified transcription of all 551 Sani sentences."
+          "notes": "Exact KSRI 1962 page range verified (32 pages). Awaiting verified Katapayadi transcription of all 551 Sani entries + Samskara-varna."
         }
       },
       "entries": []
@@ -133,9 +133,9 @@
     "rahuEpochLongitudeDeg": null,
     "ketuOffsetDeg": 180.0,
     "provenance": {
-      "sourceReference": "Vakyakarana Chapter 1 (Rahu-anayana)",
-      "edition": "KSRI Madras, 1962",
-      "pageNumber": "Chapter 1 (pending verbatim verse verification)",
+      "sourceReference": "Vakyakarana Chapter 1, Verses I.17b-19a (Rahu-anayana; verified separately in data/verified/planets-vakyakarana-nodes.v1.json)",
+      "edition": "KSRI Madras, 1962 (CC0 1.0 scan)",
+      "pageNumber": "Chapter 1 Translation & Notes, p. 256 (PDF p. 293, Example 5)",
       "verificationStatus": "PENDING_VERIFICATION",
       "independentTranscriptionConfirmation": {
         "confirmed": false,
@@ -143,7 +143,7 @@
         "independentVerifier": null,
         "verifiedAtUtc": null,
         "checksumPassed": false,
-        "notes": "Awaiting verified Rahu daily retrograde rate & epoch constant from KSRI 1962."
+        "notes": "Phase A placeholder schema field; verified Rahu/Ketu algorithm is active in data/verified/planets-vakyakarana-nodes.v1.json."
       }
     }
   }
