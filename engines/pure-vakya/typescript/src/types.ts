@@ -187,11 +187,30 @@ export interface PlanetPosition {
   nakshatraPada: number;
   isRetrograde: boolean;
   sourceTableId: string;
+  dailyMotionDeg?: number;
+}
+
+export interface PlanetaryTransitResult {
+  planetCode: PlanetCode;
+  targetRasiCode: number;
+  targetLongitudeDeg: number;
+  transitKaliAharganaDays: number;
+  transitJdUtc: number;
+  transitUtcIso: string;
+  isRetrograde: boolean;
+}
+
+export interface GrahavakyaEntry {
+  index: number;
+  elapsedDays: number;
+  siderealLongitudeDeg: number;
+  isRetrograde?: boolean;
 }
 
 export interface NinePlanetDayResult {
   referenceTimeIst: string;
-  positions: Record<PlanetCode, PlanetPosition>;
+  positions: Partial<Record<PlanetCode, PlanetPosition>>;
+  pendingPlanets?: readonly PlanetCode[];
 }
 
 export interface SunriseSunsetResult {
@@ -223,6 +242,23 @@ export interface TamilCalendarDateResult {
   isMonthStart: boolean;
 }
 
+export interface TimeWindowResult {
+  startsAtIst: string;
+  endsAtIst: string;
+  formatted12h: string;
+}
+
+export interface GowriPanchangamSlot {
+  slotIndex: number;
+  period: 'DAY' | 'NIGHT';
+  code: string;
+  name: BilingualText;
+  auspicious: boolean;
+  startsAtIst: string;
+  endsAtIst: string;
+  formatted12h: string;
+}
+
 export interface DailyTimingsResult {
   rahuKalam: string;
   yamagandamDay: string;
@@ -240,6 +276,15 @@ export interface DailyTimingsResult {
   soolam: BilingualText;
   parigaram: BilingualText;
   nokkuNaal: BilingualText;
+  abhijitMuhurtham?: string | null;
+  rahuKalamSunriseScaled?: TimeWindowResult | null;
+  yamagandamDaySunriseScaled?: TimeWindowResult | null;
+  yamagandamNightSunriseScaled?: TimeWindowResult | null;
+  kuligaiSunriseScaled?: TimeWindowResult | null;
+  abhijitWindow?: TimeWindowResult | null;
+  durmuhurthamWindows?: TimeWindowResult[];
+  gowriPanchangamDay?: GowriPanchangamSlot[];
+  gowriPanchangamNight?: GowriPanchangamSlot[];
 }
 
 export interface ValidationIssue {

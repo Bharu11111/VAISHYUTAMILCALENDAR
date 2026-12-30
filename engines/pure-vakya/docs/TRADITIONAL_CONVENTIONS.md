@@ -18,8 +18,9 @@
 - **Tamil Sunset Rule:** If Sankranti occurs **at or before** local Vakya Sunset, that civil day is Tamil Month Day 1; if **after** local Vakya Sunset, the next civil day is Tamil Month Day 1.
 
 ## 4. Nithra-Aligned Tamil Daily Conventions
-- **Rahu Kalam, Yamagandam (Day & Night), Kuligai:** Fixed 1.5-hour `:00/:30` weekday table (verified exact match against Nithra `31-12-2026` & `02-01-2027`).
-- **Nalla Neram & Gowri Nalla Neram:** Fixed 1-hour `:30/:30` weekday table (verified exact match against Nithra `31-12-2026` & `02-01-2027`).
+- **Rahu Kalam, Yamagandam (Day & Night), Kuligai:** Provided in BOTH fixed 1.5-hour `:00/:30` Tamil almanac windows (verified exact match against Nithra `31-12-2026` & `02-01-2027`) AND local Vakya Sunrise/Sunset-scaled 1/8th daytime/nighttime intervals.
+- **Nalla Neram, Gowri Nalla Neram & 16-Slot Gowri Panchangam:** 7-weekday Tamil almanac windows plus complete 8-Day + 8-Night Sunrise/Sunset-scaled Gowri Panchangam matrix (`Uthi`, `Amirdha`, `Rogam`, `Laabam`, `Dhanam`, `Sugam`, `Soram`, `Visham`).
+- **Abhijit Muhurtham & Durmuhurtham:** Classical 15-Muhurta daytime division `(Sunset - Sunrise) / 15`; Abhijit = 8th Muhurta (omitted on Wednesday); Durmuhurtham verified across all 7 weekdays (`Sat = 1st & 2nd Muhurtas`).
 - **Amritadi Yoga:** Split at **local Sunrise** (previous weekday + prevailing Nakshatra before sunrise; current weekday + prevailing Nakshatra after sunrise; transitions again at Nakshatra end time).
 - **Chandrashtamam:** 17th-star rule (`((nakCode - 1 + 11) % 27) + 1` — verified against Nithra `31-12-2026` Hasta→Sathayam / Chithirai→Poorattathi and `02-01-2027` Swathi→Uthirattathi / Visakam→Revathi), switching at the exact Nakshatra transition time.
 - **Nethiram & Jeevan:** Reported as full-day Sunrise-anchored values (`இன்று முழுவதும் ...`).

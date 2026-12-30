@@ -12,12 +12,12 @@ from .ahargana import (
     UJJAIN_PRIME_MERIDIAN_DEG,
     VakyakaranaAharganaEngine,
 )
-from .daily_timings import DailyTimingsEngine, PendingDailyTimingsEngine
+from .daily_timings import DailyTimingsEngine, PendingDailyTimingsEngine, VakyakaranaDailyTimingsEngine
 from .data_core import FileSystemVakyaDataCore, VakyaDataCore
 from .karana import KaranaEngine, PendingKaranaEngine, VakyakaranaKaranaEngine, evaluate_karana_from_longitudes
 from .lunar import ChandravakyaTable, LunarEngine, PendingLunarEngine, VakyakaranaLunarEngine
 from .nakshatra import NakshatraEngine, PendingNakshatraEngine, VakyakaranaNakshatraEngine, evaluate_nakshatra_from_longitude
-from .planets import NinePlanetEngine, PendingNinePlanetEngine
+from .planets import GrahavakyaTable, NinePlanetEngine, PendingNinePlanetEngine, VakyakaranaNinePlanetEngine
 from .solar import PendingSolarEngine, SolarEngine, VakyakaranaSolarEngine
 from .sunrise_sunset import PendingSunriseSunsetEngine, SunriseSunsetEngine, VakyakaranaSunriseSunsetEngine
 from .tamil_calendar import PendingTamilCalendarEngine, TamilCalendarEngine, VakyakaranaTamilCalendarEngine
@@ -27,6 +27,7 @@ from .types import (
     InstantLimbSnapshot,
     LunarState,
     ObserverLocation,
+    PlanetCode,
     SolarState,
 )
 from .validation import StructuralValidationEngine, ValidationEngine
@@ -37,6 +38,7 @@ PHASE_B1_ENGINE_VERSION = "0.2.0-phase-b1-ahargana"
 PHASE_B2_ENGINE_VERSION = "0.3.0-phase-b2-solar"
 PHASE_B3_ENGINE_VERSION = "0.4.0-phase-b3-lunar-and-limbs"
 PHASE_B4_ENGINE_VERSION = "0.5.0-phase-b4-sunrise-tamil-calendar"
+PHASE_B5_ENGINE_VERSION = "0.6.0-phase-b5-daily-timings-planets"
 
 
 def evaluate_instant_limbs(solar: SolarState, lunar: LunarState) -> InstantLimbSnapshot:
@@ -235,6 +237,59 @@ class PureVakyaEngine:
             validation=StructuralValidationEngine(core),
         )
 
+    @classmethod
+    def create_phase_b5_default(
+        cls,
+        data_core: Optional[VakyaDataCore] = None,
+        reference_meridian_deg: float = UJJAIN_PRIME_MERIDIAN_DEG,
+        chandravakya_table: Optional[ChandravakyaTable] = None,
+        star_planet_tables: Optional[dict[PlanetCode, GrahavakyaTable]] = None,
+        timezone_offset_minutes: int = 330,
+    ) -> "PureVakyaEngine":
+        """Phase B5 complete modular orchestrator: wires all 13 Pure Vakya components.
+        Verified modules (Ahargana, Solar, Sunrise/Sunset, Tamil Calendar, Daily Timings,
+        Sun/Rahu/Ketu) are live; unverified primary tables (248 Vararuci Chandravakyas and
+        2,075 Appendix III Grahavakyas) remain strictly gated behind PendingVerificationError.
+        """
+        core = data_core or FileSystemVakyaDataCore()
+        ah_eng = VakyakaranaAharganaEngine(reference_meridian_deg=reference_meridian_deg)
+        sol_eng = VakyakaranaSolarEngine(reference_meridian_deg=reference_meridian_deg)
+        lun_eng = VakyakaranaLunarEngine(data_core=core, chandravakya_table=chandravakya_table)
+        sr_eng = VakyakaranaSunriseSunsetEngine(
+            ahargana=ah_eng,
+            solar=sol_eng,
+            timezone_offset_minutes=timezone_offset_minutes,
+        )
+        tc_eng = VakyakaranaTamilCalendarEngine(
+            ahargana=ah_eng,
+            solar=sol_eng,
+            sunrise_sunset_engine=sr_eng,
+            timezone_offset_minutes=timezone_offset_minutes,
+        )
+        dt_eng = VakyakaranaDailyTimingsEngine(sunrise_sunset_engine=sr_eng)
+        pl_eng = VakyakaranaNinePlanetEngine(
+            ahargana=ah_eng,
+            solar=sol_eng,
+            lunar=lun_eng,
+            data_core=core,
+            star_planet_tables=star_planet_tables,
+        )
+        return cls(
+            data_core=core,
+            ahargana=ah_eng,
+            solar=sol_eng,
+            lunar=lun_eng,
+            tithi=VakyakaranaTithiEngine(ah_eng, sol_eng, lun_eng),
+            nakshatra=VakyakaranaNakshatraEngine(ah_eng, sol_eng, lun_eng),
+            yoga=VakyakaranaYogaEngine(ah_eng, sol_eng, lun_eng),
+            karana=VakyakaranaKaranaEngine(ah_eng, sol_eng, lun_eng),
+            planets=pl_eng,
+            sunrise_sunset=sr_eng,
+            tamil_calendar=tc_eng,
+            daily_timings=dt_eng,
+            validation=StructuralValidationEngine(core),
+        )
+
     def calculate_daily_bundle(
         self,
         target_date: date,
@@ -260,7 +315,7 @@ class PureVakyaEngine:
         return DailyVakyaPanchangamBundle(
             date_ist=target_date,
             location=location,
-            engine_version=PHASE_B4_ENGINE_VERSION,
+            engine_version=PHASE_B5_ENGINE_VERSION,
             tamil_calendar=tamil_date,
             sunrise_sunset=sr_ss,
             tithi=tithi,

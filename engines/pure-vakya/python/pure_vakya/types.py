@@ -213,12 +213,33 @@ class PlanetPosition:
     nakshatra_pada: int
     is_retrograde: bool
     source_table_id: str
+    daily_motion_deg: float = 0.0
+
+
+@dataclass(frozen=True)
+class PlanetaryTransitResult:
+    planet_code: PlanetCode
+    target_rasi_code: int
+    target_longitude_deg: float
+    transit_kali_ahargana_days: float
+    transit_jd_utc: float
+    transit_utc_iso: str
+    is_retrograde: bool
+
+
+@dataclass(frozen=True)
+class GrahavakyaEntry:
+    index: int
+    elapsed_days: float
+    sidereal_longitude_deg: float
+    is_retrograde: bool = False
 
 
 @dataclass(frozen=True)
 class NinePlanetDayResult:
     reference_time_ist: datetime
     positions: Dict[PlanetCode, PlanetPosition]
+    pending_planets: tuple[PlanetCode, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -253,6 +274,25 @@ class TamilCalendarDateResult:
 
 
 @dataclass(frozen=True)
+class TimeWindowResult:
+    starts_at_ist: datetime
+    ends_at_ist: datetime
+    formatted_12h: str
+
+
+@dataclass(frozen=True)
+class GowriPanchangamSlot:
+    slot_index: int
+    period: Literal["DAY", "NIGHT"]
+    code: str
+    name: BilingualText
+    auspicious: bool
+    starts_at_ist: datetime
+    ends_at_ist: datetime
+    formatted_12h: str
+
+
+@dataclass(frozen=True)
 class DailyTimingsResult:
     rahu_kalam: str
     yamagandam_day: str
@@ -270,6 +310,15 @@ class DailyTimingsResult:
     soolam: BilingualText
     parigaram: BilingualText
     nokku_naal: BilingualText
+    abhijit_muhurtham: Optional[str] = None
+    rahu_kalam_sunrise_scaled: Optional[TimeWindowResult] = None
+    yamagandam_day_sunrise_scaled: Optional[TimeWindowResult] = None
+    yamagandam_night_sunrise_scaled: Optional[TimeWindowResult] = None
+    kuligai_sunrise_scaled: Optional[TimeWindowResult] = None
+    abhijit_window: Optional[TimeWindowResult] = None
+    durmuhurtham_windows: List[TimeWindowResult] = field(default_factory=list)
+    gowri_panchangam_day: List[GowriPanchangamSlot] = field(default_factory=list)
+    gowri_panchangam_night: List[GowriPanchangamSlot] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
