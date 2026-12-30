@@ -41,8 +41,8 @@ def test_1_backend_bridge_chennai_2026_2027_benchmark_dates():
     assert dec31["lunar"]["status"] == "VERIFIED"
     assert dec31["limbs"]["tithi"]["result"]["segments"][0]["name"]["en"] == "Ashtami"
     assert dec31["limbs"]["nakshatra"]["result"]["segments"][0]["name"]["en"] == "Hastham"
-    assert set(dec31["planets"]["positions"].keys()) == {"SU", "MO", "MA", "ME", "JU", "RA", "KE"}
-    assert set(dec31["planets"]["pendingPlanets"]) == {"VE", "SA"}
+    assert set(dec31["planets"]["positions"].keys()) == {"SU", "MO", "MA", "ME", "JU", "VE", "RA", "KE"}
+    assert set(dec31["planets"]["pendingPlanets"]) == {"SA"}
     assert len(dec31["dailyTimings"]["gowriPanchangamDay"]) == 8
     assert len(dec31["dailyTimings"]["gowriPanchangamNight"]) == 8
     assert dec31["dailyTimings"]["amirthaKalam"] is None

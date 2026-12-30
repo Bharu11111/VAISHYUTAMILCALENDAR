@@ -72,6 +72,9 @@ def test_1_complete_data_validation_audit_exact_missing_counts():
     assert by_id["guru_grahavakya_231"]["populatedEntries"] == 231
     assert by_id["guru_grahavakya_231"]["missingEntries"] == 0
     assert by_id["guru_grahavakya_231"]["verificationStatus"] == "INDEPENDENTLY_CONFIRMED"
+    assert by_id["shukra_grahavakya_195"]["populatedEntries"] == 195
+    assert by_id["shukra_grahavakya_195"]["missingEntries"] == 0
+    assert by_id["shukra_grahavakya_195"]["verificationStatus"] == "INDEPENDENTLY_CONFIRMED"
 
     assert by_id["vakyakarana_grahavakya_nine_planets"]["populatedEntries"] == 0
     assert by_id["vakyakarana_grahavakya_nine_planets"]["missingEntries"] == 2075
@@ -123,8 +126,8 @@ def test_2_unified_api_2025_to_2030_across_six_tn_cities():
             for limb in ("tithi", "nakshatra", "yoga", "karana"):
                 assert res["limbs"][limb]["status"] == "VERIFIED"
                 assert res["limbs"][limb]["result"] is not None
-            assert set(res["planets"]["positions"].keys()) == {"SU", "MO", "MA", "ME", "JU", "RA", "KE"}
-            assert set(res["planets"]["pendingPlanets"]) == {"VE", "SA"}
+            assert set(res["planets"]["positions"].keys()) == {"SU", "MO", "MA", "ME", "JU", "VE", "RA", "KE"}
+            assert set(res["planets"]["pendingPlanets"]) == {"SA"}
             assert res["dailyTimings"]["amirthaKalam"] is None
             assert res["dailyTimings"]["lunarIndicatorsStatus"] == "VERIFIED"
             assert len(res["pendingCalculations"]) == 2  # 5 star planets + Amirtha Kalam remain pending

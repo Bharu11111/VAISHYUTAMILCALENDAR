@@ -30,6 +30,10 @@ import {
   VERIFIED_GURU_MANDALA_CONFIG,
 } from './verifiedGuruGrahavakya.js';
 import {
+  VERIFIED_SHUKRA_GRAHAVAKYA_195,
+  VERIFIED_SHUKRA_MANDALA_CONFIG,
+} from './verifiedShukraGrahavakya.js';
+import {
   PendingVerificationError,
   type AharganaSnapshot,
   type GrahavakyaEntry,
@@ -349,6 +353,11 @@ const DEFAULT_VERIFIED_GURU_TABLE = new VakyakaranaPlanetMandalaTable(
   VERIFIED_GURU_GRAHAVAKYA_231
 );
 
+const DEFAULT_VERIFIED_SHUKRA_TABLE = new VakyakaranaPlanetMandalaTable(
+  VERIFIED_SHUKRA_MANDALA_CONFIG,
+  VERIFIED_SHUKRA_GRAHAVAKYA_195
+);
+
 export function getDefaultVerifiedKujaTable(): VakyakaranaPlanetMandalaTable {
   return DEFAULT_VERIFIED_KUJA_TABLE;
 }
@@ -359,6 +368,10 @@ export function getDefaultVerifiedBudhaTable(): VakyakaranaPlanetMandalaTable {
 
 export function getDefaultVerifiedGuruTable(): VakyakaranaPlanetMandalaTable {
   return DEFAULT_VERIFIED_GURU_TABLE;
+}
+
+export function getDefaultVerifiedShukraTable(): VakyakaranaPlanetMandalaTable {
+  return DEFAULT_VERIFIED_SHUKRA_TABLE;
 }
 
 export class VakyakaranaNinePlanetEngine implements NinePlanetEngine {
@@ -381,6 +394,7 @@ export class VakyakaranaNinePlanetEngine implements NinePlanetEngine {
       MA: DEFAULT_VERIFIED_KUJA_TABLE,
       ME: DEFAULT_VERIFIED_BUDHA_TABLE,
       JU: DEFAULT_VERIFIED_GURU_TABLE,
+      VE: DEFAULT_VERIFIED_SHUKRA_TABLE,
       ...(options?.starPlanetTables ?? {}),
     };
   }

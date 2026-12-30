@@ -313,10 +313,10 @@ def test_8_phase_b5_orchestrator_and_strict_unverified_table_gates():
     pl_eng: VakyakaranaNinePlanetEngine = engine.planets  # type: ignore[assignment]
     dt = datetime(2027, 1, 2, 6, 30, 0, tzinfo=IST)
 
-    # Verified subset returns SU, MO, MA, ME, JU, RA, KE; VE & SA remain pending
+    # Verified subset returns SU, MO, MA, ME, JU, VE, RA, KE; SA remains pending
     partial = pl_eng.compute_verified_planets(dt, CHENNAI)
-    assert set(partial.positions.keys()) == {"SU", "MO", "MA", "ME", "JU", "RA", "KE"}
-    assert set(partial.pending_planets) == {"VE", "SA"}
+    assert set(partial.positions.keys()) == {"SU", "MO", "MA", "ME", "JU", "VE", "RA", "KE"}
+    assert set(partial.pending_planets) == {"SA"}
     assert partial.positions["SU"].rasi_code == 9   # Dhanus
     assert partial.positions["MO"].rasi_code == 7   # Tula (Swathi on 2027-01-02 sunrise)
     assert partial.positions["MA"].rasi_code == 5   # Simha (direct pre-retrograde on 2027-01-02)
