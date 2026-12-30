@@ -30,6 +30,11 @@ from .panchangam import (
     calculate_month_calendar_grid,
     compute_tamil_solar_date,
 )
+from .pure_vakya_bridge import (
+    PHASE_C_API_VERSION as PURE_VAKYA_API_VERSION,
+    calculate_pure_vakya_day,
+    calculate_pure_vakya_month,
+)
 from .rules_engine import (
     RULES_VERSION,
     evaluate_daily_all,
@@ -145,10 +150,43 @@ def health():
         "ok": True,
         "service": "vaishyu-astrology-engine",
         "engineVersion": ENGINE_VERSION,
+        "pureVakyaAvailable": True,
+        "pureVakyaApiVersion": PURE_VAKYA_API_VERSION,
         "rulesVersion": RULES_VERSION,
         "ephemerisFile": eph.bsp_path.name,
         "ephemerisLoaded": eph.bsp_path.exists(),
         "externalAstrologyApis": "NONE (100% self-owned local calculation)",
+    }
+
+
+@app.post("/internal/engine/pure-vakya/day", dependencies=[Depends(verify_internal_token)])
+def compute_pure_vakya_day_endpoint(req: PanchangamDayRequest):
+    """Phase E Pure Traditional Tamil Vakya Daily Panchangam (KSRI 1962 + 248 Vararuci)."""
+    return {
+        "ok": True,
+        "data": calculate_pure_vakya_day(
+            date_ist=req.dateIst,
+            latitude=req.latitude,
+            longitude=req.longitude,
+            timezone_name=req.timezone,
+            location_id=req.locationId,
+            elevation_m=req.elevationM,
+        ),
+    }
+
+
+@app.post("/internal/engine/pure-vakya/month", dependencies=[Depends(verify_internal_token)])
+def compute_pure_vakya_month_endpoint(req: MonthPreviewRequest):
+    """Phase E Pure Traditional Tamil Vakya Monthly Calendar Grid."""
+    return {
+        "ok": True,
+        "data": calculate_pure_vakya_month(
+            year=req.year,
+            month=req.month,
+            latitude=req.latitude,
+            longitude=req.longitude,
+            location_id=req.locationId,
+        ),
     }
 
 

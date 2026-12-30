@@ -381,7 +381,7 @@ export function DailyCalendarPage() {
                 {t(selectedLocation?.name ?? panchangam.location.name, lang)}
               </button>
             </div>
-            <PillBadge tone="gold">{lang === 'ta' ? 'திருக்கணிதம் · DE440s' : 'Thirukanitham · DE440s'}</PillBadge>
+            <PillBadge tone="gold">{lang === 'ta' ? 'பாரம்பரிய தமிழ் பஞ்சாங்கம்' : 'Traditional Tamil Panchangam'}</PillBadge>
           </div>
 
           <div className="relative z-10 mt-4 flex items-center justify-between gap-4">
@@ -531,7 +531,7 @@ export function DailyCalendarPage() {
           },
           {
             label: { ta: 'நட்சத்திரம்', en: 'Nakshatra' },
-            value: t(panchangam.nakshatra, lang),
+            value: `${t(panchangam.nakshatra, lang)}${panchangam.nakshatra.pada ? (lang === 'ta' ? ` · பாதம் ${panchangam.nakshatra.pada}` : ` · Pada ${panchangam.nakshatra.pada}`) : ''}`,
             endText: formatIstTransitionTime(panchangam.nakshatra.endIso, activeDate, lang) || panchangam.nakshatra.endTime,
             nextVal: panchangam.nextNakshatra ? t(panchangam.nextNakshatra, lang) : '',
           },
@@ -688,12 +688,12 @@ export function DailyCalendarPage() {
               </h2>
               <p className="text-xs text-[#55645C]">
                 {lang === 'ta'
-                  ? 'தென்னிந்திய 12 ராசி கட்டம் — நவக்கிரக நிலைகள் (திருக்கணிதம் · DE440s)'
-                  : 'South Indian 12-house transit chart — 9 Vedic planets (Thirukanitham · DE440s)'}
+                  ? 'தென்னிந்திய 12 ராசி கட்டம் — சரிபார்க்கப்பட்ட கிரக நிலைகள் (சூரியன், சந்திரன், ராகு, கேது)'
+                  : 'South Indian 12-house transit chart — Verified planetary positions (Sun, Moon, Rahu & Ketu)'}
               </p>
             </div>
           </div>
-          <PillBadge tone="gold">{lang === 'ta' ? 'திருக்கணிதம்' : 'Thirukanitham'}</PillBadge>
+          <PillBadge tone="gold">{lang === 'ta' ? 'பாரம்பரிய முறை' : 'Traditional'}</PillBadge>
         </div>
 
         <DailyGocharaChart

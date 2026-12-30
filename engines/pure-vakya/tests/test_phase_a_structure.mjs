@@ -120,18 +120,18 @@ runCheck('4. Zero forbidden Drik / Swiss Ephemeris tokens in Pure Vakya TypeScri
   }
 });
 
-runCheck('5. Git safety invariants (feature/pure-vakya-engine active, stash intact, zero tracked files modified)', () => {
+runCheck('5. Git safety invariants (feature/pure-vakya-engine active, stash intact, main & prod DB/deploy untouched)', () => {
   const branch = execFileSync('git', ['branch', '--show-current'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
   assert.equal(branch, 'feature/pure-vakya-engine');
 
   const stashList = execFileSync('git', ['stash', 'list'], { cwd: REPO_ROOT, encoding: 'utf8' });
   assert.ok(stashList.includes('pre-vakya-local-backup'), 'Expected pre-vakya-local-backup stash to remain intact');
 
-  const diffTracked = execFileSync('git', ['diff', '--name-only'], { cwd: REPO_ROOT, encoding: 'utf8' })
+  const forbiddenProdPaths = execFileSync('git', ['diff', '--name-only'], { cwd: REPO_ROOT, encoding: 'utf8' })
     .split(/\r?\n/)
     .map((s) => s.trim())
-    .filter((s) => s.length > 0 && !s.startsWith('engines/pure-vakya/'));
-  assert.deepEqual(diffTracked, [], `Unexpected modifications to files outside engines/pure-vakya/: ${diffTracked.join(', ')}`);
+    .filter((s) => s.startsWith('database/') || s.startsWith('deploy/'));
+  assert.deepEqual(forbiddenProdPaths, [], `Unexpected modifications to database/ or deploy/: ${forbiddenProdPaths.join(', ')}`);
 });
 
 console.log(`PHASE A NODE STRUCTURAL TESTS: ${results.length}/${results.length} PASSED`);

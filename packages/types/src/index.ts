@@ -192,7 +192,7 @@ export interface PanchangamDailyRecord {
   // All 22 required Panchangam elements + exact ISO transition timestamps
   tithi: BilingualText & { endTime: string; endIso?: string };
   nextTithi?: BilingualText & { startTime?: string };
-  nakshatra: BilingualText & { code: number; endTime: string; endIso?: string };
+  nakshatra: BilingualText & { code: number; pada?: number; endTime: string; endIso?: string };
   nextNakshatra: BilingualText & { startTime: string };
   yoga: BilingualText & { endTime: string; endIso?: string };
   nextYoga?: BilingualText & { startTime?: string };
@@ -219,6 +219,36 @@ export interface PanchangamDailyRecord {
   amirthaKalam?: string;
   amritadiYoga: BilingualText;
   nextAmritadiYoga?: BilingualText;
+  amritadiYogaEndIso?: string;
+  amritadiYogaSegments?: Array<{
+    code: number;
+    name: BilingualText;
+    startsAtIst: string | null;
+    endsAtIst: string | null;
+  }>;
+  gowriPanchangamDay?: Array<{
+    slotIndex: number;
+    period: 'DAY' | 'NIGHT';
+    code: string;
+    name: BilingualText;
+    auspicious: boolean;
+    startsAtIst: string;
+    endsAtIst: string;
+    formatted12h: string;
+  }>;
+  gowriPanchangamNight?: Array<{
+    slotIndex: number;
+    period: 'DAY' | 'NIGHT';
+    code: string;
+    name: BilingualText;
+    auspicious: boolean;
+    startsAtIst: string;
+    endsAtIst: string;
+    formatted12h: string;
+  }>;
+  rahuKalamScaled?: string;
+  yamagandamScaled?: string;
+  kuligaiScaled?: string;
   nethiram?: BilingualText;
   nextNethiram?: BilingualText;
   jeevan?: BilingualText;
@@ -242,8 +272,8 @@ export interface PanchangamDailyRecord {
   eclipseInfo?: BilingualText;
   // Engine provenance
   engineVersion: string;
-  calculationMethod: 'Vakya' | 'Thirukanitham';
-  ayanamsa: 'Vakya Siddhanta' | 'Lahiri (Chitrapaksha)';
+  calculationMethod: 'Pure Vakya' | 'Vakya' | 'Thirukanitham';
+  ayanamsa: 'Pure Traditional Vakya' | 'Vakya Siddhanta' | 'Lahiri (Chitrapaksha)';
   calculatedAtUtc: string;
   isDemoData?: boolean;
 }
@@ -268,8 +298,9 @@ export interface DailyGocharaPlanetPosition {
 export interface DailyGocharaRecord {
   date: string; // YYYY-MM-DD
   available: boolean;
-  sourceType: 'DEMO_SAMPLE' | 'EPHEMERIS_ENGINE';
+  sourceType: 'DEMO_SAMPLE' | 'EPHEMERIS_ENGINE' | 'PURE_VAKYA_ENGINE';
   positions: DailyGocharaPlanetPosition[];
+  pendingPlanets?: NavagrahaCode[];
   unavailableMessage?: BilingualText;
   isDemoData?: boolean;
 }

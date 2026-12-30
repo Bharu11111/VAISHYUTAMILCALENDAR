@@ -11,10 +11,11 @@ export default defineConfig({
       '@mithra/shared-utils': path.resolve(__dirname, '../../packages/shared-utils/src/index.ts'),
       '@mithra/ui': path.resolve(__dirname, '../../packages/ui/src/index.ts'),
       '@mithra/types': path.resolve(__dirname, '../../packages/types/src/index.ts'),
+      '@mithra/pure-vakya': path.resolve(__dirname, '../../engines/pure-vakya/typescript/src/index.ts'),
     },
   },
   optimizeDeps: {
-    exclude: ['@mithra/analytics-sdk', '@mithra/api-client', '@mithra/shared-utils', '@mithra/ui', '@mithra/types'],
+    exclude: ['@mithra/analytics-sdk', '@mithra/api-client', '@mithra/shared-utils', '@mithra/ui', '@mithra/types', '@mithra/pure-vakya'],
   },
   server: {
     port: 5173,

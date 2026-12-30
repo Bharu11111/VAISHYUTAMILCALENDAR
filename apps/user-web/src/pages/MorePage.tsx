@@ -249,6 +249,12 @@ export function MorePage() {
     },
     {
       kind: 'muhurtham',
+      to: '/good-times',
+      title: { ta: 'நல்ல நேரம் & கௌரி', en: 'Good Times & Gowri' },
+      desc: { ta: 'நல்ல நேரம், ராகு, 16 கௌரி பஞ்சாங்கம்', en: 'Nalla Neram, Rahu & 16 Gowri Slots' },
+    },
+    {
+      kind: 'muhurtham',
       to: '/muhurtham',
       title: { ta: 'முகூர்த்தம்', en: 'Muhurtham' },
       desc: { ta: 'திருமணம் மற்றும் முகூர்த்த நேரங்கள்', en: 'Marriage & Auspicious Times' },

@@ -130,7 +130,9 @@ export function DailyGocharaChart({
           <div className="mt-1 text-[9px] text-[#E6F2ED]/80">
             {record.isDemoData
               ? lang === 'ta' ? 'மாதிரி தரவு (DEMO)' : 'Sample Demo Data'
-              : lang === 'ta' ? 'திருக்கணிதம் · DE440s' : 'Thirukanitham · DE440s'}
+              : record.sourceType === 'PURE_VAKYA_ENGINE'
+                ? lang === 'ta' ? 'பாரம்பரிய தமிழ் பஞ்சாங்கம்' : 'Pure Traditional Vakya'
+                : lang === 'ta' ? 'திருக்கணிதம் · DE440s' : 'Thirukanitham · DE440s'}
           </div>
         </div>
       );
@@ -215,9 +217,13 @@ export function DailyGocharaChart({
       {/* 9-Planet Color & Position Legend (Full Tamil / English Names) */}
       <div className="rounded-xl border border-[#E6DEC8] bg-[#FDFBF4] p-3">
         <div className="mb-2 text-[11px] font-bold text-[#0F3D2E]">
-          {lang === 'ta'
-            ? 'நவக்கிரக கோச்சார நிலை (9 கிரகங்கள்)'
-            : 'Nine Vedic Planets Transit Legend'}
+          {record.pendingPlanets && record.pendingPlanets.length > 0
+            ? lang === 'ta'
+              ? 'சரிபார்க்கப்பட்ட கிரக நிலைகள் (சூரியன், சந்திரன், ராகு, கேது)'
+              : 'Verified Planetary Positions (Sun, Moon, Rahu & Ketu)'
+            : lang === 'ta'
+              ? 'நவக்கிரக கோச்சார நிலை (9 கிரகங்கள்)'
+              : 'Nine Vedic Planets Transit Legend'}
         </div>
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 text-[11px]">
           {PLANET_ORDER.map((code) => {
@@ -245,6 +251,13 @@ export function DailyGocharaChart({
             );
           })}
         </div>
+        {record.pendingPlanets && record.pendingPlanets.length > 0 && (
+          <div className="mt-2 rounded-lg border border-[#EAD499] bg-[#FFFDF5] px-2.5 py-1.5 text-[10.5px] font-medium text-[#5C665E]">
+            {lang === 'ta'
+              ? 'செவ்வாய், புதன், குரு, சுக்கிரன், சனி கிரக நிலைகள் முதன்மை அட்டவணை சரிபார்ப்பில் உள்ளன.'
+              : 'Mars, Mercury, Jupiter, Venus & Saturn await primary Appendix III Grahavakya verification.'}
+          </div>
+        )}
       </div>
     </div>
   );

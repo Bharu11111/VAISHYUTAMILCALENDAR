@@ -746,20 +746,29 @@ export function HomePage() {
                       </div>
                     </div>
 
-                    {/* Glossy Deep Emerald & Gold Pill Button */}
-                    <Link
-                      to={`/panchangam?date=${todayDate}`}
-                      style={{
-                        background: 'linear-gradient(180deg, #0E6137 0%, #06381F 100%)',
-                      }}
-                      className="mt-3 inline-flex items-center justify-between gap-1.5 rounded-full border-2 border-[#E5C158] px-2.5 py-2 text-[10.5px] font-extrabold text-white shadow-[0_6px_14px_-4px_rgba(6,56,31,0.55)] transition hover:brightness-110 active:scale-95 sm:px-3.5 sm:text-xs"
-                    >
-                      <CalendarDays className="h-3.5 w-3.5 shrink-0 text-[#F6DC84] sm:h-4 sm:w-4" />
-                      <span className="text-center leading-tight">
-                        {lang === 'ta' ? 'முழு விவரம் பார்க்க' : 'View Full'}
-                      </span>
-                      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#F6DC84]" />
-                    </Link>
+                    {/* Glossy Deep Emerald & Gold Pill Buttons (Full Panchangam + Good Times) */}
+                    <div className="mt-3 flex flex-col gap-1.5">
+                      <Link
+                        to={`/panchangam?date=${todayDate}`}
+                        style={{
+                          background: 'linear-gradient(180deg, #0E6137 0%, #06381F 100%)',
+                        }}
+                        className="inline-flex items-center justify-between gap-1.5 rounded-full border-2 border-[#E5C158] px-2.5 py-2 text-[10.5px] font-extrabold text-white shadow-[0_6px_14px_-4px_rgba(6,56,31,0.55)] transition hover:brightness-110 active:scale-95 sm:px-3.5 sm:text-xs"
+                      >
+                        <CalendarDays className="h-3.5 w-3.5 shrink-0 text-[#F6DC84] sm:h-4 sm:w-4" />
+                        <span className="text-center leading-tight">
+                          {lang === 'ta' ? 'முழு விவரம் பார்க்க' : 'View Full'}
+                        </span>
+                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#F6DC84]" />
+                      </Link>
+                      <Link
+                        to={`/good-times?date=${todayDate}`}
+                        className="inline-flex items-center justify-center gap-1 rounded-full border border-[#D4AF37] bg-[#FFF8DF] px-2.5 py-1 text-[10px] font-extrabold text-[#073623] transition hover:bg-[#FBEEC1] sm:text-[11px]"
+                      >
+                        <Clock className="h-3 w-3 shrink-0 text-[#92400E]" />
+                        <span>{lang === 'ta' ? 'கௌரி பஞ்சாங்கம்' : 'Good Times & Gowri'}</span>
+                      </Link>
+                    </div>
                   </div>
                 </div>
               </div>

@@ -1,7 +1,12 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "types": ["vite/client"]
+    "types": ["vite/client"],
+    "paths": {
+      "@mithra/analytics-sdk": ["../../packages/analytics-sdk/src/index.ts"],
+      "@mithra/api-client": ["../../packages/api-client/src/index.ts"],
+      "@mithra/pure-vakya": ["../../engines/pure-vakya/typescript/src/index.ts"]
+    }
   },
-  "include": ["src", "../../packages/*/src"]
+  "include": ["src", "../../packages/*/src", "../../engines/pure-vakya/typescript/src"]
 }

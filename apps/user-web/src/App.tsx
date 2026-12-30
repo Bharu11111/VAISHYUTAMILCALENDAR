@@ -8,6 +8,7 @@ import { HomePage } from './pages/HomePage';
 import { CalendarPage } from './pages/CalendarPage';
 import { DailyCalendarPage } from './pages/DailyCalendarPage';
 import { PanchangamPage } from './pages/PanchangamPage';
+import { GoodTimesPage } from './pages/GoodTimesPage';
 import { HoroscopePage } from './pages/HoroscopePage';
 import { MorePage } from './pages/MorePage';
 import { DailyHoroscopeSubPage, PremiumHubPage } from './pages/PremiumPages';
@@ -89,6 +90,14 @@ export function App() {
               element={
                 <ProtectedRoute>
                   <PanchangamPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/good-times"
+              element={
+                <ProtectedRoute>
+                  <GoodTimesPage />
                 </ProtectedRoute>
               }
             />

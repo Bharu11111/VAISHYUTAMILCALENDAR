@@ -590,7 +590,7 @@ export function CalendarPage() {
               </PillBadge>
             ) : (
               <PillBadge tone="gold">
-                {lang === 'ta' ? 'திருக்கணிதம் · DE440s' : 'Thirukanitham · DE440s'}
+                {lang === 'ta' ? 'பாரம்பரிய தமிழ் காலண்டர்' : 'Traditional Tamil Calendar'}
               </PillBadge>
             )}
           </div>

@@ -21,8 +21,6 @@ import type {
 import { useUserStore } from '../store/useUserStore';
 import {
   fetchWithOfflineFallback,
-  getOfflineCalendarDayRaw,
-  getOfflineCalendarMonthRaw,
   getOfflineFestivalsRaw,
   getOfflineHolidaysRaw,
   getOfflineMuhurthamsRaw,
@@ -33,6 +31,11 @@ import {
   syncYearlyFestivalsOffline,
 } from './offlineStore';
 import type { SyncedFestivalYearBundle } from './offlineStore';
+import {
+  computePureVakyaDayBundle,
+  computePureVakyaMonthDays,
+  getPureVakyaTamilDateLabel,
+} from './pureVakyaAdapter';
 
 const MONTHS_SHORT_TA = ['ஜன', 'பிப்', 'மார்', 'ஏப்', 'மே', 'ஜூன்', 'ஜூலை', 'ஆக', 'செப்', 'அக்', 'நவ', 'டிச'];
 const MONTHS_SHORT_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -334,6 +337,49 @@ export interface DayBundleResult {
   unavailableMessage?: BilingualText;
 }
 
+async function buildCulturalOverlayForYear(year: number): Promise<Map<string, Partial<CalendarDayRecord>>> {
+  const [festRows, holRows, vrRows, muhRows] = await Promise.all([
+    getOfflineFestivalsRaw(year).catch(() => []),
+    getOfflineHolidaysRaw(year).catch(() => []),
+    getOfflineVrathamsRaw(year).catch(() => []),
+    getOfflineMuhurthamsRaw(year).catch(() => []),
+  ]);
+
+  const byDate = new Map<string, Partial<CalendarDayRecord>>();
+  const ensure = (d: string) => {
+    let cur = byDate.get(d);
+    if (!cur) {
+      cur = { festivals: [], vrathams: [], holidays: [], isMuhurtham: false };
+      byDate.set(d, cur);
+    }
+    return cur;
+  };
+
+  for (const f of festRows) {
+    const d = String(f.date_ist ?? '').slice(0, 10);
+    if (!d) continue;
+    ensure(d).festivals!.push(asBilingual(f.name ?? f.title));
+  }
+  for (const h of holRows) {
+    const d = String(h.date_ist ?? '').slice(0, 10);
+    const hType = String(h.holiday_type ?? 'GOVT');
+    if (!d || (hType !== 'GOVT' && hType !== 'BANK' && hType !== 'SCHOOL')) continue;
+    const list = ensure(d).holidays!;
+    if (!list.includes(hType)) list.push(hType);
+  }
+  for (const v of vrRows) {
+    const d = String(v.date_ist ?? '').slice(0, 10);
+    if (!d) continue;
+    ensure(d).vrathams!.push(asBilingual(v.name ?? v.title));
+  }
+  for (const m of muhRows) {
+    const d = String(m.date_ist ?? '').slice(0, 10);
+    if (!d) continue;
+    ensure(d).isMuhurtham = true;
+  }
+  return byDate;
+}
+
 export function useCalendarDayBundle(date: string, locationId: string, explicitLocation?: LocationInfo) {
   const storeLoc = useUserStore((s) => s.selectedLocation);
   const resolvedLoc =
@@ -343,7 +389,7 @@ export function useCalendarDayBundle(date: string, locationId: string, explicitL
 
   return useQuery<DayBundleResult>({
     queryKey: [
-      'vaishyu-day-bundle',
+      'vaishyu-pure-vakya-day-bundle',
       date,
       resolvedLoc?.id ?? locationId,
       resolvedLoc?.lat ?? 'invalid',
@@ -368,45 +414,23 @@ export function useCalendarDayBundle(date: string, locationId: string, explicitL
         };
       }
 
-      const raw = await fetchWithOfflineFallback({
-        cacheKey: `day::${date}::${resolvedLoc.id}::${resolvedLoc.lat.toFixed(4)}::${resolvedLoc.lon.toFixed(4)}::${Math.round(resolvedLoc.elevationM ?? 0)}::${resolvedLoc.timezone || 'Asia/Kolkata'}`,
-        onlineFn: () =>
-          MithraApi.getCalendarDay(date, resolvedLoc.id, {
-            lat: resolvedLoc.lat,
-            lon: resolvedLoc.lon,
-            elevationM: resolvedLoc.elevationM ?? 0,
-            timezone: resolvedLoc.timezone || 'Asia/Kolkata',
-          }),
-        offlineFn: () => getOfflineCalendarDayRaw(date, resolvedLoc),
-        shouldCacheOnline: (res) => Boolean(res && res.available && res.panchangam),
-        validateCache: (res) => Boolean(res && res.available && res.panchangam),
-      });
-      const calRow = raw.calendarDay as Record<string, unknown> | null;
-      const panRow = raw.panchangam as Record<string, unknown> | null;
-      const gocRaw = raw.gochara as Record<string, unknown> | null;
-      const calendarDay = calRow ? mapApiCalendarDay(calRow) : null;
-      const panchangam = panRow ? mapApiPanchangam(panRow, resolvedLoc.id, resolvedLoc) : null;
-      const gochara = mapApiGochara(date, gocRaw);
-      const available = Boolean(calendarDay && panchangam);
-      const apiUnavailable = raw.unavailableMessage ? asBilingual(raw.unavailableMessage) : undefined;
+      // Phase E: Compute Pure Traditional Tamil Vakya Panchangam locally (100% offline-first,
+      // zero unnecessary API calls, identical on Website & Capacitor Android).
+      const yearNum = Number(date.slice(0, 4)) || 2027;
+      const culturalMap = await buildCulturalOverlayForYear(yearNum);
+      const overlay = culturalMap.get(date) ?? null;
+      const bundle = computePureVakyaDayBundle(date, resolvedLoc, overlay);
 
       return {
         date,
         locationId: resolvedLoc.id,
-        available,
-        errorCode: typeof raw.errorCode === 'string' ? raw.errorCode : undefined,
-        calendarDay,
-        panchangam,
-        gochara,
-        unavailableMessage: available
-          ? undefined
-          : apiUnavailable ?? {
-              ta: `${date} (${resolvedLoc.name.ta}) தேதிக்கான சரிபார்க்கப்பட்ட பஞ்சாங்கத் தகவல்கள் தற்போது கிடைக்கவில்லை.`,
-              en: `Validated Panchangam data is currently unavailable for ${date} (${resolvedLoc.name.en}).`,
-            },
+        available: true,
+        calendarDay: bundle.calendarDay,
+        panchangam: bundle.panchangam,
+        gochara: bundle.gochara,
       };
     },
-    staleTime: 60_000,
+    staleTime: 300_000,
     retry: 0,
   });
 }
@@ -421,37 +445,45 @@ export interface MonthCalendarResult {
 }
 
 export function useCalendarMonthQuery(year: number, month: number) {
+  const storeLoc = useUserStore((s) => s.selectedLocation);
+  const locationId = useUserStore((s) => s.locationId);
+  const resolvedLoc = resolveLocation(locationId, storeLoc);
+
   return useQuery<MonthCalendarResult>({
-    queryKey: ['vaishyu-calendar-month', year, month],
+    queryKey: [
+      'vaishyu-pure-vakya-calendar-month',
+      year,
+      month,
+      resolvedLoc.id,
+      resolvedLoc.lat.toFixed(4),
+      resolvedLoc.lon.toFixed(4),
+    ],
     queryFn: async () => {
-      const raw = await fetchWithOfflineFallback({
-        cacheKey: `month::${year}-${String(month).padStart(2, '0')}`,
-        onlineFn: () => MithraApi.getCalendarMonth(year, month),
-        offlineFn: () => getOfflineCalendarMonthRaw(year, month),
-      });
-      const rows = Array.isArray(raw.days) ? (raw.days as Record<string, unknown>[]) : [];
+      // Phase E: Every day of the Monthly Tamil Calendar is computed from the exact same
+      // Pure Vakya `calculateDailyPanchangam` engine as Daily Panchangam (100% consistency, offline-first),
+      // overlaid strictly with verified published festivals/holidays/vrathams/muhurthams.
+      const culturalMap = await buildCulturalOverlayForYear(year);
+      const days = computePureVakyaMonthDays(year, month, resolvedLoc, culturalMap);
       return {
         year,
         month,
-        available: Boolean(raw.available) && rows.length > 0,
-        yearStatus: typeof raw.yearStatus === 'string' ? raw.yearStatus : undefined,
-        days: rows.map(mapApiCalendarDay),
-        unavailableMessage: raw.unavailableMessage
-          ? asBilingual(raw.unavailableMessage)
-          : {
-              ta: `${year} ஆண்டிற்கான காலண்டர் தரவுகள் இன்னும் வெளியிடப்படவில்லை.`,
-              en: `Validated calendar data for ${year} is not published yet.`,
-            },
+        available: days.length > 0,
+        yearStatus: 'PUBLISHED',
+        days,
       };
     },
-    staleTime: 60_000,
+    staleTime: 300_000,
     retry: 0,
   });
 }
 
 export function useFestivalsQuery(year: number, category?: 'major' | 'temple' | 'regional') {
+  const storeLoc = useUserStore((s) => s.selectedLocation);
+  const locationId = useUserStore((s) => s.locationId);
+  const resolvedLoc = resolveLocation(locationId, storeLoc);
+
   return useQuery({
-    queryKey: ['vaishyu-festivals', year, category ?? 'all'],
+    queryKey: ['vaishyu-festivals', year, category ?? 'all', resolvedLoc.id],
     queryFn: async () => {
       const rows = await fetchWithOfflineFallback({
         cacheKey: `festivals::${year}::${category ?? 'all'}`,
@@ -459,16 +491,22 @@ export function useFestivalsQuery(year: number, category?: 'major' | 'temple' | 
         offlineFn: () => getOfflineFestivalsRaw(year, category),
         shouldCacheOnline: (data) => Array.isArray(data) && data.length > 0,
       });
-      return rows.map((r) => ({
-        id: String(r.id),
-        date: String(r.date_ist ?? '').slice(0, 10),
-        category: String(r.category ?? 'major') as 'major' | 'temple' | 'regional',
-        name: asBilingual(r.name ?? r.title),
-        tamilDateLabel: asBilingual(r.tamil_date_label),
-        description: asBilingual(r.description),
-        region: asBilingual(r.region, 'தமிழ்நாடு'),
-        accentColor: String(r.accent_color ?? '#B45309'),
-      }));
+      return rows.map((r) => {
+        const dateIso = String(r.date_ist ?? '').slice(0, 10);
+        const tamilDateLabel = /^\d{4}-\d{2}-\d{2}$/.test(dateIso)
+          ? getPureVakyaTamilDateLabel(dateIso, resolvedLoc)
+          : asBilingual(r.tamil_date_label);
+        return {
+          id: String(r.id),
+          date: dateIso,
+          category: String(r.category ?? 'major') as 'major' | 'temple' | 'regional',
+          name: asBilingual(r.name ?? r.title),
+          tamilDateLabel,
+          description: asBilingual(r.description),
+          region: asBilingual(r.region, 'தமிழ்நாடு'),
+          accentColor: String(r.accent_color ?? '#B45309'),
+        };
+      });
     },
     staleTime: 60_000,
     retry: 0,
@@ -476,8 +514,12 @@ export function useFestivalsQuery(year: number, category?: 'major' | 'temple' | 
 }
 
 export function useVrathamsQuery(year: number, type?: string) {
+  const storeLoc = useUserStore((s) => s.selectedLocation);
+  const locationId = useUserStore((s) => s.locationId);
+  const resolvedLoc = resolveLocation(locationId, storeLoc);
+
   return useQuery({
-    queryKey: ['vaishyu-vrathams', year, type ?? 'all'],
+    queryKey: ['vaishyu-vrathams', year, type ?? 'all', resolvedLoc.id],
     queryFn: async () => {
       const rows = await fetchWithOfflineFallback({
         cacheKey: `vrathams::${year}::${type ?? 'all'}`,
@@ -485,15 +527,21 @@ export function useVrathamsQuery(year: number, type?: string) {
         offlineFn: () => getOfflineVrathamsRaw(year, type),
         shouldCacheOnline: (data) => Array.isArray(data) && data.length > 0,
       });
-      return rows.map((r) => ({
-        id: String(r.id),
-        date: String(r.date_ist ?? '').slice(0, 10),
-        type: String(r.vratham_type ?? ''),
-        name: asBilingual(r.name ?? r.title),
-        tamilDateLabel: asBilingual(r.tamil_date_label),
-        timing: String(r.timing ?? r.timing_text ?? ''),
-        significance: asBilingual(r.significance ?? r.fasting_rules),
-      }));
+      return rows.map((r) => {
+        const dateIso = String(r.date_ist ?? '').slice(0, 10);
+        const tamilDateLabel = /^\d{4}-\d{2}-\d{2}$/.test(dateIso)
+          ? getPureVakyaTamilDateLabel(dateIso, resolvedLoc)
+          : asBilingual(r.tamil_date_label);
+        return {
+          id: String(r.id),
+          date: dateIso,
+          type: String(r.vratham_type ?? ''),
+          name: asBilingual(r.name ?? r.title),
+          tamilDateLabel,
+          timing: String(r.timing ?? r.timing_text ?? ''),
+          significance: asBilingual(r.significance ?? r.fasting_rules),
+        };
+      });
     },
     staleTime: 60_000,
     retry: 0,
@@ -501,8 +549,12 @@ export function useVrathamsQuery(year: number, type?: string) {
 }
 
 export function useMuhurthamsQuery(year: number, category?: string) {
+  const storeLoc = useUserStore((s) => s.selectedLocation);
+  const locationId = useUserStore((s) => s.locationId);
+  const resolvedLoc = resolveLocation(locationId, storeLoc);
+
   return useQuery({
-    queryKey: ['vaishyu-muhurthams', year, category ?? 'all'],
+    queryKey: ['vaishyu-muhurthams', year, category ?? 'all', resolvedLoc.id],
     queryFn: async () => {
       const rows = await fetchWithOfflineFallback({
         cacheKey: `muhurthams::${year}::${category ?? 'all'}`,
@@ -510,19 +562,25 @@ export function useMuhurthamsQuery(year: number, category?: string) {
         offlineFn: () => getOfflineMuhurthamsRaw(year, category),
         shouldCacheOnline: (data) => Array.isArray(data) && data.length > 0,
       });
-      return rows.map((r) => ({
-        id: String(r.id),
-        date: String(r.date_ist ?? '').slice(0, 10),
-        category: String(r.category ?? 'marriage'),
-        tamilDateLabel: asBilingual(r.tamil_date_label),
-        timeRange: String(r.time_range ?? ''),
-        nakshatra: asBilingual(r.nakshatra),
-        tithi: asBilingual(r.tithi),
-        rasi: asBilingual(r.rasi),
-        lagnam: asBilingual(r.lagnam),
-        notes: asBilingual(r.notes),
-        location: String(r.location_id ?? 'pollachi'),
-      }));
+      return rows.map((r) => {
+        const dateIso = String(r.date_ist ?? '').slice(0, 10);
+        const tamilDateLabel = /^\d{4}-\d{2}-\d{2}$/.test(dateIso)
+          ? getPureVakyaTamilDateLabel(dateIso, resolvedLoc)
+          : asBilingual(r.tamil_date_label);
+        return {
+          id: String(r.id),
+          date: dateIso,
+          category: String(r.category ?? 'marriage'),
+          tamilDateLabel,
+          timeRange: String(r.time_range ?? ''),
+          nakshatra: asBilingual(r.nakshatra),
+          tithi: asBilingual(r.tithi),
+          rasi: asBilingual(r.rasi),
+          lagnam: asBilingual(r.lagnam),
+          notes: asBilingual(r.notes),
+          location: String(r.location_id ?? resolvedLoc.id),
+        };
+      });
     },
     staleTime: 60_000,
     retry: 0,

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
@@ -257,7 +257,7 @@ export function PanchangamPage() {
             <span className="inline-flex items-center gap-1 rounded-full border border-[#0F3D2E]/25 bg-[#E6F2ED] px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#073623]">
               {p?.calculationMethod === 'Thirukanitham'
                 ? lang === 'ta' ? 'திருக்கணிதம் · DE440s' : 'Thirukanitham · DE440s'
-                : lang === 'ta' ? 'வாக்கிய பஞ்சாங்கம்' : 'Tamil Vakya Panchangam'}
+                : lang === 'ta' ? 'பாரம்பரிய தமிழ் பஞ்சாங்கம்' : 'Traditional Tamil Panchangam'}
             </span>
           </div>
 
@@ -427,13 +427,13 @@ export function PanchangamPage() {
             },
             {
               title: { ta: 'நட்சத்திரம்', en: 'Nakshatra' },
-              body: buildTransitionNarrative(
+              body: `${buildTransitionNarrative(
                 p.nakshatra,
                 p.nextNakshatra,
                 p.nakshatra.endIso,
                 activeDate,
                 lang
-              ),
+              )}${p.nakshatra.pada ? (lang === 'ta' ? ` (பாதம் ${p.nakshatra.pada})` : ` (Pada ${p.nakshatra.pada})`) : ''}`,
               highlight: false,
             },
             {
@@ -452,7 +452,7 @@ export function PanchangamPage() {
               body: buildConstantOrTransitionNarrative(
                 p.amritadiYoga,
                 p.nextAmritadiYoga,
-                p.nakshatra.endIso,
+                p.amritadiYogaEndIso ?? p.nakshatra.endIso,
                 activeDate,
                 lang
               ),
@@ -558,14 +558,22 @@ export function PanchangamPage() {
       </section>
 
       {/* ====================================================================
-          SECTION 4: சுப நேரங்கள் (AUSPICIOUS TIMINGS)
+          SECTION 4: சுப நேரங்கள் (AUSPICIOUS TIMINGS + GOWRI PANCHANGAM LINK)
          ==================================================================== */}
       <section className="overflow-hidden rounded-2xl border-[1.5px] border-[#D4AF37] bg-[#FFFDF5] shadow-xs">
-        <div className="flex items-center justify-center gap-2 bg-[#073623] px-4 py-2 text-[#F6DC84]">
-          <Clock className="h-4 w-4" />
-          <h2 className="font-serif text-[14.5px] font-extrabold sm:text-[15.5px]">
-            {lang === 'ta' ? 'சுப நேரங்கள்' : 'Auspicious Timings'}
-          </h2>
+        <div className="flex items-center justify-between gap-2 bg-[#073623] px-4 py-2 text-[#F6DC84]">
+          <div className="flex items-center gap-2">
+            <Clock className="h-4 w-4" />
+            <h2 className="font-serif text-[14.5px] font-extrabold sm:text-[15.5px]">
+              {lang === 'ta' ? 'சுப நேரங்கள்' : 'Auspicious Timings'}
+            </h2>
+          </div>
+          <Link
+            to={`/good-times?date=${activeDate}`}
+            className="rounded-full border border-[#F6DC84]/60 bg-white/10 px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#F6DC84] hover:bg-white/20"
+          >
+            {lang === 'ta' ? '16 கௌரி பஞ்சாங்கம் →' : '16-Slot Gowri →'}
+          </Link>
         </div>
 
         <div className="divide-y divide-[#F0E3BC] px-3 py-1.5 text-[12px] sm:px-4 sm:text-[13px]">
@@ -724,15 +732,15 @@ export function PanchangamPage() {
             </h2>
           </div>
           <span className="rounded-full border border-[#F6DC84]/40 bg-white/10 px-2.5 py-0.5 text-[10px] font-bold text-[#F6DC84]">
-            {lang === 'ta' ? 'திருக்கணிதம் · DE440s' : 'Thirukanitham · DE440s'}
+            {lang === 'ta' ? 'பாரம்பரிய தமிழ் பஞ்சாங்கம்' : 'Pure Traditional Tamil'}
           </span>
         </div>
 
         <div className="space-y-2.5 p-3 sm:p-4">
           <p className="text-center text-[11px] font-semibold text-[#55645C]">
             {lang === 'ta'
-              ? 'தென்னிந்திய 12 ராசி கட்டம் · தேர்ந்தெடுத்த தேதிக்கான துல்லிய நவக்கிரக நிலைகள் (லஹிரி அயனாம்சம்)'
-              : 'South Indian 12-House Fixed-Sign Chart · Nine Navagraha Sidereal Positions (Lahiri Ayanamsa)'}
+              ? 'தென்னிந்திய 12 ராசி கட்டம் · சரிபார்க்கப்பட்ட கிரக நிலைகள் (சூரியன், சந்திரன், ராகு, கேது)'
+              : 'South Indian 12-House Fixed-Sign Chart · Verified Sidereal Planetary Positions (Sun, Moon, Rahu & Ketu)'}
           </p>
 
           <DailyGocharaChart

@@ -79,7 +79,7 @@ export function MuhurthamPage() {
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="text-xs font-bold text-[#F4DA84]">
-              {lang === 'ta' ? 'வளர்பிறை சுப வேளைகள் · திருக்கணிதம்' : 'Auspicious Ceremony Windows · Thirukanitham'}
+              {lang === 'ta' ? 'வளர்பிறை சுப வேளைகள் · பாரம்பரிய முறை' : 'Auspicious Ceremony Windows · Traditional'}
             </div>
             <div className="mt-0.5 font-serif text-base font-extrabold">
               {lang === 'ta'
@@ -87,7 +87,7 @@ export function MuhurthamPage() {
                 : 'Marriage, Housewarming, Vehicle & Business Muhurthams'}
             </div>
           </div>
-          <PillBadge tone="gold">{lang === 'ta' ? 'திருக்கணிதம்' : 'Thirukanitham'}</PillBadge>
+          <PillBadge tone="gold">{lang === 'ta' ? 'பாரம்பரிய முறை' : 'Traditional'}</PillBadge>
         </div>
       </div>
 
@@ -218,7 +218,7 @@ export function VrathamPage() {
               {lang === 'ta' ? `ஏகாதசி, பிரதோஷம், அமாவாசை & சஷ்டி (${year})` : `Ekadashi, Pradosham, Amavasai & Sashti (${year})`}
             </div>
           </div>
-          <PillBadge tone="gold">{lang === 'ta' ? 'திருக்கணிதம் · DE440s' : 'Thirukanitham · DE440s'}</PillBadge>
+          <PillBadge tone="gold">{lang === 'ta' ? 'பாரம்பரிய தமிழ் காலண்டர்' : 'Traditional Tamil Calendar'}</PillBadge>
         </div>
       </div>
 
@@ -353,7 +353,7 @@ export function FestivalsPage() {
               {lang === 'ta' ? `முக்கிய பண்டிகைகள் & சிறப்பு தினங்கள் (${year})` : `Major Festivals & Auspicious Days (${year})`}
             </div>
           </div>
-          <PillBadge tone="gold">{lang === 'ta' ? 'திருக்கணிதம் · DE440s' : 'Thirukanitham · DE440s'}</PillBadge>
+          <PillBadge tone="gold">{lang === 'ta' ? 'பாரம்பரிய தமிழ் காலண்டர்' : 'Traditional Tamil Calendar'}</PillBadge>
         </div>
       </div>
 
@@ -441,7 +441,7 @@ export function GocharaPage() {
     <div className="space-y-4">
       <MobilePageHeader
         title={lang === 'ta' ? 'கோச்சார கிரக நிலைகள்' : 'Gochara Planetary Transits'}
-        subtitle={lang === 'ta' ? 'திருக்கணிதம் · DE440s துல்லிய நவக்கிரக கோச்சாரம்' : 'Live Thirukanitham · DE440s Navagraha Transits'}
+        subtitle={lang === 'ta' ? 'பாரம்பரிய தமிழ் பஞ்சாங்கம் · சூரியன், சந்திரன், ராகு, கேது' : 'Traditional Tamil Panchangam · Verified Sun, Moon, Rahu & Ketu'}
         rightAction={
           <input
             type="date"
