@@ -68,7 +68,7 @@ runCheck('3. Zero invented pending entries & all 5 mandatory provenance fields p
   const manifest = JSON.parse(fs.readFileSync(path.join(ENGINE_ROOT, 'data', 'tables-manifest.json'), 'utf8'));
   assert.ok(['PENDING_VERIFICATION', 'PARTIAL_VERIFIED'].includes(manifest.overallStatus));
   assert.equal(manifest.readyForCalculation, false);
-  assert.equal(manifest.tables.length, 5);
+  assert.equal(manifest.tables.length, 6);
 
   const reqProv = [
     'sourceReference',
@@ -81,6 +81,7 @@ runCheck('3. Zero invented pending entries & all 5 mandatory provenance fields p
   const verifiedCounts = {
     vararuci_chandravakya_248: 248,
     kuja_grahavakya_570: 570,
+    budha_grahavakya_528: 528,
   };
 
   for (const item of manifest.tables) {

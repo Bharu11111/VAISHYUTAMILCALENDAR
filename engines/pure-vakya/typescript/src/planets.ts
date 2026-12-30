@@ -22,6 +22,10 @@ import {
   type VerifiedPlanetVakyaRow,
 } from './verifiedKujaGrahavakya.js';
 import {
+  VERIFIED_BUDHA_GRAHAVAKYA_528,
+  VERIFIED_BUDHA_MANDALA_CONFIG,
+} from './verifiedBudhaGrahavakya.js';
+import {
   PendingVerificationError,
   type AharganaSnapshot,
   type GrahavakyaEntry,
@@ -331,8 +335,17 @@ const DEFAULT_VERIFIED_KUJA_TABLE = new VakyakaranaPlanetMandalaTable(
   VERIFIED_KUJA_GRAHAVAKYA_570
 );
 
+const DEFAULT_VERIFIED_BUDHA_TABLE = new VakyakaranaPlanetMandalaTable(
+  VERIFIED_BUDHA_MANDALA_CONFIG,
+  VERIFIED_BUDHA_GRAHAVAKYA_528
+);
+
 export function getDefaultVerifiedKujaTable(): VakyakaranaPlanetMandalaTable {
   return DEFAULT_VERIFIED_KUJA_TABLE;
+}
+
+export function getDefaultVerifiedBudhaTable(): VakyakaranaPlanetMandalaTable {
+  return DEFAULT_VERIFIED_BUDHA_TABLE;
 }
 
 export class VakyakaranaNinePlanetEngine implements NinePlanetEngine {
@@ -353,6 +366,7 @@ export class VakyakaranaNinePlanetEngine implements NinePlanetEngine {
     this.lunar = options?.lunar ?? new VakyakaranaLunarEngine({ dataCore: options?.dataCore });
     this.starTables = {
       MA: DEFAULT_VERIFIED_KUJA_TABLE,
+      ME: DEFAULT_VERIFIED_BUDHA_TABLE,
       ...(options?.starPlanetTables ?? {}),
     };
   }

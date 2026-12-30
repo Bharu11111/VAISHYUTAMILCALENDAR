@@ -208,9 +208,9 @@ def test_5_nithra_chennai_benchmark_honest_comparison_without_curve_fitting():
     panguni1 = calculate_daily_panchangam("2027-03-15", lat, lon, tz, location_id="chennai")
     assert panguni1["tamilCalendar"]["tamilMonth"]["en"] == "Panguni" and panguni1["tamilCalendar"]["tamilDay"] == 1
 
-    # All 7 benchmark dates execute cleanly with live verified Moon + Mars + 4 limbs + 5 planets
+    # All 7 benchmark dates execute cleanly with live verified Moon + Mars + Mercury + 4 limbs + 6 planets
     for row in fixture["dates"]:
         res = calculate_daily_panchangam(row["dateIso"], lat, lon, tz, location_id="chennai")
         assert res["lunar"]["status"] == "VERIFIED"
-        assert set(res["planets"]["positions"].keys()) == {"SU", "MO", "MA", "RA", "KE"}
-        assert set(res["planets"]["pendingPlanets"]) == {"ME", "JU", "VE", "SA"}
+        assert set(res["planets"]["positions"].keys()) == {"SU", "MO", "MA", "ME", "RA", "KE"}
+        assert set(res["planets"]["pendingPlanets"]) == {"JU", "VE", "SA"}

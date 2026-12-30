@@ -1,5 +1,5 @@
 {
-  "manifestVersion": "1.2.0-phase-f1-kuja-verified",
+  "manifestVersion": "1.3.0-phase-f2-budha-verified",
   "engineFamily": "VAISHU_PURE_VAKYA_PANCHANGAM",
   "overallStatus": "PARTIAL_VERIFIED",
   "readyForCalculation": false,
@@ -32,6 +32,17 @@
       "pageNumber": "Appendix III, pp. 135-164 (PDF pp. 172-201); Ch. II p. 51 (PDF p. 90)"
     },
     {
+      "tableId": "budha_grahavakya_528",
+      "schemaPath": "../schemas/planet-grahavakya.schema.json",
+      "dataPath": "./verified/budha-grahavakya.v1.json",
+      "expectedEntries": 528,
+      "populatedEntries": 528,
+      "verificationStatus": "INDEPENDENTLY_CONFIRMED",
+      "sourceReference": "Vakyakarana Appendix III: Budhasya Mahavakyani (528 Mercury Grahavakyas) & Ch. II Verse II.18-B",
+      "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Kuppuswami Sastri Research Institute, Madras, 1962 (Internet Archive CC0 1.0)",
+      "pageNumber": "Appendix III, pp. 165-193 (PDF pp. 202-230); Ch. II p. 52 (PDF p. 91)"
+    },
+    {
       "tableId": "vakyakarana_suryavakya_ch1",
       "schemaPath": "../schemas/suryavakya.schema.json",
       "dataPath": "./pending/suryavakya.pending.json",
@@ -49,9 +60,9 @@
       "expectedEntries": 2075,
       "populatedEntries": 0,
       "verificationStatus": "PENDING_VERIFICATION",
-      "sourceReference": "Vakyakarana Appendix III (Remaining Star Planets ME/JU/VE/SA pending; MA verified in kuja_grahavakya_570)",
+      "sourceReference": "Vakyakarana Appendix III (Remaining Star Planets JU/VE/SA pending; MA & ME verified in dedicated datasets)",
       "edition": "T. S. Kuppanna Sastri & K. V. Sarma (Eds.), Kuppuswami Sastri Research Institute, Madras, 1962 (Internet Archive CC0 1.0)",
-      "pageNumber": "Appendix III, pp. 165-249 (PDF pp. 202-286: ME 165-193, JU 194-206, VE 207-217, SA 218-249); MA complete in kuja-grahavakya.v1.json"
+      "pageNumber": "Appendix III, pp. 194-249 (PDF pp. 231-286: JU 194-206, VE 207-217, SA 218-249); MA & ME complete"
     },
     {
       "tableId": "tamil_traditional_daily_timings",

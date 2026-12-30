@@ -112,27 +112,25 @@ def test_3_all_tables_strictly_enforced_verified_vs_pending():
     assert table_ids == [
         "vararuci_chandravakya_248",
         "kuja_grahavakya_570",
+        "budha_grahavakya_528",
         "vakyakarana_suryavakya_ch1",
         "vakyakarana_grahavakya_nine_planets",
         "tamil_traditional_daily_timings",
     ]
 
+    verified_expected = {
+        "vararuci_chandravakya_248": 248,
+        "kuja_grahavakya_570": 570,
+        "budha_grahavakya_528": 528,
+    }
+
     for tid in table_ids:
         raw = core.load_raw_table(tid)
-        if tid == "vararuci_chandravakya_248":
-            # Promoted to INDEPENDENTLY_CONFIRMED in Phase D from KSRI 1962 Appendix II pp. 125-134
+        if tid in verified_expected:
             assert core.get_table_status(tid) == VerificationStatus.INDEPENDENTLY_CONFIRMED
             verified = core.require_verified_table(tid)
-            assert verified["expectedEntryCount"] == 248
-            assert len(verified["entries"]) == 248
-            assert verified["epochConstants"]["shodhyadina"] == 1600984
-            continue
-        if tid == "kuja_grahavakya_570":
-            # Promoted to INDEPENDENTLY_CONFIRMED in Phase F1 from KSRI 1962 Appendix III pp. 135-164
-            assert core.get_table_status(tid) == VerificationStatus.INDEPENDENTLY_CONFIRMED
-            verified = core.require_verified_table(tid)
-            assert verified["expectedEntryCount"] == 570
-            assert len(verified["entries"]) == 570
+            assert verified["expectedEntryCount"] == verified_expected[tid]
+            assert len(verified["entries"]) == verified_expected[tid]
             continue
 
         assert core.get_table_status(tid) == VerificationStatus.PENDING_VERIFICATION

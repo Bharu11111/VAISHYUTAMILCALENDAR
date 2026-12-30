@@ -98,9 +98,9 @@ for (const row of bench.dates) {
   assert.equal(g.sourceType, 'PURE_VAKYA_ENGINE');
   assert.deepEqual(
     g.positions.map((x) => x.planet),
-    ['SU', 'MO', 'MA', 'RA', 'KE']
+    ['SU', 'MO', 'MA', 'ME', 'RA', 'KE']
   );
-  assert.deepEqual(g.pendingPlanets, ['ME', 'JU', 'VE', 'SA']);
+  assert.deepEqual(g.pendingPlanets, ['JU', 'VE', 'SA']);
 }
 
 // 2. Verify Wednesday Abhijit omission (2027-01-06)

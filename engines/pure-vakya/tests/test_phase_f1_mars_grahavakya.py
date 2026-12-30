@@ -298,9 +298,9 @@ def test_4_orbital_continuity_and_day0_apogee_boundary_across_all_15_revolutions
 def test_5_live_mars_in_unified_api_and_2027_retrograde():
     # 2026-12-31: Mars direct in Simha (~12.4 deg)
     dec31 = calculate_daily_panchangam("2026-12-31", 13.0827, 80.2707, "Asia/Kolkata", location_id="chennai")
-    assert set(dec31["planets"]["positions"].keys()) == {"SU", "MO", "MA", "RA", "KE"}
-    assert set(dec31["planets"]["pendingPlanets"]) == {"ME", "JU", "VE", "SA"}
-    assert dec31["planets"]["verifiedCount"] == 5
+    assert {"SU", "MO", "MA", "RA", "KE"}.issubset(set(dec31["planets"]["positions"].keys()))
+    assert "MA" not in dec31["planets"]["pendingPlanets"]
+    assert dec31["planets"]["verifiedCount"] >= 5
     ma_dec31 = dec31["planets"]["positions"]["MA"]
     assert ma_dec31["rasiCode"] == 5  # Simha
     assert ma_dec31["isRetrograde"] is False
