@@ -1,4 +1,4 @@
-"""Vaishu Pure Vakya Panchangam Engine — Python Package (Phase B5: Daily Timings & Nine-Planet Vakya Engine)."""
+"""Vaishu Pure Vakya Panchangam Engine — Python Package (Phase C: Unified Daily Panchangam API)."""
 
 from .ahargana import (
     CYCLE_248_DAYS,
@@ -28,6 +28,14 @@ from .ahargana import (
     kali_ahargana_int_from_jdn,
     kali_epoch_jd_utc,
     weekday_index_from_jdn,
+)
+from .daily_api import (
+    KNOWN_TIMEZONE_OFFSETS_MIN,
+    PHASE_C_API_VERSION,
+    VERIFIED_CONSTANT_FILES,
+    audit_pending_data_files,
+    calculate_daily_panchangam,
+    resolve_timezone_offset_minutes,
 )
 from .daily_timings import (
     ABHIJIT_MUHURTA_SLOT_1BASED,
@@ -226,6 +234,12 @@ __all__ = [
     "PHASE_B3_ENGINE_VERSION",
     "PHASE_B4_ENGINE_VERSION",
     "PHASE_B5_ENGINE_VERSION",
+    "PHASE_C_API_VERSION",
+    "KNOWN_TIMEZONE_OFFSETS_MIN",
+    "VERIFIED_CONSTANT_FILES",
+    "resolve_timezone_offset_minutes",
+    "audit_pending_data_files",
+    "calculate_daily_panchangam",
     "PureVakyaEngine",
     "evaluate_instant_limbs",
     "VakyaDataCore",
